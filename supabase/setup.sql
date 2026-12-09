@@ -99,7 +99,7 @@ create policy "admin delete images" on storage.objects
 
 -- ---------- starting data (today's website values) ----------
 insert into public.products (id, sort, price, name_ur, name_en, purpose_ur, purpose_en, description_ur, description_en, photo) values
-  ('dairy-feed', 1, 3500, 'ایس اے ڈیری فیڈ', 'SA Dairy Feed', 'دودھ میں اضافہ', 'More milk',
+  ('dairy-feed', 1, 3700, 'ایس اے ڈیری فیڈ', 'SA Dairy Feed', 'دودھ میں اضافہ', 'More milk',
    'دودھ کی مقدار بڑھانے کے لیے تیار کردہ متوازن خوراک، روزانہ استعمال کے لیے موزوں۔',
    'A balanced feed made to raise milk yield, suitable for daily use.', '/products/dairy-feed-cutout.webp'),
   ('fatty-fat', 2, 3600, 'فیٹی فیٹ', 'Fatty Fat', 'وزن / گوشت میں اضافہ', 'Weight and meat gain',

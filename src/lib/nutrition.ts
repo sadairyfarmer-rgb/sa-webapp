@@ -6,11 +6,15 @@
 // price = Rs per kg as fed (the farmer can change it in the tool).
 
 import type { Lang } from "./site";
+import { buildFeeds } from "./abtrader";
+import { ABT_ITEMS, ABT_REPORTS } from "./abtrader-snapshot";
 
 export type Feed = {
   id: string;
   name: Record<Lang, string>;
   forage?: boolean;
+  /** picker group: sa, farm, pala, grains, byproducts, protein, additives */
+  cat?: string;
   /** SA products whose values are not published yet */
   soon?: boolean;
   dm: number;
@@ -20,25 +24,10 @@ export type Feed = {
   price: number;
 };
 
-// Forage values and prices: abtrader.pk defaults. Concentrate values and
-// prices: abtrader.pk catalogue, 4 Dec 2026 (chokar: Rs 3000 per 34 kg bag).
-export const FEEDS: Feed[] = [
-  { id: "berseem", forage: true, name: { ur: "برسیم (ہرا)", en: "Berseem (green)" }, dm: 15, cp: 20, tdn: 62, ndf: 40, price: 6 },
-  { id: "silage", forage: true, name: { ur: "مکئی کا سائیلج", en: "Maize silage" }, dm: 30, cp: 8, tdn: 68, ndf: 48, price: 9 },
-  { id: "jawar", forage: true, name: { ur: "ہری مکئی / جوار", en: "Green maize / jowar" }, dm: 22, cp: 9, tdn: 60, ndf: 55, price: 6 },
-  { id: "toori", forage: true, name: { ur: "توڑی (بھوسہ)", en: "Wheat straw (toori)" }, dm: 90, cp: 3.5, tdn: 42, ndf: 78, price: 30 },
-  { id: "chokar", name: { ur: "چوکر", en: "Wheat bran (chokar)" }, dm: 91.4, cp: 15, tdn: 71, ndf: 42.5, price: 88.2 },
-  { id: "makai", name: { ur: "مکئی", en: "Maize" }, dm: 87.3, cp: 9.1, tdn: 88.1, ndf: 10.6, price: 74 },
-  { id: "rice-polish", name: { ur: "پالش", en: "Rice polish" }, dm: 90.2, cp: 15.9, tdn: 76.4, ndf: 24.7, price: 80 },
-  { id: "maize-gluten-30", name: { ur: "مکئی گلوٹن 30%", en: "Maize gluten feed 30%" }, dm: 88.3, cp: 29, tdn: 77.7, ndf: 30.6, price: 85 },
-  { id: "banola-khal", name: { ur: "بنولہ کھل", en: "Cottonseed cake (banola khal)" }, dm: 93.5, cp: 23, tdn: 50.3, ndf: 63.4, price: 95 },
-  { id: "sarso-khal", name: { ur: "سرسوں کھل", en: "Mustard cake (sarson khal)" }, dm: 89.4, cp: 34.9, tdn: 73, ndf: 21.4, price: 97 },
-  { id: "canola-meal", name: { ur: "کینولا میل", en: "Canola meal" }, dm: 88.8, cp: 39.6, tdn: 70.1, ndf: 31.2, price: 120 },
-  { id: "soybean-meal", name: { ur: "سویابین میل", en: "Soybean meal" }, dm: 87.7, cp: 49.5, tdn: 84.3, ndf: 14.8, price: 170 },
-  // SA products: values to be added (later from the admin page).
-  { id: "dairy-feed", soon: true, name: { ur: "ایس اے ڈیری فیڈ", en: "SA Dairy Feed" }, dm: 0, cp: 0, tdn: 0, ndf: 0, price: 87.5 },
-  { id: "fatty-fat", soon: true, name: { ur: "فیٹی فیٹ", en: "Fatty Fat" }, dm: 0, cp: 0, tdn: 0, ndf: 0, price: 90 },
-];
+// Built-in list for when nothing live can be read: the farm forages, the
+// abtrader.pk snapshot (lab values win) and the SA products. The live list
+// is built the same way from abtrader.pk in catalog.ts.
+export const FEEDS: Feed[] = buildFeeds(ABT_ITEMS, ABT_REPORTS);
 
 export const feedById = (id: string) => FEEDS.find((f) => f.id === id);
 

@@ -40,7 +40,7 @@ export function productById(id: string) {
 export const PRODUCTS: Product[] = [
   {
     id: "dairy-feed",
-    price: 3500,
+    price: 3700,
     unit: { ur: "بوری", en: "bag" },
     name: { ur: "ایس اے ڈیری فیڈ", en: "SA Dairy Feed" },
     purpose: { ur: "دودھ میں اضافہ", en: "More milk" },

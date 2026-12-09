@@ -1,10 +1,13 @@
-// Live catalogue: rates, product text and photos, feed values and formulas,
-// read from Supabase (edited on /admin). If Supabase is not set up or cannot
+// Live catalogue: rates, product text and photos and formulas, read from
+// Supabase (edited on /admin). The feed-balancing ingredients, their rates
+// and lab values come live from abtrader.pk (abtrader.ts); the Supabase feed
+// table is only a fallback when abtrader.pk cannot be reached. If Supabase is not set up or cannot
 // be reached, the built-in values in site.ts and nutrition.ts are used, so the
 // site never breaks. Pages refresh from Supabase at most once a minute.
 
 import { PRODUCTS, type Product } from "./site";
 import { FEEDS, type Feed } from "./nutrition";
+import { buildFeeds, getAbtrader } from "./abtrader";
 
 export type Formula = {
   id: string;
@@ -108,12 +111,14 @@ export function toFormulas(rows: FormulaRow[] | null): Formula[] {
 }
 
 export async function getCatalog(): Promise<Catalog> {
-  const [p, f, m] = await Promise.all([
+  const [p, f, m, abt] = await Promise.all([
     rest<ProductRow>("products", "select=*&order=sort"),
     rest<FeedRow>("feeds", "select=*&order=sort"),
     rest<FormulaRow>("formulas", "select=*&order=sort"),
+    getAbtrader(),
   ]);
-  return { products: mergeProducts(p), feeds: toFeeds(f), formulas: toFormulas(m), live: Boolean(p) };
+  const feeds = abt.live || !f?.length ? buildFeeds(abt.items, abt.reports) : toFeeds(f);
+  return { products: mergeProducts(p), feeds, formulas: toFormulas(m), live: Boolean(p) };
 }
 
 export async function getProduct(id: string) {

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { analyze, leastCost, requirement, type Row } from "@/lib/nutrition";
+import { FEED_GROUPS } from "@/lib/abtrader";
 import { useCatalog } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
@@ -11,10 +12,12 @@ import { inputClass, num } from "./ui";
 // Feed balancing, ported from abtrader.pk/balancing: daily need from body
 // weight, milk and fat; a ration of forages and concentrates checked against
 // it; and a least-cost finder over the ingredients the farmer has added.
-// Feed values, prices and ready formulas come from the admin page (Supabase).
+// Ingredients, rates and lab values come live from abtrader.pk; ready
+// formulas from the admin page (Supabase).
 
-// price "" = use today's price from the catalogue; anything typed overrides it.
-type Line = { id: string; kg: string; price: string };
+// price / values "" = use the catalogue's; anything typed overrides it.
+type Val = "dm" | "cp" | "tdn" | "ndf";
+type Line = { id: string; kg: string; price: string } & Partial<Record<Val, string>>;
 type State = { bw: string; milk: string; fat: string; rows: Line[] };
 
 const KEY = "sa-balance-v2";
@@ -52,7 +55,7 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
       if (saved && Array.isArray(saved.rows)) setS(saved);
     } catch {}
   }, []);
-  // Drop rows whose feed was removed or is waiting for values.
+  // Drop rows whose feed was removed or is an SA product still waiting for its lab report.
   const s = { ...stored, rows: stored.rows.filter((r) => feedById(r.id) && !feedById(r.id)!.soon) };
   const update = (next: State) => {
     setS(next);
@@ -65,9 +68,10 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
   const priceOf = (r: Line) => (r.price !== "" ? num(r.price) : feedById(r.id)!.price);
 
   const req = useMemo(() => requirement({ bw: num(s.bw), milk: num(s.milk), fat: num(s.fat) }), [s.bw, s.milk, s.fat]);
+  const valOf = (r: Line, k: Val) => (r[k] !== undefined && r[k] !== "" ? num(r[k]) : feedById(r.id)![k]);
   const full = (r: Line): Row => {
     const f = feedById(r.id)!;
-    return { id: r.id, kg: num(r.kg), dm: f.dm, cp: f.cp, tdn: f.tdn, ndf: f.ndf, price: priceOf(r), forage: f.forage };
+    return { id: r.id, kg: num(r.kg), dm: valOf(r, "dm"), cp: valOf(r, "cp"), tdn: valOf(r, "tdn"), ndf: valOf(r, "ndf"), price: priceOf(r), forage: f.forage };
   };
   const a = analyze(s.rows.map(full), req);
   const milk = num(s.milk);
@@ -187,6 +191,7 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
               {s.rows.map((r, i) => {
                 const f = feedById(r.id)!;
                 const share = a.asFed ? (num(r.kg) / a.asFed) * 100 : 0;
+                const missing = !(valOf(r, "dm") > 0 && valOf(r, "tdn") > 0);
                 return (
                   <li key={r.id} className="rounded-2xl bg-st-low p-3">
                     <div className="flex items-center gap-2">
@@ -205,8 +210,22 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                     </div>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <MiniField label="kg" value={r.kg} onChange={(v) => setRow(i, { kg: v })} placeholder="0" />
-                      <MiniField label={t.price} value={r.price !== "" ? r.price : String(f.price)} onChange={(v) => setRow(i, { price: v })} />
+                      <MiniField label={t.price} value={r.price !== "" ? r.price : f.price ? String(f.price) : ""} onChange={(v) => setRow(i, { price: v })} />
                     </div>
+                    {missing && <p className="mt-2 rounded-xl bg-st-secondary-fixed px-2.5 py-1.5 text-xs text-st-secondary ur-tight">{t.noval}</p>}
+                    <details open={missing} className="mt-2 text-sm">
+                      <summary className="cursor-pointer font-semibold text-st-variant ur-tight">{t.values}</summary>
+                      <div className="mt-1.5 grid grid-cols-4 gap-2">
+                        {(["dm", "cp", "tdn", "ndf"] as const).map((k) => (
+                          <MiniField
+                            key={k}
+                            label={`${k.toUpperCase()} %`}
+                            value={r[k] !== undefined ? r[k]! : f[k] ? String(f[k]) : ""}
+                            onChange={(v) => setRow(i, { [k]: v })}
+                          />
+                        ))}
+                      </div>
+                    </details>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-st-highest">
                       <div className="h-full rounded-full bg-st-primary-c transition-[width] duration-500" style={{ width: `${share}%` }} />
                     </div>
@@ -230,28 +249,26 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                 className="mt-1.5 h-12 w-full rounded-2xl border border-st-outline-v bg-white px-3 font-semibold text-st-on focus:border-st-primary focus:outline-none focus:ring-2 focus:ring-st-primary"
               >
                 <option value="">{t.pick}</option>
-                {[
-                  { label: t.farm, list: free.filter((f) => f.forage) },
-                  { label: t.shop, list: free.filter((f) => !f.forage) },
-                ].map(
-                  (g) =>
-                    g.list.length > 0 && (
-                      <optgroup key={g.label} label={g.label}>
-                        {g.list.map((f) => (
+                {FEED_GROUPS.map((g) => {
+                  const list = free.filter((f) => (f.cat ?? (f.forage ? "farm" : "grains")) === g.id);
+                  const waiting = g.id === "sa" ? soon : [];
+                  return (
+                    (list.length > 0 || waiting.length > 0) && (
+                      <optgroup key={g.id} label={g[lang]}>
+                        {list.map((f) => (
                           <option key={f.id} value={f.id}>
                             {f.name[lang]}
                           </option>
                         ))}
+                        {waiting.map((f) => (
+                          <option key={f.id} value={f.id} disabled>
+                            {f.name[lang]} · {t.soon}
+                          </option>
+                        ))}
                       </optgroup>
-                    ),
-                )}
-                <optgroup label={t.sa}>
-                  {soon.map((f) => (
-                    <option key={f.id} value={f.id} disabled>
-                      {f.name[lang]} · {t.soon}
-                    </option>
-                  ))}
-                </optgroup>
+                    )
+                  );
+                })}
               </select>
             </div>
 
