@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
@@ -57,6 +58,13 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
                   {j.label}
                 </a>
               ))}
+              <Link
+                href={`/${lang}/farm-cost`}
+                className="flex shrink-0 items-center gap-2 rounded-full border-[1.5px] border-dashed border-st-on-primary-c/60 py-2 pe-2 ps-4 text-sm font-bold transition-colors hover:bg-st-primary-c"
+              >
+                {lang === "ur" ? "باڑے کا حساب" : "Farm feed & cost"}
+                <span className="rounded-full bg-st-secondary-c px-2 text-xs font-extrabold text-st-on">{lang === "ur" ? "جلد" : "Soon"}</span>
+              </Link>
             </nav>
           </div>
         </div>
