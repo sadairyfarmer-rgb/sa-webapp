@@ -54,7 +54,6 @@ const ur = {
     income: "دودھ کی آمدنی",
     feedCost: "فیڈ کا خرچ",
     balance: "فیڈ کے بعد بچت",
-    note: "فیڈ کا خرچ ایس اے ڈیری فیڈ کے موجودہ ریٹ سے لگایا گیا ہے۔ چارہ، دوا اور مزدوری شامل نہیں۔",
   },
   balance: {
     title: "فیڈ بیلنسنگ",
@@ -81,6 +80,11 @@ const ur = {
     soon: "اقدار جلد آ رہی ہیں",
     values: "اقدار (لیب رپورٹ)",
     noval: "اس مال کی غذائی اقدار نہیں ہیں۔ نیچے اقدار میں DM اور TDN لکھیں۔",
+    wanda: "ونڈے کی رپورٹ",
+    wLead: "صرف دانے کا مکسچر (چارے کے بغیر) — وہی نمبر جو لیب رپورٹ میں دیکھے جاتے ہیں۔",
+    wKg: "کل ونڈا",
+    wPala: "ایس اے پالا",
+    wMiss: "ان کی اقدار نہیں ہیں، اقدار میں لکھیں:",
     price: "قیمت (روپے فی کلو)",
     remove: "ہٹائیں",
     auto: "سستا راشن تلاش کریں",
@@ -97,7 +101,6 @@ const ur = {
     aOk: "آپ کے شامل کردہ مال سے سب سے سستا راشن مل گیا۔",
     aFew: "کم از کم 3 مال شامل کریں: ایک چارہ، ایک توانائی اور ایک پروٹین۔",
     aNo: "ان مال سے ضرورت پوری نہیں ہوتی۔ پروٹین (سویابین میل، سرسوں کھل) یا مزید چارہ شامل کریں۔",
-    note: "یہ عام کتابی اندازے ہیں (خشک مادے کی بنیاد پر)۔ قیمتیں اپنے علاقے کے حساب سے بدل لیں۔ درست راشن کے لیے لیب ٹیسٹ اور ماہر سے مشورہ کریں۔",
     msg: "فیڈ بیلنسنگ",
   },
   profit: {
@@ -130,7 +133,6 @@ const ur = {
     perAnimal: "فی جانور ماہانہ",
     perLitre: "فی لیٹر لاگت (برابری کا ریٹ)",
     litres: "ماہانہ دودھ (لیٹر)",
-    note: "یہ اندازہ ہے۔ جانوروں کی خریداری، قرض اور خشک جانوروں کا خرچ شامل نہیں۔",
     msg: "نفع نقصان کا حساب",
   },
   bill: {
@@ -213,7 +215,6 @@ const en: typeof ur = {
     income: "Milk income",
     feedCost: "Feed cost",
     balance: "Left after feed",
-    note: "Feed cost uses the current SA Dairy Feed rate. Fodder, medicine and labour are not included.",
   },
   balance: {
     title: "Feed balancing",
@@ -240,6 +241,11 @@ const en: typeof ur = {
     soon: "Values coming soon",
     values: "Values (lab report)",
     noval: "No nutrient values for this item. Enter DM and TDN under Values below.",
+    wanda: "Wanda report",
+    wLead: "The concentrate mix only (without forage): the same values a lab report shows.",
+    wKg: "Total wanda",
+    wPala: "SA Pala",
+    wMiss: "Values missing, enter them under Values:",
     price: "Price (Rs/kg)",
     remove: "Remove",
     auto: "Find cheapest ration",
@@ -256,7 +262,6 @@ const en: typeof ur = {
     aOk: "Cheapest ration found for the ingredients you added.",
     aFew: "Add at least 3 ingredients: one forage, one energy feed and one protein feed.",
     aNo: "These ingredients cannot meet the need. Add a protein feed (soybean meal, mustard cake) or more forage.",
-    note: "Typical textbook estimates on a dry-matter basis. Change prices to match your area. For an exact ration, use lab values and ask a nutritionist.",
     msg: "Feed balancing",
   },
   profit: {
@@ -289,7 +294,6 @@ const en: typeof ur = {
     perAnimal: "Per animal per month",
     perLitre: "Cost per litre (break-even rate)",
     litres: "Milk per month (litres)",
-    note: "An estimate. Buying animals, loans and dry animals' costs are not included.",
     msg: "Profit & cost",
   },
   bill: {

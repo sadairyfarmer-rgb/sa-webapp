@@ -163,7 +163,6 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
             ) : (
               <p className="py-6 text-center text-st-variant ur-tight">{c.fill}</p>
             )}
-            <p className="mt-3 text-xs text-st-variant ur-tight">{t.note}</p>
           </div>
         </div>
       </div>

@@ -19,7 +19,6 @@ const TEXT: Record<Lang, Record<string, string>> = {
     tdn: "کل غذائیت",
     me: "توانائی",
     fat: "چکنائی",
-    meNote: "ME لیب رپورٹ میں نہیں ہوتا؛ TDN سے نکالا گیا ہے (TDN × 0.0362، میگا کیلوری فی کلو)۔",
     none: "رپورٹ ابھی دستیاب نہیں۔",
     ask: "رپورٹ کی کاپی واٹس ایپ پر منگوائیں",
     msg: "السلام علیکم، مجھے ایس اے پالا کی لیب رپورٹ کی کاپی چاہیے۔",
@@ -37,7 +36,6 @@ const TEXT: Record<Lang, Record<string, string>> = {
     tdn: "Total digestible nutrients",
     me: "Energy",
     fat: "Fat",
-    meNote: "ME is not in the lab report; it is worked out from TDN (TDN × 0.0362, Mcal per kg).",
     none: "The report is not available yet.",
     ask: "Ask for a copy on WhatsApp",
     msg: "Assalam o Alaikum, please send me a copy of the SA Pala lab report.",
@@ -123,7 +121,6 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
             ) : (
               <p className="py-8 text-center text-cc-muted">{t.none}</p>
             )}
-            {r && <p className="mt-4 text-xs text-cc-muted ur-tight">{t.meNote}</p>}
 
             <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
               <a

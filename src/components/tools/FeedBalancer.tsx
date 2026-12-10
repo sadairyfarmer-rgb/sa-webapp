@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { analyze, leastCost, requirement, type Row } from "@/lib/nutrition";
-import { FEED_GROUPS } from "@/lib/abtrader";
+import { FEED_GROUPS, meFromTdn } from "@/lib/abtrader";
 import { useCatalog } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
@@ -16,7 +16,7 @@ import { inputClass, num } from "./ui";
 // formulas from the admin page (Supabase).
 
 // price / values "" = use the catalogue's; anything typed overrides it.
-type Val = "dm" | "cp" | "tdn" | "ndf";
+type Val = "dm" | "cp" | "tdn" | "ndf" | "cf" | "fat";
 type Line = { id: string; kg: string; price: string } & Partial<Record<Val, string>>;
 type State = { bw: string; milk: string; fat: string; rows: Line[] };
 
@@ -68,13 +68,43 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
   const priceOf = (r: Line) => (r.price !== "" ? num(r.price) : feedById(r.id)!.price);
 
   const req = useMemo(() => requirement({ bw: num(s.bw), milk: num(s.milk), fat: num(s.fat) }), [s.bw, s.milk, s.fat]);
-  const valOf = (r: Line, k: Val) => (r[k] !== undefined && r[k] !== "" ? num(r[k]) : feedById(r.id)![k]);
+  // A typed value wins; undefined = nobody knows it (CF and fat exist only where there is a lab report).
+  const valOpt = (r: Line, k: Val) => (r[k] !== undefined && r[k] !== "" ? num(r[k]) : feedById(r.id)![k]);
+  const valOf = (r: Line, k: Val) => valOpt(r, k) ?? 0;
   const full = (r: Line): Row => {
     const f = feedById(r.id)!;
     return { id: r.id, kg: num(r.kg), dm: valOf(r, "dm"), cp: valOf(r, "cp"), tdn: valOf(r, "tdn"), ndf: valOf(r, "ndf"), price: priceOf(r), forage: f.forage };
   };
   const a = analyze(s.rows.map(full), req);
   const milk = num(s.milk);
+
+  // Wanda report: the concentrate mix alone, weighted by dry matter (like the
+  // protein check), so it reads like a lab report and compares with SA Pala.
+  const wanda = s.rows.filter((r) => !feedById(r.id)!.forage && num(r.kg) > 0);
+  const wKg = wanda.reduce((t, r) => t + num(r.kg), 0);
+  const wDm = wanda.reduce((t, r) => t + (num(r.kg) * valOf(r, "dm")) / 100, 0);
+  const noBase = wanda.filter((r) => !(valOf(r, "dm") > 0 && valOf(r, "tdn") > 0));
+  const wAvg = (k: Val) =>
+    noBase.length || !wDm || wanda.some((r) => valOpt(r, k) === undefined)
+      ? null
+      : wanda.reduce((t, r) => t + (num(r.kg) * valOf(r, "dm") * valOf(r, k)) / 100, 0) / wDm;
+  const wTdn = wAvg("tdn");
+  const pala = feedById("dairy-feed");
+  const wTiles = [
+    { k: "DM", v: noBase.length || !wKg ? null : (wDm / wKg) * 100, p: pala?.dm },
+    { k: "CP", v: wAvg("cp"), p: pala?.cp },
+    { k: "CF", v: wAvg("cf"), p: pala?.cf },
+    { k: "TDN", v: wTdn, p: pala?.tdn },
+    { k: "ME", v: wTdn === null ? null : meFromTdn(wTdn), p: pala?.tdn ? meFromTdn(pala.tdn) : undefined, u: "Mcal" },
+    { k: "Fat", v: wAvg("fat"), p: pala?.fat },
+  ];
+  const wMissing = [
+    ...new Set(
+      wanda
+        .filter((r) => noBase.includes(r) || valOpt(r, "cf") === undefined || valOpt(r, "fat") === undefined)
+        .map((r) => feedById(r.id)!.name[lang]),
+    ),
+  ];
 
   const used = new Set(s.rows.map((r) => r.id));
   const free = feeds.filter((f) => !used.has(f.id) && !f.soon);
@@ -121,6 +151,7 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     ...s.rows.filter((r) => num(r.kg)).map((r) => `• ${feedById(r.id)!.name[lang]}: ${nf(num(r.kg))} kg`),
     `${t.cp}: ${nf(a.cpPct)}% · ${t.nel}: ${nf(a.nelS)} / ${nf(req.nelReq)} Mcal`,
     `${t.cost}: ${rs(a.cost)}`,
+    ...(wKg ? [`${t.wanda}: ${wTiles.filter((x) => x.v !== null).map((x) => `${x.k} ${nf(x.v!, 2)}`).join(" · ")}`] : []),
   ].join("\n");
 
   return (
@@ -215,12 +246,12 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                     {missing && <p className="mt-2 rounded-xl bg-st-secondary-fixed px-2.5 py-1.5 text-xs text-st-secondary ur-tight">{t.noval}</p>}
                     <details open={missing} className="mt-2 text-sm">
                       <summary className="cursor-pointer font-semibold text-st-variant ur-tight">{t.values}</summary>
-                      <div className="mt-1.5 grid grid-cols-4 gap-2">
-                        {(["dm", "cp", "tdn", "ndf"] as const).map((k) => (
+                      <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                        {(["dm", "cp", "tdn", "ndf", "cf", "fat"] as const).map((k) => (
                           <MiniField
                             key={k}
-                            label={`${k.toUpperCase()} %`}
-                            value={r[k] !== undefined ? r[k]! : f[k] ? String(f[k]) : ""}
+                            label={`${k === "fat" ? "Fat" : k.toUpperCase()} %`}
+                            value={r[k] !== undefined ? r[k]! : f[k] !== undefined && (f[k] || k === "cf" || k === "fat") ? String(f[k]) : ""}
                             onChange={(v) => setRow(i, { [k]: v })}
                           />
                         ))}
@@ -351,11 +382,42 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                   {c.share}
                 </a>
               </div>
+              {wKg > 0 && (
+                <div className="rounded-[1.25rem] bg-white p-4 shadow-[0_1px_2px_rgba(17,28,45,0.06)] sm:p-5 lg:col-span-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h4 className="text-lg font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">{t.wanda}</h4>
+                    <span className="text-sm text-st-variant ur-tight">
+                      {t.wKg}: <b className="latin text-st-on">{nf(wKg)} kg</b>
+                    </span>
+                  </div>
+                  <p className="text-xs text-st-variant ur-tight">{t.wLead}</p>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {wTiles.map((x) => (
+                      <div key={x.k} className="flex flex-col-reverse rounded-xl bg-st-primary-fixed px-2.5 py-2.5 text-center">
+                        {pala && x.p !== undefined && (
+                          <span className="mt-1 text-[11px] text-st-variant ur-tight">
+                            {t.wPala}: <span className="latin font-semibold">{nf(x.p, 2)}</span>
+                          </span>
+                        )}
+                        <dt className="latin text-xs font-bold text-st-primary">
+                          {x.k}
+                          {x.u ? ` (${x.u})` : " %"}
+                        </dt>
+                        <dd className="latin text-[1.35rem] font-extrabold leading-tight tracking-[-0.02em] text-st-on">{x.v === null ? "—" : nf(x.v, 2)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {wMissing.length > 0 && (
+                    <p className="mt-2 rounded-xl bg-st-secondary-fixed px-2.5 py-1.5 text-xs text-st-secondary ur-tight">
+                      {t.wMiss} {wMissing.join("، ")}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <p className="mt-4 rounded-2xl bg-white p-5 text-center text-st-variant ur-tight">{t.empty}</p>
           )}
-          <p className="mt-5 text-xs text-st-variant ur-tight">{t.note}</p>
         </div>
       </div>
     </section>

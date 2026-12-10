@@ -15,6 +15,9 @@ export type Feed = {
   forage?: boolean;
   /** picker group: sa, farm, pala, grains, byproducts, protein, additives */
   cat?: string;
+  /** crude fibre and fat %, from a lab report when there is one */
+  cf?: number;
+  fat?: number;
   /** SA products whose values are not published yet */
   soon?: boolean;
   dm: number;

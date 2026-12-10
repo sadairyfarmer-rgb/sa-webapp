@@ -57,7 +57,6 @@ export function MilkCalculator({ lang }: { lang: Lang }) {
                 </dd>
               </div>
             </dl>
-            <p className="mt-4 text-xs text-st-variant ur-tight">{t.milk.note}</p>
           </>
         ) : (
           <EmptyResult text={t.common.fill} />
