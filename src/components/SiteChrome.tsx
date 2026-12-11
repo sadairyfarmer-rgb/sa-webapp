@@ -20,6 +20,7 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
     { href: `/${lang}/tools`, label: TOOLS_TEXT[lang].nav },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
     { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
+    { href: `/${lang}/feed-journey`, label: lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
     { href: `/${lang}#contact`, label: t.nav.contact },
   ];
   return (
@@ -29,9 +30,9 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
           <Logo priority className="h-10 md:h-11" />
         </Link>
 
-        <nav className="ms-auto hidden items-center gap-1 rounded-full bg-white/70 p-1 text-[15px] md:flex">
+        <nav className="ms-auto hidden items-center gap-1 rounded-full bg-white/70 p-1 text-[15px] xl:flex">
           {links.slice(1).map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint">
+            <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint">
               {l.label}
             </Link>
           ))}
@@ -41,7 +42,7 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
           href={`/${other}${path}`}
           hrefLang={other}
           lang={other}
-          className="ms-auto grid h-10 place-items-center rounded-full border border-cc-line bg-white px-4 text-sm font-semibold text-cc-green hover:border-cc-green md:ms-0"
+          className="ms-auto grid h-10 place-items-center rounded-full border border-cc-line bg-white px-4 text-sm font-semibold text-cc-green hover:border-cc-green xl:ms-0"
         >
           {t.switchTo}
         </Link>
@@ -50,7 +51,7 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t.whatsappCta}
-          className="hidden h-10 items-center gap-2 rounded-full bg-cc-green px-4 text-sm font-bold text-white hover:bg-cc-green-2 md:flex"
+          className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-cc-green px-4 text-sm font-bold text-white hover:bg-cc-green-2 md:flex"
         >
           <WhatsAppIcon className="size-5" />
           {t.whatsappCta}

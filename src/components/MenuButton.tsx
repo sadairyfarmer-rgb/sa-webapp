@@ -35,7 +35,7 @@ export function MenuButton({
         aria-controls="site-menu"
         aria-label={open ? closeLabel : openLabel}
         onClick={() => setOpen(!open)}
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-cc-green text-white transition-transform active:scale-95 md:hidden"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-cc-green text-white transition-transform active:scale-95 xl:hidden"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -43,8 +43,8 @@ export function MenuButton({
       </button>
       {open && (
         <>
-          <button type="button" aria-label={closeLabel} onClick={() => setOpen(false)} className="fixed inset-0 top-16 z-20 bg-cc-green/30 md:hidden" />
-          <nav id="site-menu" className="drawer-in absolute inset-x-3 top-full z-30 mt-1 rounded-3xl bg-white p-3 shadow-[0_24px_50px_-20px_rgba(22,59,38,0.5)] md:hidden">
+          <button type="button" aria-label={closeLabel} onClick={() => setOpen(false)} className="fixed inset-0 top-16 z-20 bg-cc-green/30 xl:hidden" />
+          <nav id="site-menu" className="drawer-in absolute inset-x-3 top-full z-30 mt-1 rounded-3xl bg-white p-3 shadow-[0_24px_50px_-20px_rgba(22,59,38,0.5)] xl:hidden">
             <ul className="grid">
               {links.map((l) => (
                 <li key={l.href}>

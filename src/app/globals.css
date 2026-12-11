@@ -447,3 +447,29 @@ html {
     animation: none !important;
   }
 }
+
+/* Feed journey: floating labels over the 3D buildings. */
+.fj-lbl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  padding: 0 0.65rem 0.3rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.93);
+  color: var(--color-cc-green);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.9;
+  box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.45);
+  transition: background-color 0.3s, color 0.3s;
+}
+.fj-lbl.on {
+  background: var(--color-orange);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fj-lbl {
+    transition: none;
+  }
+}

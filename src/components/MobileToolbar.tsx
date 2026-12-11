@@ -52,7 +52,8 @@ const ICONS = {
 export function MobileToolbar({ lang }: { lang: Lang }) {
   const t = TEXT[lang];
   const path = usePathname();
-  const onProduct = path.includes("/products/"); // the product order bar already has WhatsApp
+  // The product order bar already has WhatsApp; on the feed journey the button would cover the step controls.
+  const onProduct = path.includes("/products/") || path.endsWith("/feed-journey");
   const items = [
     { key: "home", href: `/${lang}`, label: t.home, active: path === `/${lang}` },
     { key: "balance", href: `/${lang}/tools#balance`, label: t.balance, active: false },
