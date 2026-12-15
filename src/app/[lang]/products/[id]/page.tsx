@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BUSINESS, DICT, PRODUCTS, formatRs, isLang, whatsappLink } from "@/lib/site";
+import { BUSINESS, DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BoriDrop } from "@/components/BoriDrop";
@@ -10,10 +10,13 @@ import { ProductOrder } from "@/components/ProductOrder";
 import { ProductArt } from "@/components/ProductArt";
 import { ArrowIcon } from "@/components/Icons";
 
-export const dynamicParams = false;
+// Products come from the database: the ones known at build time are built
+// ahead, and one added later on /admin is built on its first visit.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ id: p.id }));
+export async function generateStaticParams() {
+  const { products } = await getCatalog();
+  return products.map((p) => ({ id: p.id }));
 }
 
 type Params = Promise<{ lang: string; id: string }>;

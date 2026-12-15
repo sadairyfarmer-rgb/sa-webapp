@@ -16,6 +16,10 @@ export const BUSINESS = {
   city: { ur: "کراچی", en: "Karachi" },
 };
 
+export const PRODUCT_KINDS = ["bag", "mat", "other"] as const;
+export type ProductKind = (typeof PRODUCT_KINDS)[number];
+export type ProductSpec = { label: { ur: string; en: string }; value: string };
+
 export type Product = {
   id: string;
   price: number; // PKR per unit
@@ -23,8 +27,8 @@ export type Product = {
   name: { ur: string; en: string };
   purpose: { ur: string; en: string };
   description: { ur: string; en: string };
-  specs: { label: { ur: string; en: string }; value: string }[];
-  kind: "bag" | "mat";
+  specs: ProductSpec[];
+  kind: ProductKind;
   /** kg per unit, for the per-kg price (bags only) */
   kg?: number;
   /** real product photo (900×1024, transparent cut-out); falls back to the drawn art */

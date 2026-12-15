@@ -5,7 +5,7 @@
 // be reached, the built-in values in site.ts and nutrition.ts are used, so the
 // site never breaks. Pages refresh from Supabase at most once a minute.
 
-import { PRODUCTS, type Product } from "./site";
+import { PRODUCTS, PRODUCT_KINDS, type Product, type ProductKind, type ProductSpec } from "./site";
 import { FEEDS, type Feed } from "./nutrition";
 import { buildFeeds, getAbtrader } from "./abtrader";
 
@@ -34,6 +34,13 @@ type ProductRow = {
   description_ur: string;
   description_en: string;
   photo: string | null;
+  // added by products-v2.sql; missing or null = use the built-in value
+  unit_ur?: string | null;
+  unit_en?: string | null;
+  kind?: string | null;
+  kg?: number | null;
+  specs?: unknown;
+  active?: boolean | null;
 };
 type FeedRow = {
   id: string;
@@ -66,20 +73,48 @@ async function rest<T>(table: string, query: string): Promise<T[] | null> {
 
 const pick = (value: string | null | undefined, fallback: string) => (value && value.trim() ? value : fallback);
 
+// Only well-formed spec lines from the database: [{ label: { ur, en }, value }].
+function toSpecs(value: unknown): ProductSpec[] | null {
+  if (!Array.isArray(value)) return null;
+  const specs = value
+    .filter((s): s is { label?: { ur?: unknown; en?: unknown }; value?: unknown } => Boolean(s) && typeof s === "object")
+    .map((s) => ({
+      label: { ur: String(s.label?.ur ?? ""), en: String(s.label?.en ?? "") },
+      value: String(s.value ?? "").trim(),
+    }))
+    .filter((s) => s.value && (s.label.ur || s.label.en));
+  return specs.length ? specs : null;
+}
+
+// The database is the product list: a row added on /admin becomes a product,
+// a removed row disappears, active = false hides it. For the three products
+// built into site.ts, empty database fields fall back to the built-in values
+// (specs, poster, unit and so on), so the site never shows a blank.
 export function mergeProducts(rows: ProductRow[] | null): Product[] {
-  if (!rows) return PRODUCTS;
-  return PRODUCTS.map((p) => {
-    const r = rows.find((x) => x.id === p.id);
-    if (!r) return p;
-    return {
-      ...p,
-      price: Number(r.price) > 0 ? Number(r.price) : p.price,
-      name: { ur: pick(r.name_ur, p.name.ur), en: pick(r.name_en, p.name.en) },
-      purpose: { ur: pick(r.purpose_ur, p.purpose.ur), en: pick(r.purpose_en, p.purpose.en) },
-      description: { ur: pick(r.description_ur, p.description.ur), en: pick(r.description_en, p.description.en) },
-      photo: r.photo || undefined,
-    };
-  }).sort((a, b) => (rows.find((x) => x.id === a.id)?.sort ?? 99) - (rows.find((x) => x.id === b.id)?.sort ?? 99));
+  if (!rows || !rows.length) return PRODUCTS;
+  return rows
+    .filter((r) => r.active !== false)
+    .sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0))
+    .map((r) => {
+      const base = PRODUCTS.find((p) => p.id === r.id);
+      const kind = (PRODUCT_KINDS as readonly string[]).includes(r.kind ?? "") ? (r.kind as ProductKind) : (base?.kind ?? "other");
+      const kg = r.kg == null ? base?.kg : Number(r.kg) > 0 ? Number(r.kg) : undefined;
+      const nameUr = pick(r.name_ur, base?.name.ur ?? r.name_en);
+      const nameEn = pick(r.name_en, base?.name.en ?? r.name_ur);
+      return {
+        id: r.id,
+        price: Number(r.price) > 0 ? Number(r.price) : (base?.price ?? 0),
+        unit: { ur: pick(r.unit_ur, base?.unit.ur ?? "عدد"), en: pick(r.unit_en, base?.unit.en ?? "piece") },
+        name: { ur: nameUr, en: nameEn },
+        purpose: { ur: pick(r.purpose_ur, base?.purpose.ur ?? ""), en: pick(r.purpose_en, base?.purpose.en ?? "") },
+        description: { ur: pick(r.description_ur, base?.description.ur ?? ""), en: pick(r.description_en, base?.description.en ?? "") },
+        specs: toSpecs(r.specs) ?? base?.specs ?? [],
+        kind,
+        kg,
+        photo: r.photo || undefined,
+        poster: base?.poster,
+      };
+    });
 }
 
 export function toFeeds(rows: FeedRow[] | null): Feed[] {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, ToolFrame, num } from "./ui";
@@ -19,7 +19,9 @@ function plan(length: number, width: number) {
 
 export function MatCalculator({ lang }: { lang: Lang }) {
   const t = TOOLS_TEXT[lang];
-  const MAT = useCatalog().products.find((p) => p.kind === "mat")!;
+  // The sizes above are the SA Cow Mat's; built-in values if it is hidden or removed on /admin.
+  const { products } = useCatalog();
+  const MAT = products.find((p) => p.id === "cow-mat") ?? PRODUCTS.find((p) => p.id === "cow-mat")!;
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const L = num(length);

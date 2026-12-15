@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatRs, type Lang } from "@/lib/site";
+import { PRODUCTS, formatRs, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { EmptyResult, NumberField, ToolFrame, num } from "./ui";
 import { useCatalog } from "../CatalogProvider";
@@ -10,7 +10,8 @@ const BAG_KG = 40;
 
 export function MilkCalculator({ lang }: { lang: Lang }) {
   const t = TOOLS_TEXT[lang];
-  const FEED = useCatalog().products.find((p) => p.id === "dairy-feed")!;
+  // Built-in SA Dairy Feed as a fallback if it is hidden or removed on /admin.
+  const FEED = useCatalog().products.find((p) => p.id === "dairy-feed") ?? PRODUCTS.find((p) => p.id === "dairy-feed")!;
   const [animals, setAnimals] = useState("");
   const [litres, setLitres] = useState("");
   const [rate, setRate] = useState("");

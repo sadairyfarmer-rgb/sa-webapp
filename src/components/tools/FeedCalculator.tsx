@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, Segmented, ToolFrame, num } from "./ui";
@@ -11,7 +11,8 @@ const BAG_KG = 40;
 
 export function FeedCalculator({ lang }: { lang: Lang }) {
   const t = TOOLS_TEXT[lang];
-  const FEEDS = useCatalog().products.filter((p) => p.kind === "bag");
+  const bagProducts = useCatalog().products.filter((p) => p.kind === "bag");
+  const FEEDS = bagProducts.length ? bagProducts : PRODUCTS.filter((p) => p.kind === "bag");
   const [productId, setProductId] = useState(FEEDS[0].id);
   const [animals, setAnimals] = useState("");
   const [kg, setKg] = useState("");
@@ -20,9 +21,10 @@ export function FeedCalculator({ lang }: { lang: Lang }) {
   const product = FEEDS.find((p) => p.id === productId) ?? FEEDS[0];
   const days = Number(period);
   const totalKg = num(animals) * num(kg) * days;
-  const bags = Math.ceil(totalKg / BAG_KG);
+  const bagKg = product.kg ?? BAG_KG;
+  const bags = Math.ceil(totalKg / bagKg);
   const cost = bags * product.price;
-  const perAnimalDay = (num(kg) * product.price) / BAG_KG;
+  const perAnimalDay = (num(kg) * product.price) / bagKg;
   const ready = totalKg > 0;
 
   const message = [
@@ -69,7 +71,7 @@ export function FeedCalculator({ lang }: { lang: Lang }) {
           options={FEEDS.map((p) => ({ value: p.id, label: p.name[lang] }))}
         />
         <p className="mt-1.5 text-sm text-st-variant">
-          <span className="latin font-bold text-st-on">{formatRs(product.price)}</span> / {product.unit[lang]} · <span className="latin">40 kg</span>
+          <span className="latin font-bold text-st-on">{formatRs(product.price)}</span> / {product.unit[lang]} · <span className="latin">{bagKg} kg</span>
         </p>
       </div>
       <NumberField label={t.common.animals} value={animals} onChange={setAnimals} placeholder="20" />

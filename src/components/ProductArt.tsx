@@ -11,20 +11,33 @@ export function ProductArt({
   product: Product;
   className?: string;
 }) {
-  return product.kind === "mat" ? (
-    <MatArt className={className} />
-  ) : (
-    <BagArt
-      className={className}
-      label={product.id === "fatty-fat" ? "FATTY FAT" : "DAIRY FEED"}
-      id={product.id}
-    />
+  if (product.kind === "mat") return <MatArt className={className} />;
+  const label = product.id === "dairy-feed" ? "DAIRY FEED" : product.name.en.toUpperCase();
+  if (product.kind === "bag") return <BagArt className={className} label={label} id={product.id} kg={product.kg} />;
+  return <BoxArt className={className} label={label} />;
+}
+
+// Plain parcel for products added on /admin that are neither a bag nor a mat
+// and have no photo yet.
+function BoxArt({ className, label }: { className?: string; label: string }) {
+  const text = label.length > 16 ? `${label.slice(0, 15)}…` : label;
+  return (
+    <svg viewBox="0 0 200 240" className={className} role="img" aria-label={label}>
+      <ellipse cx="100" cy="214" rx="76" ry="9" fill="#131313" opacity=".1" />
+      <path d="M30 80 L100 50 L170 80 L170 196 L100 220 L30 196z" fill="#fbfaf7" stroke="#131313" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M30 80 L100 108 L170 80 M100 108 L100 220" fill="none" stroke="#131313" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M30 80 L100 108 L100 220 L30 196z" fill="#1f8f47" opacity=".9" />
+      <path d="M65 65 L135 94" stroke="#d7261e" strokeWidth="5" strokeLinecap="round" />
+      <text x="135" y="160" textAnchor="middle" fontSize="11" fontWeight="900" fill="#131313" fontFamily="Montserrat, ui-sans-serif, system-ui">
+        {text}
+      </text>
+    </svg>
   );
 }
 
 const BAG = "M40 34 Q36 130 34 214 Q100 226 166 214 Q164 130 160 34 Q100 26 40 34z";
 
-function BagArt({ className, label, id }: { className?: string; label: string; id: string }) {
+function BagArt({ className, label, id, kg }: { className?: string; label: string; id: string; kg?: number }) {
   const weave = `weave-${id}`;
   const clip = `bag-${id}`;
   return (
@@ -60,12 +73,14 @@ function BagArt({ className, label, id }: { className?: string; label: string; i
         SA FEED
       </text>
       <text x="100" y="142" textAnchor="middle" fontSize="13" fontWeight="900" fill="#131313" fontFamily="Montserrat, ui-sans-serif, system-ui">
-        {label}
+        {label.length > 14 ? `${label.slice(0, 13)}…` : label}
       </text>
       <path d="M70 154h60" stroke="#e7e0d5" strokeWidth="1.4" />
-      <text x="100" y="176" textAnchor="middle" fontSize="16" fontWeight="900" fill="#131313" fontFamily="Montserrat, ui-sans-serif, system-ui">
-        40 KG
-      </text>
+      {kg ? (
+        <text x="100" y="176" textAnchor="middle" fontSize="16" fontWeight="900" fill="#131313" fontFamily="Montserrat, ui-sans-serif, system-ui">
+          {kg} KG
+        </text>
+      ) : null}
     </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import type { Lang } from "@/lib/site";
+import { PRODUCTS, PRODUCT_KINDS, type Lang, type ProductSpec } from "@/lib/site";
 import { supabase } from "@/lib/supabase-browser";
 import { ADMIN_TEXT, type AdminText } from "./admin-text";
 
@@ -21,6 +21,13 @@ type ProductRow = {
   description_ur: string;
   description_en: string;
   photo: string | null;
+  // added by supabase/products-v2.sql
+  unit_ur?: string | null;
+  unit_en?: string | null;
+  kind?: string | null;
+  kg?: number | null;
+  specs?: ProductSpec[] | null;
+  active?: boolean | null;
 };
 type FeedRow = {
   id: string;
@@ -283,32 +290,110 @@ function Login({ sb, t }: { sb: SupabaseClient; t: AdminText }) {
 
 /* ---------- products ---------- */
 
+// Show the built-in values (site.ts) where the database row has none yet, so
+// the form shows what the website shows.
+function withDefaults(r: ProductRow): ProductRow {
+  const base = PRODUCTS.find((p) => p.id === r.id);
+  return {
+    ...r,
+    unit_ur: r.unit_ur ?? base?.unit.ur ?? "",
+    unit_en: r.unit_en ?? base?.unit.en ?? "",
+    kind: r.kind ?? base?.kind ?? "other",
+    kg: r.kg ?? base?.kg ?? 0,
+    specs: Array.isArray(r.specs) && r.specs.length ? r.specs : (base?.specs ?? []),
+    active: r.active !== false,
+  };
+}
+
+const blankProduct = (sort: number): ProductRow => ({
+  id: "",
+  sort,
+  price: 0,
+  name_ur: "",
+  name_en: "",
+  purpose_ur: "",
+  purpose_en: "",
+  description_ur: "",
+  description_en: "",
+  photo: null,
+  unit_ur: "بوری",
+  unit_en: "bag",
+  kind: "bag",
+  kg: 40,
+  specs: [],
+  active: true,
+});
+
 function Products({ sb, t }: { sb: SupabaseClient; t: AdminText }) {
-  const { rows, error } = useTable<ProductRow>(sb, "products");
+  const { rows, error, reload } = useTable<ProductRow>(sb, "products");
+  const [added, setAdded] = useState<ProductRow[]>([]);
   if (error) return <Notice text={t.noTables} />;
   if (!rows) return null;
+  const all = [...rows.map(withDefaults), ...added];
+  const done = () => {
+    setAdded([]);
+    reload();
+  };
   return (
     <div className="grid gap-4">
-      {rows.map((r) => (
-        <ProductEditor key={r.id} sb={sb} t={t} initial={r} />
+      {all.map((r, i) => (
+        <ProductEditor
+          key={r.id || `new-${i}`}
+          sb={sb}
+          t={t}
+          initial={r}
+          isNew={i >= rows.length}
+          takenIds={rows.map((x) => x.id)}
+          onDone={done}
+        />
       ))}
+      <button
+        type="button"
+        onClick={() => setAdded([...added, blankProduct(all.length + 1)])}
+        className={`${btn} border-[1.5px] border-dashed border-st-outline text-st-on hover:bg-white`}
+      >
+        + {t.addProduct}
+      </button>
     </div>
   );
 }
 
-function ProductEditor({ sb, t, initial }: { sb: SupabaseClient; t: AdminText; initial: ProductRow }) {
+function ProductEditor({
+  sb,
+  t,
+  initial,
+  isNew,
+  takenIds,
+  onDone,
+}: {
+  sb: SupabaseClient;
+  t: AdminText;
+  initial: ProductRow;
+  isNew: boolean;
+  takenIds: string[];
+  onDone: () => void;
+}) {
   const [p, setP] = useState(initial);
   const [uploading, setUploading] = useState(false);
+  const [problem, setProblem] = useState("");
   const save = useSave();
   const set = (patch: Partial<ProductRow>) => {
     setP({ ...p, ...patch });
+    setProblem("");
     save.dirty();
   };
+  const specs = p.specs ?? [];
+  const setSpec = (i: number, patch: { ur?: string; en?: string; value?: string }) =>
+    set({
+      specs: specs.map((s, j) =>
+        j === i ? { label: { ur: patch.ur ?? s.label.ur, en: patch.en ?? s.label.en }, value: patch.value ?? s.value } : s,
+      ),
+    });
 
   async function upload(file: File) {
     setUploading(true);
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-    const path = `products/${p.id}-${Date.now()}.${ext}`;
+    const path = `products/${p.id || "new"}-${Date.now()}.${ext}`;
     const { error } = await sb.storage.from("images").upload(path, file, { contentType: file.type, upsert: false });
     setUploading(false);
     if (!error) set({ photo: sb.storage.from("images").getPublicUrl(path).data.publicUrl });
@@ -317,12 +402,33 @@ function ProductEditor({ sb, t, initial }: { sb: SupabaseClient; t: AdminText; i
   return (
     <section className={card}>
       <h2 className="text-lg font-extrabold text-st-on">
-        {p.name_ur} · <span className="latin">{p.name_en}</span>
+        {isNew && !p.name_ur && !p.name_en ? (
+          t.addProduct
+        ) : (
+          <>
+            {p.name_ur} · <span className="latin">{p.name_en}</span>
+          </>
+        )}
+        {p.active === false && <span className="ms-2 rounded-full bg-st-cont px-2 py-0.5 text-xs font-bold text-st-variant">{t.hidden}</span>}
       </h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
         <div className="grid gap-3 sm:grid-cols-2">
           <Num label={t.price} value={p.price} onChange={(v) => set({ price: v })} />
-          <div className="hidden sm:block" />
+          <Num label={t.sort} value={p.sort} onChange={(v) => set({ sort: v })} />
+          <Text label={t.unitUr} value={p.unit_ur ?? ""} onChange={(v) => set({ unit_ur: v })} />
+          <Text label={t.unitEn} value={p.unit_en ?? ""} onChange={(v) => set({ unit_en: v })} latin />
+          <Field label={t.kind}>
+            {(id) => (
+              <select id={id} value={p.kind ?? "other"} onChange={(e) => set({ kind: e.target.value })} className={field}>
+                {PRODUCT_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {t.kinds[k]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Num label={t.kgPerUnit} value={p.kg ?? 0} onChange={(v) => set({ kg: v })} />
           <Text label={t.nameUr} value={p.name_ur} onChange={(v) => set({ name_ur: v })} />
           <Text label={t.nameEn} value={p.name_en} onChange={(v) => set({ name_en: v })} latin />
           <Text label={t.purposeUr} value={p.purpose_ur} onChange={(v) => set({ purpose_ur: v })} />
@@ -350,13 +456,65 @@ function ProductEditor({ sb, t, initial }: { sb: SupabaseClient; t: AdminText; i
           <p className="text-center text-[11px] text-st-variant ur-tight">{t.photoTip}</p>
         </div>
       </div>
+
+      <div className="mt-4 grid gap-2">
+        <p className="text-xs font-semibold text-st-variant ur-tight">{t.specs}</p>
+        {specs.map((s, i) => (
+          <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
+            <Text label={t.specLabelUr} value={s.label.ur} onChange={(v) => setSpec(i, { ur: v })} />
+            <Text label={t.specLabelEn} value={s.label.en} onChange={(v) => setSpec(i, { en: v })} latin />
+            <Text label={t.specValue} value={s.value} onChange={(v) => setSpec(i, { value: v })} latin />
+            <button
+              type="button"
+              aria-label={t.remove}
+              onClick={() => set({ specs: specs.filter((_, j) => j !== i) })}
+              className="mb-1 grid size-9 place-items-center rounded-full text-st-error hover:bg-[#ffdad6]"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => set({ specs: [...specs, { label: { ur: "", en: "" }, value: "" }] })}
+          className="justify-self-start text-sm font-bold text-st-primary-c underline"
+        >
+          + {t.addSpec}
+        </button>
+      </div>
+
+      <div className="mt-3">
+        <Check label={t.showOnSite} checked={p.active !== false} onChange={(v) => set({ active: v })} />
+      </div>
+      {problem && <p className="mt-3 text-sm font-bold text-st-error ur-tight">{problem}</p>}
       <SaveBar
         t={t}
         state={save.state}
-        onSave={() => {
-          const { id, ...rest } = p;
-          save.run(() => sb.from("products").update({ ...rest, updated_at: new Date().toISOString() }).eq("id", id));
+        onSave={async () => {
+          if (!p.name_ur.trim() && !p.name_en.trim()) return setProblem(t.needName);
+          const id = p.id || slug(p.name_en || p.name_ur, "product");
+          if (isNew && takenIds.includes(id)) return setProblem(t.idTaken);
+          const row = {
+            ...p,
+            id,
+            kg: Number(p.kg) > 0 ? Number(p.kg) : 0, // 0 = no per-kg price
+            specs: specs.filter((s) => s.value.trim() && (s.label.ur.trim() || s.label.en.trim())),
+            updated_at: new Date().toISOString(),
+          };
+          // New: insert, so an id that already exists is refused, never overwritten.
+          const ok = await save.run(() => (isNew ? sb.from("products").insert(row) : sb.from("products").update(row).eq("id", id)));
+          if (ok) {
+            setP(row);
+            if (isNew) onDone();
+          }
         }}
+        onRemove={
+          isNew
+            ? undefined
+            : async () => {
+                if (await save.run(() => sb.from("products").delete().eq("id", p.id))) onDone();
+              }
+        }
       />
     </section>
   );
@@ -364,11 +522,11 @@ function ProductEditor({ sb, t, initial }: { sb: SupabaseClient; t: AdminText; i
 
 /* ---------- feeds ---------- */
 
-const slug = (s: string) =>
+const slug = (s: string, prefix = "feed") =>
   s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || `feed-${Date.now()}`;
+    .replace(/^-|-$/g, "") || `${prefix}-${Date.now()}`;
 
 function Feeds({ sb, t, lang }: { sb: SupabaseClient; t: AdminText; lang: Lang }) {
   const { rows, error, reload } = useTable<FeedRow>(sb, "feeds");

@@ -11,7 +11,7 @@ import { useCatalog } from "../CatalogProvider";
 type Line = { key: number; item: string; name: string; qty: string; rate: string };
 
 let nextKey = 1;
-function newLine(products: Product[], item = products[0].id): Line {
+function newLine(products: Product[], item = products[0]?.id ?? "custom"): Line {
   const p = products.find((x) => x.id === item);
   return { key: nextKey++, item, name: "", qty: "1", rate: p ? String(p.price) : "" };
 }
@@ -32,7 +32,7 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
   useEffect(() => setDate(new Date().toISOString().slice(0, 10)), []);
 
   const itemName = (l: Line) =>
-    l.item === "custom" ? l.name.trim() || b.custom : products.find((p) => p.id === l.item)!.name[lang];
+    l.item === "custom" ? l.name.trim() || b.custom : (products.find((p) => p.id === l.item)?.name[lang] ?? b.custom);
   const amount = (l: Line) => num(l.qty) * num(l.rate);
   const total = lines.reduce((s, l) => s + amount(l), 0);
   const received = type === "cash" && paid === "" ? total : num(paid);
@@ -44,7 +44,7 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
         if (l.key !== key) return l;
         const next = { ...l, ...patch };
         if (patch.item && patch.item !== "custom") {
-          next.rate = String(products.find((p) => p.id === patch.item)!.price);
+          next.rate = String(products.find((p) => p.id === patch.item)?.price ?? "");
         }
         return next;
       }),

@@ -37,6 +37,13 @@ create table if not exists public.products (
   photo text,
   updated_at timestamptz not null default now()
 );
+-- added later (same as products-v2.sql): add/remove products from the admin page
+alter table public.products add column if not exists unit_ur text;
+alter table public.products add column if not exists unit_en text;
+alter table public.products add column if not exists kind text;
+alter table public.products add column if not exists kg numeric;
+alter table public.products add column if not exists specs jsonb;
+alter table public.products add column if not exists active boolean not null default true;
 
 -- ---------- feeds (Feed Balancing values) ----------
 -- dm = % dry matter as fed; cp, tdn, ndf = % of dry matter; price = Rs per kg as fed.
