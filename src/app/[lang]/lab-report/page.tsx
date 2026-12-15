@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
-import { getSaLabReport, meFromTdn } from "@/lib/abtrader";
+import { getSaLabReport } from "@/lib/abtrader";
+import { NUTRIENTS, meKcal } from "@/lib/nutrients";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
 
@@ -57,16 +58,21 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
   if (!isLang(lang)) notFound();
   const t = TEXT[lang];
   const r = await getSaLabReport();
-  const tiles = r
-    ? [
-        { k: "DM", l: t.dm, v: `${num(r.dm)}%` },
-        { k: "CP", l: t.cp, v: `${num(r.cp)}%` },
-        { k: "CF", l: t.cf, v: `${num(r.fibre)}%` },
-        { k: "TDN", l: t.tdn, v: `${num(r.tdn)}%` },
-        { k: "ME", l: t.me, v: `${meFromTdn(num(r.tdn))}`, u: "Mcal/kg" },
-        { k: "Fat", l: t.fat, v: `${num(r.fat)}%` },
-      ]
-    : [];
+  // Saqib Fooders' order and names; a value the lab did not report is left out.
+  const has = (v: number | "" | undefined) => v !== "" && v !== undefined && num(v) > 0;
+  const value: Record<string, string | null> = r
+    ? {
+        ME: has(r.tdn) ? meKcal(num(r.tdn)).toLocaleString("en-PK") : null,
+        Fat: has(r.fat) ? `${num(r.fat)}%` : null,
+        CF: has(r.fibre) ? `${num(r.fibre)}%` : null,
+        CP: has(r.cp) ? `${num(r.cp)}%` : null,
+        DM: has(r.dm) ? `${num(r.dm)}%` : null,
+        ADF: null,
+        NDF: has(r.ndf) ? `${num(r.ndf)}%` : null,
+        TDN: has(r.tdn) ? `${num(r.tdn)}%` : null,
+      }
+    : {};
+  const tiles = NUTRIENTS.filter((x) => value[x.k]).map((x) => ({ k: x.k, l: x[lang], v: value[x.k]!, u: x.k === "ME" ? x.unit : undefined }));
 
   return (
     <div className="bg-cc-cream">

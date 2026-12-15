@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { analyze, leastCost, requirement, type Row } from "@/lib/nutrition";
-import { FEED_GROUPS, meFromTdn } from "@/lib/abtrader";
+import { FEED_GROUPS } from "@/lib/abtrader";
+import { NUTRIENTS, meKcal, type NutrientKey } from "@/lib/nutrients";
 import { useCatalog } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
@@ -16,7 +17,7 @@ import { inputClass, num } from "./ui";
 // formulas from the admin page (Supabase).
 
 // price / values "" = use the catalogue's; anything typed overrides it.
-type Val = "dm" | "cp" | "tdn" | "ndf" | "cf" | "fat";
+type Val = "dm" | "cp" | "tdn" | "ndf" | "cf" | "fat" | "adf";
 type Line = { id: string; kg: string; price: string } & Partial<Record<Val, string>>;
 type State = { bw: string; milk: string; fat: string; rows: Line[] };
 
@@ -90,14 +91,18 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
       : wanda.reduce((t, r) => t + (num(r.kg) * valOf(r, "dm") * valOf(r, k)) / 100, 0) / wDm;
   const wTdn = wAvg("tdn");
   const pala = feedById("dairy-feed");
-  const wTiles = [
-    { k: "DM", v: noBase.length || !wKg ? null : (wDm / wKg) * 100, p: pala?.dm },
-    { k: "CP", v: wAvg("cp"), p: pala?.cp },
-    { k: "CF", v: wAvg("cf"), p: pala?.cf },
-    { k: "TDN", v: wTdn, p: pala?.tdn },
-    { k: "ME", v: wTdn === null ? null : meFromTdn(wTdn), p: pala?.tdn ? meFromTdn(pala.tdn) : undefined, u: "Mcal" },
-    { k: "Fat", v: wAvg("fat"), p: pala?.fat },
-  ];
+  // Saqib Fooders' 8 values, in his order.
+  const wVal: Record<NutrientKey, { v: number | null; p?: number }> = {
+    ME: { v: wTdn === null ? null : meKcal(wTdn), p: pala?.tdn ? meKcal(pala.tdn) : undefined },
+    Fat: { v: wAvg("fat"), p: pala?.fat },
+    CF: { v: wAvg("cf"), p: pala?.cf },
+    CP: { v: wAvg("cp"), p: pala?.cp },
+    DM: { v: noBase.length || !wKg ? null : (wDm / wKg) * 100, p: pala?.dm },
+    ADF: { v: wAvg("adf"), p: pala?.adf },
+    NDF: { v: wAvg("ndf"), p: pala?.ndf },
+    TDN: { v: wTdn, p: pala?.tdn },
+  };
+  const wTiles = NUTRIENTS.map((x) => ({ ...x, ...wVal[x.k] }));
   const wMissing = [
     ...new Set(
       wanda
@@ -150,7 +155,7 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     ...s.rows.filter((r) => num(r.kg)).map((r) => `• ${feedById(r.id)!.name[lang]}: ${nf(num(r.kg))} kg`),
     `${t.cp}: ${nf(a.cpPct)}% · ${t.nel}: ${nf(a.nelS)} / ${nf(req.nelReq)} Mcal`,
     `${t.cost}: ${rs(a.cost)}`,
-    ...(wKg ? [`${t.wanda}: ${wTiles.filter((x) => x.v !== null).map((x) => `${x.k} ${nf(x.v!, 2)}`).join(" · ")}`] : []),
+    ...(wKg ? [`${t.wanda}: ${wTiles.filter((x) => x.v !== null).map((x) => `${x.k} ${nf(x.v!, x.k === "ME" ? 0 : 2)}${x.k === "ME" ? " kcal/kg" : "%"}`).join(" · ")}`] : []),
   ].join("\n");
 
   return (
@@ -245,12 +250,12 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                     {missing && <p className="mt-2 rounded-xl bg-st-secondary-fixed px-2.5 py-1.5 text-xs text-st-secondary ur-tight">{t.noval}</p>}
                     <details open={missing} className="mt-2 text-sm">
                       <summary className="cursor-pointer font-semibold text-st-variant ur-tight">{t.values}</summary>
-                      <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                        {(["dm", "cp", "tdn", "ndf", "cf", "fat"] as const).map((k) => (
+                      <div className="mt-1.5 grid grid-cols-4 gap-2 sm:grid-cols-7">
+                        {(["dm", "cp", "tdn", "ndf", "adf", "cf", "fat"] as const).map((k) => (
                           <MiniField
                             key={k}
                             label={`${k === "fat" ? "Fat" : k.toUpperCase()} %`}
-                            value={r[k] !== undefined ? r[k]! : f[k] !== undefined && (f[k] || k === "cf" || k === "fat") ? String(f[k]) : ""}
+                            value={r[k] !== undefined ? r[k]! : f[k] !== undefined && (f[k] || k === "cf" || k === "fat" || k === "adf") ? String(f[k]) : ""}
                             onChange={(v) => setRow(i, { [k]: v })}
                           />
                         ))}
@@ -390,19 +395,23 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                     </span>
                   </div>
                   <p className="text-xs text-st-variant ur-tight">{t.wLead}</p>
-                  <dl className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {wTiles.map((x) => (
                       <div key={x.k} className="flex flex-col-reverse rounded-xl bg-st-primary-fixed px-2.5 py-2.5 text-center">
                         {pala && x.p !== undefined && (
                           <span className="mt-1 text-[11px] text-st-variant ur-tight">
-                            {t.wPala}: <span className="latin font-semibold">{nf(x.p, 2)}</span>
+                            {t.wPala}: <span className="latin font-semibold">{nf(x.p, x.k === "ME" ? 0 : 2)}</span>
                           </span>
                         )}
-                        <dt className="latin text-xs font-bold text-st-primary">
-                          {x.k}
-                          {x.u ? ` (${x.u})` : " %"}
+                        <dt className="text-xs text-st-variant ur-tight">
+                          <span className="latin block font-bold text-st-primary">
+                            {x.k} ({x.unit})
+                          </span>
+                          {x[lang]}
                         </dt>
-                        <dd className="latin text-[1.35rem] font-extrabold leading-tight tracking-[-0.02em] text-st-on">{x.v === null ? "—" : nf(x.v, 2)}</dd>
+                        <dd className="latin text-[1.35rem] font-extrabold leading-tight tracking-[-0.02em] text-st-on">
+                          {x.v === null ? "—" : nf(x.v, x.k === "ME" ? 0 : 2)}
+                        </dd>
                       </div>
                     ))}
                   </dl>
