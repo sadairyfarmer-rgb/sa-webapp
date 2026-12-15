@@ -136,7 +136,6 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     { label: t.nel, have: a.nelS, need: req.nelReq, unit: "Mcal", st: status(a.nelS, req.nelReq, "near") },
     { label: t.cp, have: a.cpPct, need: req.cpPct, unit: "%", st: status(a.cpPct, req.cpPct, "min") },
     { label: t.ndf, have: a.ndfPct, need: 28, unit: "%", st: status(a.ndfPct, 28, "min") },
-    { label: t.forage, have: a.forPct, need: 40, unit: "%", st: status(a.forPct, 40, "min") },
   ];
   const stText = { ok: t.ok, low: t.low, high: t.high };
   const stTone = {
