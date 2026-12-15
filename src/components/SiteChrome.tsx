@@ -123,6 +123,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <p className="latin text-sm text-white/55">
             © {new Date().getFullYear()} {BUSINESS.name} ·{" "}
             <span className="font-[family-name:var(--font-urdu)]">{t.footer.rights}</span>
+            {" · "}
+            <Link href={`/${lang}/terms`} className="[html[lang=ur]_&]:font-[family-name:var(--font-urdu)] underline underline-offset-4 hover:text-orange-hi">
+              {lang === "ur" ? "شرائط و ضوابط" : "Terms & conditions"}
+            </Link>
           </p>
         </div>
       </div>
