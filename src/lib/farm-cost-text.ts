@@ -38,7 +38,7 @@ export const FARM_TEXT = {
     s3lead: "ہر خرچہ روزانہ یا ماہانہ لکھیں — ماہانہ کو ہم 30 پر تقسیم کر دیں گے۔",
     day: "روزانہ",
     month: "ماہانہ",
-    costs: { kuttar: "کٹر (Kuttar)", bosa: "بھوسہ (Bosa)", silage: "سائیلج (Silage)", medical: "دوائی (Medical)", boston: "Boston", rent: "کرایہ / بجلی (Rent)", labour: "مزدوری (Labour)", kitchen: "کچن (Kitchen)", mobile: "موبائل (Mobile)", car: "گاڑی (Car)", generator: "جنریٹر (Generator)", masla: "Masla", oil: "تیل (Oil)", others: "دیگر (Others)", motility: "Motility" },
+    costs: { kuttar: "کٹر (Kuttar)", bosa: "بھوسہ (Bosa)", silage: "سائیلج (Silage)", medical: "دوائی (Medical)", boston: "بوسٹن ٹیکہ (Boston)", rent: "کرایہ / بجلی (Rent)", labour: "مزدوری (Labour)", kitchen: "کچن (Kitchen)", mobile: "موبائل (Mobile)", car: "گاڑی (Car)", generator: "جنریٹر (Generator)", masla: "مصالحہ (Masala)", oil: "تیل (Oil)", others: "دیگر (Others)", motility: "Motility" },
     addCost: "+ خرچہ شامل کریں",
     costName: "خرچے کا نام",
     // 4
@@ -126,7 +126,7 @@ export const FARM_TEXT = {
     s3lead: "Enter each cost per day or per month; monthly costs are divided by 30.",
     day: "Daily",
     month: "Monthly",
-    costs: { kuttar: "Kuttar (chopped fodder)", bosa: "Bosa (straw)", silage: "Silage", medical: "Medical", boston: "Boston", rent: "Rent (utilities)", labour: "Labour", kitchen: "Kitchen", mobile: "Mobile", car: "Car", generator: "Generator", masla: "Masla", oil: "Oil", others: "Others", motility: "Motility" },
+    costs: { kuttar: "Kuttar (chopped fodder)", bosa: "Bosa (straw)", silage: "Silage", medical: "Medical", boston: "Boston (milk injection)", rent: "Rent (utilities)", labour: "Labour", kitchen: "Kitchen", mobile: "Mobile", car: "Car", generator: "Generator", masla: "Masala", oil: "Oil", others: "Others", motility: "Motility" },
     addCost: "+ Add cost",
     costName: "Cost name",
     s4: "Animal replacement",
