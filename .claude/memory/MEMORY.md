@@ -1,0 +1,2 @@
+- [Push after commit](push-after-commit.md) — owner OK'd Claude running git push itself after an approved commit (SA Dairies site)
+- [Never publish Pala recipe](never-publish-pala-recipe.md) — no Excel formula/ingredients/batch kg on the live site; only lab results
