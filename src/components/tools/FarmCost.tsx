@@ -34,15 +34,25 @@ type State = {
   manKg: string;
 };
 
-const COSTS: [string, Per][] = [
-  ["kuttar", "day"],
-  ["bhoosa", "day"],
-  ["medicine", "month"],
-  ["rent", "month"],
-  ["labour", "month"],
-  ["fuel", "day"],
-  ["other", "day"],
-];
+// Saqib Fooders' cost list, in his order; he counts each one per day.
+const COSTS: [string, Per][] = (
+  ["kuttar", "bosa", "silage", "medical", "boston", "rent", "labour", "kitchen", "mobile", "car", "generator", "masla", "oil", "others", "motility"] as const
+).map((id) => [id, "day"]);
+// Ids used before the list above, mapped to their new names.
+const OLD_IDS: Record<string, string> = { bhoosa: "bosa", medicine: "medical", fuel: "oil", other: "others" };
+
+// Brings a saved cost list up to the current one: renames old ids, adds any
+// missing items in order, keeps the farmer's own costs at the end.
+function upgradeCosts(saved: Cost[]): Cost[] {
+  const byId = new Map<string, Cost>();
+  saved.forEach((c) => {
+    if (!c.id) return;
+    const id = OLD_IDS[c.id] ?? c.id;
+    if (!byId.has(id)) byId.set(id, { ...c, id });
+  });
+  const known = COSTS.map(([id, per]) => byId.get(id) ?? { key: newKey(), id, name: "", amount: "", per });
+  return [...known, ...saved.filter((c) => !c.id)];
+}
 
 let seq = 0;
 const newKey = () => `k${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -101,7 +111,7 @@ export function FarmCost({ lang }: { lang: Lang }) {
     try {
       saved = JSON.parse(localStorage.getItem(KEY) || "null");
     } catch {}
-    setS(saved && Array.isArray(saved.groups) && Array.isArray(saved.costs) ? saved : fresh());
+    setS(saved && Array.isArray(saved.groups) && Array.isArray(saved.costs) ? { ...saved, costs: upgradeCosts(saved.costs) } : fresh());
     // fresh() needs the catalogue, which is ready on first render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -339,7 +349,7 @@ export function FarmCost({ lang }: { lang: Lang }) {
               </li>
             ))}
           </ul>
-          {s.costs.length < 20 && (
+          {s.costs.length < 30 && (
             <button
               type="button"
               onClick={() => set("costs", [...s.costs, { key: newKey(), id: "", name: "", amount: "", per: "day" }])}
