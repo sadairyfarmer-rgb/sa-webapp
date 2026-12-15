@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BUSINESS, DICT, whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
+import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { HOME_TEXT } from "@/lib/home-text";
 import { PhoneIcon, WhatsAppIcon } from "./Icons";
 import { Logo } from "./Logo";
@@ -18,6 +19,7 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
     { href: `/${lang}/order`, label: h.menu.order },
     { href: `/${lang}/rates`, label: t.nav.rates },
     { href: `/${lang}/tools`, label: TOOLS_TEXT[lang].nav },
+    { href: `/${lang}/farm-cost`, label: FARM_TEXT[lang].title },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
     { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
     { href: `/${lang}/feed-journey`, label: lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
@@ -25,14 +27,14 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
   ];
   return (
     <header className="no-print sticky top-0 z-30 bg-cc-cream/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem]">
-        <Link href={`/${lang}`} className="rounded-lg" aria-label={BUSINESS.name}>
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem] xl:max-w-7xl">
+        <Link href={`/${lang}`} className="shrink-0 rounded-lg" aria-label={BUSINESS.name}>
           <Logo priority className="h-10 md:h-11" />
         </Link>
 
-        <nav className="ms-auto hidden items-center gap-1 rounded-full bg-white/70 p-1 text-[15px] xl:flex">
+        <nav className="ms-auto hidden items-center gap-0.5 rounded-full bg-white/70 p-1 text-[14px] xl:flex 2xl:gap-1 2xl:text-[15px]">
           {links.slice(1).map((l) => (
-            <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint">
+            <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5">
               {l.label}
             </Link>
           ))}
