@@ -207,11 +207,25 @@ function SaveBar({ t, state, onSave, onRemove }: { t: AdminText; state: SaveStat
   );
 }
 
+// Ask the site to rebuild its pages now, so a save shows at once. If this
+// fails, the save still stands and the site catches up within a minute.
+async function refreshSite() {
+  try {
+    const { data } = (await supabase()?.auth.getSession()) ?? { data: { session: null } };
+    const token = data.session?.access_token;
+    if (!token) return;
+    await fetch("/api/revalidate", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    // ignore: the one-minute refresh still applies
+  }
+}
+
 function useSave() {
   const [state, setState] = useState<SaveState>("idle");
   const run = async (fn: () => PromiseLike<{ error: unknown }>) => {
     setState("saving");
     const { error } = await fn();
+    if (!error) await refreshSite();
     setState(error ? "failed" : "saved");
     if (!error) window.setTimeout(() => setState("idle"), 2500);
     return !error;
