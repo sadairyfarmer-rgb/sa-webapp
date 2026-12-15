@@ -75,6 +75,7 @@ export function abtFeeds(items: AbtItem[], reports: AbtReport[]): Feed[] {
         cp: pick("cp"),
         tdn: pick("tdn"),
         ndf: pick("ndf"),
+        bag: n(i.bagKg) || 40,
         ...(lab && has(lab.fibre) ? { cf: n(lab.fibre) } : {}),
         ...(lab && has(lab.fat) ? { fat: n(lab.fat) } : {}),
         price: i.mode === "bag" ? Math.round((n(i.cash) / (n(i.bagKg) || 40)) * 100) / 100 : n(i.cash),

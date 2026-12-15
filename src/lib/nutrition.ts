@@ -18,6 +18,8 @@ export type Feed = {
   /** crude fibre and fat %, from a lab report when there is one */
   cf?: number;
   fat?: number;
+  /** kg in one bag, as the shop sells it */
+  bag?: number;
   /** SA products whose values are not published yet */
   soon?: boolean;
   dm: number;
