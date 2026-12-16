@@ -11,7 +11,7 @@ import { WhatsAppIcon } from "./Icons";
 export async function ProductCards({ lang }: { lang: Lang }) {
   const t = DICT[lang];
   const h = HOME_TEXT[lang];
-  const { products } = await getCatalog();
+  const { products, settings } = await getCatalog();
   return (
     <ul className="grid gap-4 md:grid-cols-3 md:gap-5">
       {products.map((p, i) => {
@@ -62,7 +62,7 @@ export async function ProductCards({ lang }: { lang: Lang }) {
                 {t.products.details}
               </Link>
               <a
-                href={whatsappLink(message)}
+                href={whatsappLink(message, settings.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-cc-green text-sm font-bold text-white transition-colors hover:bg-cc-green-2"

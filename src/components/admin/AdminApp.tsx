@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { PRODUCTS, PRODUCT_KINDS, type Lang, type ProductSpec } from "@/lib/site";
+import { DEFAULT_SETTINGS, PRODUCTS, PRODUCT_KINDS, phoneDigits, type Lang, type ProductSpec } from "@/lib/site";
 import { supabase } from "@/lib/supabase-browser";
 import { ADMIN_TEXT, type AdminText } from "./admin-text";
 
@@ -65,7 +65,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"products" | "feeds" | "formulas">("products");
+  const [tab, setTab] = useState<"products" | "feeds" | "formulas" | "settings">("products");
 
   useEffect(() => {
     if (!sb) return;
@@ -106,6 +106,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
                 ["products", t.tabProducts],
                 ["feeds", t.tabFeeds],
                 ["formulas", t.tabFormulas],
+                ["settings", t.tabSettings],
               ] as const
             ).map(([k, label]) => (
               <button
@@ -123,6 +124,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
           {tab === "products" && <Products sb={sb} t={t} />}
           {tab === "feeds" && <Feeds sb={sb} t={t} lang={lang} />}
           {tab === "formulas" && <Formulas sb={sb} t={t} lang={lang} />}
+          {tab === "settings" && <SettingsTab sb={sb} t={t} />}
         </>
       )}
     </div>
@@ -750,5 +752,120 @@ function FormulaEditor({
         }
       />
     </section>
+  );
+}
+
+/* ---------- settings ---------- */
+
+type SettingsRow = {
+  id: number;
+  phone: string;
+  whatsapp: string;
+  ticker_title_ur: string;
+  ticker_title_en: string;
+  ticker_text_ur: string;
+  ticker_text_en: string;
+  address_ur: string;
+  address_en: string;
+  hours_ur: string;
+  hours_en: string;
+  notice_on: boolean;
+  notice_ur: string;
+  notice_en: string;
+};
+
+const blankSettings: SettingsRow = {
+  id: 1,
+  phone: DEFAULT_SETTINGS.phoneDisplay,
+  whatsapp: DEFAULT_SETTINGS.phoneDisplay,
+  ticker_title_ur: "",
+  ticker_title_en: "",
+  ticker_text_ur: "",
+  ticker_text_en: "",
+  address_ur: "",
+  address_en: "",
+  hours_ur: "",
+  hours_en: "",
+  notice_on: false,
+  notice_ur: "",
+  notice_en: "",
+};
+
+function SettingsTab({ sb, t }: { sb: SupabaseClient; t: AdminText }) {
+  const [s, setS] = useState<SettingsRow | null>(null);
+  const [error, setError] = useState(false);
+  const [problem, setProblem] = useState("");
+  const save = useSave();
+
+  useEffect(() => {
+    sb.from("settings")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        setError(Boolean(error));
+        setS({ ...blankSettings, ...((data as Partial<SettingsRow> | null) ?? {}) });
+      });
+  }, [sb]);
+
+  if (error) return <Notice text={t.noSettings} />;
+  if (!s) return null;
+
+  const set = (patch: Partial<SettingsRow>) => {
+    setS({ ...s, ...patch });
+    setProblem("");
+    save.dirty();
+  };
+
+  return (
+    <div className="grid gap-4">
+      <section className={card}>
+        <h2 className="text-lg font-extrabold text-st-on">{t.setContact}</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Text label={t.setPhone} value={s.phone} onChange={(v) => set({ phone: v })} latin />
+          <Text label={t.setWhatsapp} value={s.whatsapp} onChange={(v) => set({ whatsapp: v })} latin />
+          <Text label={t.setAddressUr} value={s.address_ur} onChange={(v) => set({ address_ur: v })} area />
+          <Text label={t.setAddressEn} value={s.address_en} onChange={(v) => set({ address_en: v })} area latin />
+          <Text label={t.setHoursUr} value={s.hours_ur} onChange={(v) => set({ hours_ur: v })} area />
+          <Text label={t.setHoursEn} value={s.hours_en} onChange={(v) => set({ hours_en: v })} area latin />
+        </div>
+        <p className="mt-2 text-xs text-st-variant ur-tight">{t.setPhoneHelp}</p>
+      </section>
+
+      <section className={card}>
+        <h2 className="text-lg font-extrabold text-st-on">{t.setTicker}</h2>
+        <p className="mt-1 text-xs text-st-variant ur-tight">{t.setTickerHelp}</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Text label={t.setTickerTitleUr} value={s.ticker_title_ur} onChange={(v) => set({ ticker_title_ur: v })} />
+          <Text label={t.setTickerTitleEn} value={s.ticker_title_en} onChange={(v) => set({ ticker_title_en: v })} latin />
+          <Text label={t.setTickerTextUr} value={s.ticker_text_ur} onChange={(v) => set({ ticker_text_ur: v })} />
+          <Text label={t.setTickerTextEn} value={s.ticker_text_en} onChange={(v) => set({ ticker_text_en: v })} latin />
+        </div>
+      </section>
+
+      <section className={card}>
+        <h2 className="text-lg font-extrabold text-st-on">{t.setNotice}</h2>
+        <p className="mt-1 text-xs text-st-variant ur-tight">{t.setNoticeHelp}</p>
+        <div className="mt-3">
+          <Check label={t.setNoticeOn} checked={s.notice_on} onChange={(v) => set({ notice_on: v })} />
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Text label={t.setNoticeUr} value={s.notice_ur} onChange={(v) => set({ notice_ur: v })} area />
+          <Text label={t.setNoticeEn} value={s.notice_en} onChange={(v) => set({ notice_en: v })} area latin />
+        </div>
+      </section>
+
+      {problem && <p className="text-sm font-bold text-st-error ur-tight">{problem}</p>}
+      <SaveBar
+        t={t}
+        state={save.state}
+        onSave={async () => {
+          // A wrong number would break every call and WhatsApp button, so refuse it here.
+          if (!phoneDigits(s.phone) || !phoneDigits(s.whatsapp)) return setProblem(t.setBadPhone);
+          const row = { ...s, id: 1, updated_at: new Date().toISOString() };
+          await save.run(() => sb.from("settings").upsert(row));
+        }}
+      />
+    </div>
   );
 }

@@ -65,8 +65,13 @@ export default async function LangLayout({
       className={`${poppins.variable} ${nastaliq.variable}`}
     >
       <body className="min-h-dvh bg-paper pb-[calc(4.25rem+env(safe-area-inset-bottom))] antialiased lg:pb-0 print:pb-0">
+        {catalog.settings.notice.on && catalog.settings.notice.text[lang] && (
+          <p role="status" className="no-print whitespace-pre-line bg-orange px-4 py-2.5 text-center text-sm font-bold text-ink sm:text-base">
+            {catalog.settings.notice.text[lang]}
+          </p>
+        )}
         <CatalogProvider value={catalog}>{children}</CatalogProvider>
-        <MobileToolbar lang={lang} />
+        <MobileToolbar lang={lang} whatsapp={catalog.settings.whatsapp} />
       </body>
     </html>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BUSINESS, DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
+import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BoriDrop } from "@/components/BoriDrop";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 // in, spec numbers at display size, order bar pinned to the bottom on phones.
 export default async function ProductPage({ params }: { params: Params }) {
   const { lang, id } = await params;
-  const { products } = await getCatalog();
+  const { products, settings } = await getCatalog();
   const p = products.find((x) => x.id === id);
   if (!isLang(lang) || !p) notFound();
   const t = DICT[lang];
@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     ...p.specs.map((s) => ({ value: s.value, label: s.label[lang] })),
     ...(p.kg ? [{ value: formatRs(Math.round((p.price / p.kg) * 10) / 10), label: t.product.perKg }] : []),
   ];
-  const ring = `${t.product.ring} · ${BUSINESS.phoneDisplay} · `;
+  const ring = `${t.product.ring} · ${settings.phoneDisplay} · `;
   const others = products.filter((x) => x.id !== p.id);
 
   return (
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 )}
                 <BoriDrop product={p} alt={p.name[lang]} priority className="h-[23rem] sm:h-[27rem]" />
                 <a
-                  href={whatsappLink(`${t.order.msg}\n• ${p.name[lang]} — ${formatRs(p.price)} / ${p.unit[lang]}`)}
+                  href={whatsappLink(`${t.order.msg}\n• ${p.name[lang]} — ${formatRs(p.price)} / ${p.unit[lang]}`, settings.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="badge-pop absolute bottom-6 left-0 grid size-28 place-items-center rounded-full bg-orange text-ink shadow-[0_14px_30px_rgba(0,0,0,0.35)] transition-colors hover:bg-orange-hi sm:size-32"

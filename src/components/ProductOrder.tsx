@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { DICT, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { MinusIcon, PlusIcon, WhatsAppIcon } from "./Icons";
-import { useCatalog } from "./CatalogProvider";
+import { useCatalog, useSettings } from "./CatalogProvider";
 
 // Quantity stepper + total for one product. On phones the total and the
 // WhatsApp button sit in a bar fixed to the bottom of the screen.
 export function ProductOrder({ lang, id }: { lang: Lang; id: string }) {
+  const wa = useSettings().whatsapp;
   const t = DICT[lang];
   const p = useCatalog().products.find((x) => x.id === id)!;
   const [qty, setQty] = useState(1);
@@ -57,7 +58,7 @@ export function ProductOrder({ lang, id }: { lang: Lang; id: string }) {
             <p className="latin whitespace-nowrap text-2xl font-black tracking-tight">{formatRs(total)}</p>
           </div>
           <a
-            href={whatsappLink(message)}
+            href={whatsappLink(message, wa)}
             target="_blank"
             rel="noopener noreferrer"
             className="ms-auto flex h-13 min-h-12 items-center gap-2 rounded-xl bg-[#25a65a] px-5 text-base font-bold text-white transition-colors hover:bg-green lg:px-7 lg:text-lg"

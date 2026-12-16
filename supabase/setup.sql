@@ -76,11 +76,33 @@ create table if not exists public.formulas (
   updated_at timestamptz not null default now()
 );
 
+-- ---------- settings (Settings tab; same as settings.sql) ----------
+-- One row only (id = 1). Empty text = the website's built-in wording.
+create table if not exists public.settings (
+  id int primary key default 1 check (id = 1),
+  phone text not null default '',
+  whatsapp text not null default '',
+  ticker_title_ur text not null default '',
+  ticker_title_en text not null default '',
+  ticker_text_ur text not null default '',
+  ticker_text_en text not null default '',
+  address_ur text not null default '',
+  address_en text not null default '',
+  hours_ur text not null default '',
+  hours_en text not null default '',
+  notice_on boolean not null default false,
+  notice_ur text not null default '',
+  notice_en text not null default '',
+  updated_at timestamptz not null default now()
+);
+insert into public.settings (id, phone, whatsapp) values (1, '0321-3751175', '0321-3751175')
+on conflict (id) do nothing;
+
 -- Everyone can read; only admins can change.
 do $$
 declare t text;
 begin
-  foreach t in array array['products', 'feeds', 'formulas'] loop
+  foreach t in array array['products', 'feeds', 'formulas', 'settings'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "public read" on public.%I', t);
     execute format('create policy "public read" on public.%I for select to anon, authenticated using (true)', t);

@@ -6,7 +6,7 @@ import { TOOLS_TEXT } from "@/lib/tools-text";
 import { analyze, leastCost, requirement, type Row } from "@/lib/nutrition";
 import { FEED_GROUPS } from "@/lib/abtrader";
 import { NUTRIENTS, meKcal, type NutrientKey } from "@/lib/nutrients";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
 
@@ -40,6 +40,7 @@ const status = (have: number, need: number, kind: "near" | "min"): Status => {
 };
 
 export function FeedBalancer({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang].balance;
   const c = TOOLS_TEXT[lang].common;
   const { feeds, formulas } = useCatalog();
@@ -377,7 +378,7 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                   <span className="latin text-[1.75rem] font-extrabold leading-none tracking-[-0.03em]">{rs(a.cost)}</span>
                 </div>
                 <a
-                  href={whatsappLink(message)}
+                  href={whatsappLink(message, wa)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-12 items-center justify-center gap-2 rounded-full bg-st-secondary-c font-bold text-st-on hover:brightness-95"

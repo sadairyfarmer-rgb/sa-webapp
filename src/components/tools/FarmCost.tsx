@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { FEED_GROUPS } from "@/lib/abtrader";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 
 // Farm feed & cost (باڑے کا حساب), Saqib Fooders' method: each group's daily
@@ -71,6 +71,7 @@ const clean = (v: string, whole = false) => {
 };
 
 export function FarmCost({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = FARM_TEXT[lang];
   const { feeds } = useCatalog();
   const shop = feeds.filter((f) => !f.forage && !f.soon && f.price > 0);
@@ -458,7 +459,7 @@ export function FarmCost({ lang }: { lang: Lang }) {
         <div className="mt-3 grid gap-2">
           {ready && (
             <a
-              href={whatsappLink(message)}
+              href={whatsappLink(message, wa)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-12 items-center justify-center gap-2 rounded-full bg-st-secondary-c font-bold text-st-on hover:brightness-95"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
+import { getSettings } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
 
@@ -138,6 +139,7 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = TEXT[lang];
+  const settings = await getSettings();
 
   return (
     <div className="bg-cc-cream">
@@ -170,7 +172,7 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
               ))}
             </div>
             <a
-              href={whatsappLink()}
+              href={whatsappLink(undefined, settings.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 flex h-12 items-center justify-center gap-2 rounded-full bg-cc-green px-5 font-bold text-white hover:bg-cc-green-2"

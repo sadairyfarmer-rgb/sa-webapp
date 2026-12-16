@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BUSINESS, DICT, whatsappLink, type Lang } from "@/lib/site";
+import { getSettings } from "@/lib/catalog";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { HOME_TEXT } from "@/lib/home-text";
@@ -9,8 +10,10 @@ import { MenuButton } from "./MenuButton";
 
 // Slim header: logo, language, and either the links (wide screens) or a menu
 // button (phones).
-export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
+export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
   const t = DICT[lang];
+  const s = await getSettings();
+  const wa = whatsappLink(undefined, s.whatsapp);
   const h = HOME_TEXT[lang];
   const other: Lang = lang === "ur" ? "en" : "ur";
   const links = [
@@ -49,7 +52,7 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
           {t.switchTo}
         </Link>
         <a
-          href={whatsappLink()}
+          href={wa}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t.whatsappCta}
@@ -62,15 +65,18 @@ export function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
           links={links}
           openLabel={h.menu.open}
           closeLabel={h.menu.close}
-          whatsapp={{ href: whatsappLink(), label: t.whatsappCta }}
+          whatsapp={{ href: wa, label: t.whatsappCta }}
         />
       </div>
     </header>
   );
 }
 
-export function SiteFooter({ lang }: { lang: Lang }) {
+export async function SiteFooter({ lang }: { lang: Lang }) {
   const t = DICT[lang];
+  const s = await getSettings();
+  const address = s.address[lang];
+  const hours = s.hours[lang];
   return (
     <footer id="contact" className="scroll-mt-24 bg-ink text-white">
       <div className="wall-stripe" aria-hidden />
@@ -80,7 +86,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <p className="mt-3 max-w-[48ch] text-white/75">{t.contact.lead}</p>
           <div className="no-print mt-8 flex flex-wrap gap-3">
             <a
-              href={whatsappLink()}
+              href={whatsappLink(undefined, s.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-14 items-center gap-2 rounded-xl bg-green px-6 text-lg font-bold text-white hover:bg-green-deep"
@@ -89,7 +95,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               {t.whatsappCta}
             </a>
             <a
-              href={`tel:${BUSINESS.phoneTel}`}
+              href={`tel:${s.phoneTel}`}
               className="flex h-14 items-center gap-2 rounded-xl border-[1.5px] border-white/30 px-6 text-lg font-bold text-white hover:border-orange hover:text-orange-hi"
             >
               <PhoneIcon className="size-5" />
@@ -101,11 +107,23 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <div>
             <dt className="text-sm text-white/60">{t.contact.phone}</dt>
             <dd className="latin mt-1 text-2xl font-extrabold">
-              <a href={`tel:${BUSINESS.phoneTel}`} className="hover:text-orange-hi">
-                {BUSINESS.phoneDisplay}
+              <a href={`tel:${s.phoneTel}`} className="hover:text-orange-hi">
+                {s.phoneDisplay}
               </a>
             </dd>
           </div>
+          {address && (
+            <div>
+              <dt className="text-sm text-white/60">{lang === "ur" ? "پتہ" : "Address"}</dt>
+              <dd className="mt-1 whitespace-pre-line text-lg font-semibold">{address}</dd>
+            </div>
+          )}
+          {hours && (
+            <div>
+              <dt className="text-sm text-white/60">{lang === "ur" ? "اوقات" : "Opening hours"}</dt>
+              <dd className="mt-1 whitespace-pre-line text-lg font-semibold">{hours}</dd>
+            </div>
+          )}
         </dl>
       </div>
       <p

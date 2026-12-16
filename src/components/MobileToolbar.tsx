@@ -56,7 +56,7 @@ const ICONS = {
   ),
 };
 
-export function MobileToolbar({ lang }: { lang: Lang }) {
+export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string }) {
   const t = TEXT[lang];
   const path = usePathname();
   // Feed Balancing and Profit live on the Tools page under #balance and #profit.
@@ -83,7 +83,7 @@ export function MobileToolbar({ lang }: { lang: Lang }) {
     <>
       {!onProduct && (
       <a
-        href={whatsappLink()}
+        href={whatsappLink(undefined, whatsapp)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.wa}

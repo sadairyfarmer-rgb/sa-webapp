@@ -5,13 +5,14 @@ import { DICT, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { MinusIcon, PlusIcon, WhatsAppIcon } from "./Icons";
 import { ProductArt } from "./ProductArt";
-import { useCatalog } from "./CatalogProvider";
+import { useCatalog, useSettings } from "./CatalogProvider";
 
 const MAX_QTY = 999;
 
 // Order box for the order page: every product with its photo and a − qty +
 // stepper, the running total, name and area, and the order sent on WhatsApp.
 export function OrderSlip({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = DICT[lang].slip;
   const o = HOME_TEXT[lang].order;
   const { products } = useCatalog();
@@ -125,7 +126,7 @@ export function OrderSlip({ lang }: { lang: Lang }) {
       <div className="mt-3 grid grid-cols-[1.4fr_1fr] gap-2">
         {ready ? (
           <a
-            href={whatsappLink(message)}
+            href={whatsappLink(message, wa)}
             target="_blank"
             rel="noopener noreferrer"
             className="shine flex h-[3.25rem] items-center justify-center gap-2 rounded-full bg-orange font-bold text-white transition-colors hover:bg-orange-press"

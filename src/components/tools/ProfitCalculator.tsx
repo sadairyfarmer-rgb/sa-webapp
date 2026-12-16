@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 import { WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
 
@@ -20,6 +20,7 @@ type State = Record<
 const rs = (v: number) => `${v < 0 ? "−" : ""}Rs ${Math.round(Math.abs(v)).toLocaleString("en-PK")}`;
 
 export function ProfitCalculator({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang].profit;
   const c = TOOLS_TEXT[lang].common;
   const { products, feeds } = useCatalog();
@@ -151,7 +152,7 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
                   ))}
                 </dl>
                 <a
-                  href={whatsappLink(message)}
+                  href={whatsappLink(message, wa)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-st-secondary-c font-bold text-st-on hover:brightness-95"

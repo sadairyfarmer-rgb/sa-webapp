@@ -5,7 +5,7 @@ import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, ToolFrame, num } from "./ui";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 
 const MAT_L = 6.5;
 const MAT_W = 4;
@@ -18,6 +18,7 @@ function plan(length: number, width: number) {
 }
 
 export function MatCalculator({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang];
   // The sizes above are the SA Cow Mat's; built-in values if it is hidden or removed on /admin.
   const { products } = useCatalog();
@@ -55,7 +56,7 @@ export function MatCalculator({ lang }: { lang: Lang }) {
             </dl>
             <p className="mt-2 text-xs text-st-variant ur-tight">{t.mat.note}</p>
             <a
-              href={whatsappLink(message)}
+              href={whatsappLink(message, wa)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-st-primary font-bold text-white hover:bg-st-primary-c"

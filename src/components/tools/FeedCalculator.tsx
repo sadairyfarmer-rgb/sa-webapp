@@ -5,11 +5,12 @@ import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, Segmented, ToolFrame, num } from "./ui";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 
 const BAG_KG = 40;
 
 export function FeedCalculator({ lang }: { lang: Lang }) {
+  const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang];
   const bagProducts = useCatalog().products.filter((p) => p.kind === "bag");
   const FEEDS = bagProducts.length ? bagProducts : PRODUCTS.filter((p) => p.kind === "bag");
@@ -49,7 +50,7 @@ export function FeedCalculator({ lang }: { lang: Lang }) {
               <ResultRow label={t.feed.cost} value={formatRs(cost)} strong />
             </dl>
             <a
-              href={whatsappLink(message)}
+              href={whatsappLink(message, wa)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-st-primary font-bold text-white hover:bg-st-primary-c"

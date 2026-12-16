@@ -6,7 +6,7 @@ import { TOOLS_TEXT } from "@/lib/tools-text";
 import { MinusIcon, PlusIcon, PrintIcon, WhatsAppIcon } from "../Icons";
 import { Logo } from "../Logo";
 import { Segmented, inputClass, num } from "./ui";
-import { useCatalog } from "../CatalogProvider";
+import { useCatalog, useSettings } from "../CatalogProvider";
 
 type Line = { key: number; item: string; name: string; qty: string; rate: string };
 
@@ -21,6 +21,7 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
   const t = TOOLS_TEXT[lang];
   const b = t.bill;
   const { products } = useCatalog();
+  const settings = useSettings();
   const [customer, setCustomer] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -178,7 +179,7 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
             <header className="flex items-start justify-between gap-4 border-b-2 border-st-primary pb-4">
               <div>
                 <Logo className="h-11" />
-                <p className="latin mt-2 text-sm text-st-variant">{BUSINESS.phoneDisplay}</p>
+                <p className="latin mt-2 text-sm text-st-variant">{settings.phoneDisplay}</p>
               </div>
               <div className="text-end">
                 <p className="text-xl font-black text-st-on">{b.heading}</p>
@@ -234,7 +235,7 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
 
           <div className="no-print mt-4 grid grid-cols-2 gap-3">
             <a
-              href={waTarget.length >= 11 ? `https://wa.me/${waTarget}?text=${encodeURIComponent(shareText)}` : whatsappLink(shareText)}
+              href={waTarget.length >= 11 ? `https://wa.me/${waTarget}?text=${encodeURIComponent(shareText)}` : whatsappLink(shareText, settings.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-st-primary font-bold text-white hover:bg-st-primary-c"

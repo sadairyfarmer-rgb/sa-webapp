@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
 import { getSaLabReport } from "@/lib/abtrader";
+import { getSettings } from "@/lib/catalog";
 import { NUTRIENTS, meKcal } from "@/lib/nutrients";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -57,7 +58,7 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = TEXT[lang];
-  const r = await getSaLabReport();
+  const [r, settings] = await Promise.all([getSaLabReport(), getSettings()]);
   // Saqib Fooders' order and names; a value the lab did not report is left out.
   const has = (v: number | "" | undefined) => v !== "" && v !== undefined && num(v) > 0;
   const value: Record<string, string | null> = r
@@ -130,7 +131,7 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
 
             <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
               <a
-                href={whatsappLink(t.msg)}
+                href={whatsappLink(t.msg, settings.whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-12 items-center justify-center gap-2 rounded-full bg-cc-green px-5 font-bold text-white hover:bg-cc-green-2"

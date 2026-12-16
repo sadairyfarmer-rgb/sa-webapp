@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BUSINESS, DICT, isLang, whatsappLink } from "@/lib/site";
+import { DICT, isLang, whatsappLink } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { getCatalog } from "@/lib/catalog";
 import { ProductCards } from "@/components/ProductCards";
@@ -21,7 +21,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   if (!isLang(lang)) notFound();
   const t = DICT[lang];
   const h = HOME_TEXT[lang];
-  const feed = (await getCatalog()).products[0];
+  const { products, settings: s } = await getCatalog();
+  const feed = products[0];
 
   const clips = [
     { src: "/media/feeding.mp4", poster: "/media/posters/feeding.jpg", title: t.videos.clips[0] },
@@ -62,7 +63,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                   {h.hero.lead}
                 </p>
                 <a
-                  href={whatsappLink(t.order.msg)}
+                  href={whatsappLink(t.order.msg, s.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="rise shine mt-5 inline-flex h-[3.25rem] items-center gap-2 rounded-full bg-cc-yellow px-6 text-[0.95rem] font-bold text-cc-green transition-transform hover:scale-[1.03] sm:text-lg"
@@ -149,8 +150,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </div>
             <ul className="grid gap-2.5">
               {[
-                { href: `tel:${BUSINESS.phoneTel}`, icon: <PhoneIcon className="size-4" />, label: h.help.call, extra: BUSINESS.phoneDisplay },
-                { href: whatsappLink(), icon: <WhatsAppIcon className="size-4" />, label: h.help.ask, ext: true },
+                { href: `tel:${s.phoneTel}`, icon: <PhoneIcon className="size-4" />, label: h.help.call, extra: s.phoneDisplay },
+                { href: whatsappLink(undefined, s.whatsapp), icon: <WhatsAppIcon className="size-4" />, label: h.help.ask, ext: true },
                 { href: `/${lang}/tools#balance`, icon: <span aria-hidden>🧮</span>, label: h.help.tool },
               ].map((x) => (
                 <li key={x.label}>

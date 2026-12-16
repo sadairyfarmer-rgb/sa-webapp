@@ -5,7 +5,16 @@
 // be reached, the built-in values in site.ts and nutrition.ts are used, so the
 // site never breaks. Pages refresh from Supabase at most once a minute.
 
-import { PRODUCTS, PRODUCT_KINDS, type Product, type ProductKind, type ProductSpec } from "./site";
+import {
+  DEFAULT_SETTINGS,
+  PRODUCTS,
+  PRODUCT_KINDS,
+  phoneDigits,
+  type Product,
+  type ProductKind,
+  type ProductSpec,
+  type Settings,
+} from "./site";
 import { FEEDS, type Feed } from "./nutrition";
 import { buildFeeds, getAbtrader } from "./abtrader";
 
@@ -18,7 +27,43 @@ export type Formula = {
   rows: { id: string; kg: number }[];
 };
 
-export type Catalog = { products: Product[]; feeds: Feed[]; formulas: Formula[]; live: boolean };
+export type Catalog = { products: Product[]; feeds: Feed[]; formulas: Formula[]; settings: Settings; live: boolean };
+
+type SettingsRow = {
+  phone: string | null;
+  whatsapp: string | null;
+  ticker_title_ur: string | null;
+  ticker_title_en: string | null;
+  ticker_text_ur: string | null;
+  ticker_text_en: string | null;
+  address_ur: string | null;
+  address_en: string | null;
+  hours_ur: string | null;
+  hours_en: string | null;
+  notice_on: boolean | null;
+  notice_ur: string | null;
+  notice_en: string | null;
+};
+
+const txt = (v: string | null | undefined) => (v ?? "").trim();
+
+// A number that does not look like a Pakistani phone number is ignored, so a
+// typo on /admin can never break every call and WhatsApp button.
+export function toSettings(r: SettingsRow | null | undefined): Settings {
+  if (!r) return DEFAULT_SETTINGS;
+  const phone = phoneDigits(txt(r.phone));
+  const wa = phoneDigits(txt(r.whatsapp)) ?? phone;
+  return {
+    phoneDisplay: phone ? txt(r.phone) : DEFAULT_SETTINGS.phoneDisplay,
+    phoneTel: phone ? `+${phone}` : DEFAULT_SETTINGS.phoneTel,
+    whatsapp: wa ?? DEFAULT_SETTINGS.whatsapp,
+    tickerTitle: { ur: txt(r.ticker_title_ur), en: txt(r.ticker_title_en) },
+    tickerText: { ur: txt(r.ticker_text_ur), en: txt(r.ticker_text_en) },
+    address: { ur: txt(r.address_ur), en: txt(r.address_en) },
+    hours: { ur: txt(r.hours_ur), en: txt(r.hours_en) },
+    notice: { on: Boolean(r.notice_on), text: { ur: txt(r.notice_ur), en: txt(r.notice_en) } },
+  };
+}
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
@@ -146,14 +191,19 @@ export function toFormulas(rows: FormulaRow[] | null): Formula[] {
 }
 
 export async function getCatalog(): Promise<Catalog> {
-  const [p, f, m, abt] = await Promise.all([
+  const [p, f, m, s, abt] = await Promise.all([
     rest<ProductRow>("products", "select=*&order=sort"),
     rest<FeedRow>("feeds", "select=*&order=sort"),
     rest<FormulaRow>("formulas", "select=*&order=sort"),
+    rest<SettingsRow>("settings", "select=*&id=eq.1"),
     getAbtrader(),
   ]);
   const feeds = abt.live || !f?.length ? buildFeeds(abt.items, abt.reports) : toFeeds(f);
-  return { products: mergeProducts(p), feeds, formulas: toFormulas(m), live: Boolean(p) };
+  return { products: mergeProducts(p), feeds, formulas: toFormulas(m), settings: toSettings(s?.[0]), live: Boolean(p) };
+}
+
+export async function getSettings() {
+  return (await getCatalog()).settings;
 }
 
 export async function getProduct(id: string) {

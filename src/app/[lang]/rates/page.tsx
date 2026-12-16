@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BUSINESS, DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
+import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PrintButton } from "@/components/PrintButton";
@@ -22,12 +22,12 @@ export default async function RatesPage({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = DICT[lang];
-  const { products } = await getCatalog();
+  const { products, settings } = await getCatalog();
 
   const shareText = [
     t.rates.shareText,
     ...products.map((p) => `• ${p.name[lang]}: ${formatRs(p.price)} / ${p.unit[lang]}`),
-    `${t.contact.phone}: ${BUSINESS.phoneDisplay}`,
+    `${t.contact.phone}: ${settings.phoneDisplay}`,
     "https://sadairiesandfeed.com",
   ].join("\n");
 
@@ -72,7 +72,7 @@ export default async function RatesPage({ params }: { params: Promise<{ lang: st
 
         <div className="no-print mt-10 flex flex-wrap gap-3">
           <a
-            href={whatsappLink(shareText)}
+            href={whatsappLink(shareText, settings.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center gap-2 rounded-xl bg-green px-5 font-bold text-white hover:bg-green-deep"

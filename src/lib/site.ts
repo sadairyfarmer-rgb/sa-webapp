@@ -96,8 +96,41 @@ export function formatRs(amount: number) {
   return "Rs " + amount.toLocaleString("en-PK");
 }
 
-export function whatsappLink(text?: string) {
-  const base = `https://wa.me/${BUSINESS.whatsapp}`;
+// Site settings, edited on /admin (Settings tab) and read with the catalogue.
+// Empty text means "use the built-in wording".
+export type Settings = {
+  phoneDisplay: string; // as shown, e.g. 0321-3751175
+  phoneTel: string; // for tel: links, e.g. +923213751175
+  whatsapp: string; // for wa.me links, e.g. 923213751175
+  tickerTitle: { ur: string; en: string };
+  tickerText: { ur: string; en: string };
+  address: { ur: string; en: string };
+  hours: { ur: string; en: string };
+  notice: { on: boolean; text: { ur: string; en: string } };
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  phoneDisplay: BUSINESS.phoneDisplay,
+  phoneTel: BUSINESS.phoneTel,
+  whatsapp: BUSINESS.whatsapp,
+  tickerTitle: { ur: "", en: "" },
+  tickerText: { ur: "", en: "" },
+  address: { ur: "", en: "" },
+  hours: { ur: "", en: "" },
+  notice: { on: false, text: { ur: "", en: "" } },
+};
+
+/** Pakistani number as typed (0321-3751175, +92 321 3751175, 923213751175)
+ *  to international digits (923213751175), or null if it does not look like one. */
+export function phoneDigits(value: string): string | null {
+  let d = value.replace(/\D/g, "");
+  if (d.startsWith("0092")) d = d.slice(2);
+  else if (d.startsWith("0")) d = "92" + d.slice(1);
+  return /^92\d{9,10}$/.test(d) ? d : null;
+}
+
+export function whatsappLink(text?: string, number: string = BUSINESS.whatsapp) {
+  const base = `https://wa.me/${number}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
