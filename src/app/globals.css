@@ -19,6 +19,7 @@
 
   --font-latin: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -472,4 +473,47 @@ html {
   .fj-lbl {
     transition: none;
   }
+}
+
+/* Karachi 3D feed journey (from Google AI Studio): full-screen page, so the
+   phone toolbar's bottom padding is not needed there. */
+body:has([data-immersive]) {
+  padding-bottom: 0;
+}
+
+/* Hairline range input for the journey scrubber */
+input[type="range"].journey-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].journey-scrubber::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(28, 25, 23, 0.18);
+}
+input[type="range"].journey-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ea580c;
+  border: 2px solid #ffffff;
+  margin-top: -5.5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+input[type="range"].journey-scrubber::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(28, 25, 23, 0.18);
+}
+input[type="range"].journey-scrubber::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ea580c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }

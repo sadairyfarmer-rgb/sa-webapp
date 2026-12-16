@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
 import { JOURNEY_TEXT } from "@/lib/feed-journey-text";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { FeedJourney } from "@/components/feed-journey/FeedJourney";
+import { KarachiJourneyLoader } from "@/components/feed-journey/KarachiJourneyLoader";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -11,17 +10,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: JOURNEY_TEXT[lang].title, description: JOURNEY_TEXT[lang].lead };
 }
 
-// Feed journey: how SA Pala is made, as a 3D village scene (no recipe shown).
+// Feed journey: the Karachi 3D scene (Google AI Studio) on a full-screen page
+// with its own header (logo back to home, steps, Order Feed) and step dock.
+// No recipe is shown: only generic process text.
 export default async function FeedJourneyPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <div className="bg-cc-cream">
-      <SiteHeader lang={lang} path="/feed-journey" />
-      <main>
-        <FeedJourney lang={lang} />
-      </main>
-      <SiteFooter lang={lang} />
-    </div>
+    <main data-immersive className="h-[100dvh] w-full overflow-hidden">
+      <KarachiJourneyLoader lang={lang} />
+    </main>
   );
 }

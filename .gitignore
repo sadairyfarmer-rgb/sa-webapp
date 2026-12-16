@@ -42,3 +42,7 @@ next-env.d.ts
 
 # raw WhatsApp exports (copies live in public/)
 WhatsApp *
+
+# downloaded Google AI Studio project (source of the 3D feed journey; not part of the site)
+/sa-dairies-*/
+/.aistudio/
