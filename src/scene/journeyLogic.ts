@@ -112,7 +112,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
       description:
         'Clean, dry raw materials arrive by Bedford truck at Plot 125, Road 7, Bhains Colony and are weighed and stored apart in the godown.',
       detailLabel: 'Weighbridge & intake',
-      detailValue: 'Moisture < 12% · Batch segregated',
+      detailValue: 'Weighed and stored apart',
     },
     ur: {
       stepLabel: 'مرحلہ 1 از 5',
@@ -121,7 +121,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
       description:
         'صاف اور خشک خام مال پلاٹ 125، روڈ 7، بھینس کالونی کراچی پر ٹرک سے آتا ہے اور کانٹے کے بعد گودام میں الگ رکھا جاتا ہے۔',
       detailLabel: 'کانٹا اور گودام',
-      detailValue: 'نمی 12 فیصد سے کم · الگ بیچ اسٹوریج',
+      detailValue: 'کانٹے کے بعد الگ اسٹوریج',
     },
     cameraPos: { x: -23.5, y: 10.5, z: 17.5 },
     cameraTarget: { x: -12.5, y: 2.0, z: 0.5 },
@@ -140,7 +140,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
       description:
         'A probe sample from every incoming lot is tested in our quality control lab for crude protein, moisture and aflatoxin before production clearance.',
       detailLabel: 'QC lab clearance',
-      detailValue: 'Aflatoxin < 10 ppb · Protein verified',
+      detailValue: 'Every lot tested before use',
     },
     ur: {
       stepLabel: 'مرحلہ 2 از 5',
@@ -149,7 +149,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
       description:
         'آنے والے ہر بیچ کا نمونہ کوالٹی کنٹرول لیب میں پروٹین، نمی اور افلاٹاکسن کے لیے ٹیسٹ ہوتا ہے۔ صرف پاس مال آگے جاتا ہے۔',
       detailLabel: 'کوالٹی لیب کلیئرنس',
-      detailValue: 'افلاٹاکسن 10 ppb سے کم · پروٹین تصدیق شدہ',
+      detailValue: 'ہر بیچ استعمال سے پہلے ٹیسٹ',
     },
     cameraPos: { x: -10.8, y: 7.5, z: 3.5 },
     cameraTarget: { x: -4.5, y: 2.0, z: -9.5 },
