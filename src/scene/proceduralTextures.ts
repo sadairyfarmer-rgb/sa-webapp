@@ -712,19 +712,19 @@ export function createKarachiTextures(renderer: THREE.WebGLRenderer): KarachiTex
   };
 
   const earthMap = loadTiledWithFallback(
-    '/src/assets/images/tex_karachi_earth_1797448311349.jpg',
+    '/assets/aistudio/textures/tex_karachi_earth_1797448311349.jpg',
     '#d2b48c',
     28,
     28
   );
   const masonryMap = loadTiledWithFallback(
-    '/src/assets/images/tex_pakistani_masonry_1797448311466.jpg',
+    '/assets/aistudio/textures/tex_pakistani_masonry_1797448311466.jpg',
     '#cdbba0',
     2,
     1.5
   );
   const asphaltMap = loadTiledWithFallback(
-    '/src/assets/images/tex_karachi_asphalt_1797448312131.jpg',
+    '/assets/aistudio/textures/tex_karachi_asphalt_1797448312131.jpg',
     '#45474a',
     18,
     2
