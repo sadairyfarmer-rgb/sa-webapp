@@ -69,6 +69,11 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
     setIsPlaying(!isPlaying);
   }, [isPlaying, isOverview, phone]);
 
+  const handleDroneView = useCallback(() => {
+    setIsOverview(true);
+    setCameraRequestNonce((n) => n + 1);
+  }, []);
+
   const handleToggleOverview = useCallback(() => {
     setIsOverview((prev) => !prev);
     setCameraRequestNonce((n) => n + 1);
@@ -147,6 +152,7 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
         onToggleDock={() => setDockCollapsed((c) => !c)}
         onOpenOrder={() => setOrderOpen(true)}
         homeHref={`/${lang}`}
+        onDroneView={handleDroneView}
       />
 
       <OrderFeedModal open={orderOpen} language={language} onClose={() => setOrderOpen(false)} />

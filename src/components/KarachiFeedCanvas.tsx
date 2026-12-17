@@ -191,6 +191,11 @@ export function KarachiFeedCanvas({
       container.clientHeight || window.innerHeight
     );
 
+    // Map-style touch: one finger slides across the ground like a map (no
+    // accidental spinning), two fingers pinch to zoom and twist to rotate.
+    controls.screenSpacePanning = false;
+    controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
     const onControlStart = () => {
       cameraGoalRef.current.active = false;
     };
@@ -498,6 +503,17 @@ export function KarachiFeedCanvas({
       }
 
       controls.update();
+
+      // Keep the view over the site: sliding stops at its edges (camera and
+      // target move together, so the angle never changes).
+      const clampedX = THREE.MathUtils.clamp(controls.target.x, -36, 42);
+      const clampedZ = THREE.MathUtils.clamp(controls.target.z, -22, 30);
+      if (clampedX !== controls.target.x || clampedZ !== controls.target.z) {
+        camera.position.x += clampedX - controls.target.x;
+        camera.position.z += clampedZ - controls.target.z;
+        controls.target.x = clampedX;
+        controls.target.z = clampedZ;
+      }
 
       // Update Bedford Truck along Karachi route (Ackermann heading + steering + suspension)
       const truckPose = evaluateTruckPose(t);

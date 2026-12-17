@@ -41,6 +41,8 @@ export interface FeedJourneyHUDProps {
   onOpenOrder: () => void;
   /** Where the logo goes (the site home); without it the logo returns to step 1. */
   homeHref?: string;
+  /** Fly back to the drone view of the whole site. */
+  onDroneView: () => void;
 }
 
 function ClimateIcon({ id, active }: { id: AtmosphereMode; active: boolean }) {
@@ -77,6 +79,7 @@ export function FeedJourneyHUD({
   onToggleDock,
   onOpenOrder,
   homeHref,
+  onDroneView,
 }: FeedJourneyHUDProps) {
   const activeIdx = timelineToStepIndex(timeline);
   const step = JOURNEY_STEPS[activeIdx];
@@ -148,8 +151,46 @@ export function FeedJourneyHUD({
         </div>
       </header>
 
+      {/* Drone view / reset, just below the logo */}
+      <button
+        type="button"
+        onClick={onDroneView}
+        aria-pressed={isOverview}
+        className={`fixed top-[3.9rem] start-3 sm:start-6 z-30 h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31] ${
+          isOverview ? 'bg-[#134e31] text-white border-[#134e31]' : 'bg-[#faf8f5]/95 text-[#1c1917] border-[#ddd6c8] hover:bg-white'
+        }`}
+      >
+        <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+        <span className={isUr ? 'font-urdu' : ''}>{isUr ? 'پورا منظر' : 'Drone view'}</span>
+      </button>
+
       {/* Unified Collapsible Bottom Dock */}
       <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(940px,95vw)] flex flex-col items-center pointer-events-none">
+        {dockCollapsed && (
+          /* One tap flies to each place */
+          <nav
+            aria-label={isUr ? 'جگہیں' : 'Places'}
+            dir={isUr ? 'rtl' : 'ltr'}
+            className="pointer-events-auto mb-1.5 flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[#faf8f5]/90 border border-[#ddd6c8] p-1 shadow-md [scrollbar-width:none]"
+          >
+            {JOURNEY_STEPS.map((item, idx) => {
+              const active = !isOverview && activeIdx === idx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectStep(idx)}
+                  aria-pressed={active}
+                  className={`h-7 px-2.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31] ${
+                    isUr ? 'font-urdu' : ''
+                  } ${active ? 'bg-[#ea580c] text-white' : 'text-[#44403c] hover:bg-white'}`}
+                >
+                  {isUr ? item.ur.landmark : item.en.landmark}
+                </button>
+              );
+            })}
+          </nav>
+        )}
         {dockCollapsed ? (
           /* Hidden controls: a small pill with only play/stop, day/night and "show controls" */
           <div
