@@ -17,13 +17,21 @@ import {
 // godown to your barra, five climate modes (noon, golden, monsoon, dust,
 // night) and an English / Urdu switch. Loaded in the browser only (three.js).
 // Keys: arrows = previous / next step, H = hide or show the controls.
+// Phones: start and stay in the drone view while playing (no zooming into each
+// step), so the whole site is visible on a small screen.
+const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
 export default function KarachiJourney({ lang }: { lang: Lang }) {
+  const [phone] = useState<boolean>(isPhone);
   const [timeline, setTimeline] = useState<number>(() => stepIndexToTimeline(0));
+  // Paused until the visitor presses play.
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [isOverview, setIsOverview] = useState<boolean>(false);
-  const [atmosphere, setAtmosphere] = useState<AtmosphereMode>('noon');
+  const [isOverview, setIsOverview] = useState<boolean>(phone);
+  // Starts at night.
+  const [atmosphere, setAtmosphere] = useState<AtmosphereMode>('night');
   const [language, setLanguage] = useState<Language>(lang);
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  // Controls start hidden: only play/stop and day/night show until opened.
+  const [dockCollapsed, setDockCollapsed] = useState<boolean>(true);
   const [orderOpen, setOrderOpen] = useState<boolean>(false);
   const [cameraRequestNonce, setCameraRequestNonce] = useState<number>(0);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
@@ -51,6 +59,15 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
     setIsOverview(false);
     setTimeline(nextT);
   }, []);
+
+  const handleTogglePlay = useCallback(() => {
+    // On phones, playing always runs from the drone view.
+    if (!isPlaying && phone && !isOverview) {
+      setIsOverview(true);
+      setCameraRequestNonce((n) => n + 1);
+    }
+    setIsPlaying(!isPlaying);
+  }, [isPlaying, isOverview, phone]);
 
   const handleToggleOverview = useCallback(() => {
     setIsOverview((prev) => !prev);
@@ -122,7 +139,7 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
         onSelectStep={selectStep}
         onPrevStep={handlePrev}
         onNextStep={handleNext}
-        onTogglePlay={() => setIsPlaying((p) => !p)}
+        onTogglePlay={handleTogglePlay}
         onScrub={handleScrub}
         onToggleOverview={handleToggleOverview}
         onSelectAtmosphere={setAtmosphere}

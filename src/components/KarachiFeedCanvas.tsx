@@ -102,16 +102,14 @@ export function KarachiFeedCanvas({
   // Trigger smooth camera glide when user clicks a step, overview, or nav link
   useEffect(() => {
     if (isOverview) {
-      cameraGoalRef.current.pos.set(
-        OVERVIEW_CAMERA.position.x,
-        OVERVIEW_CAMERA.position.y,
-        OVERVIEW_CAMERA.position.z
-      );
-      cameraGoalRef.current.target.set(
-        OVERVIEW_CAMERA.target.x,
-        OVERVIEW_CAMERA.target.y,
-        OVERVIEW_CAMERA.target.z
-      );
+      // Drone view. On a tall phone screen the drone pulls back along the same
+      // line so the whole site still fits the narrow width.
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const k = aspect < 1 ? Math.min(1.8, 0.8 / aspect) : 1;
+      const p = OVERVIEW_CAMERA.position;
+      const t = OVERVIEW_CAMERA.target;
+      cameraGoalRef.current.pos.set(t.x + (p.x - t.x) * k, t.y + (p.y - t.y) * k, t.z + (p.z - t.z) * k);
+      cameraGoalRef.current.target.set(t.x, t.y, t.z);
       cameraGoalRef.current.active = true;
       return;
     }
@@ -186,7 +184,12 @@ export function KarachiFeedCanvas({
     controls.maxPolarAngle = Math.PI * 0.465;
     controls.minPolarAngle = 0.16;
     controls.minDistance = 8;
-    controls.maxDistance = 78;
+    // Phones (tall screens) may pinch out further to see the whole site.
+    const maxDistanceFor = (w: number, h: number) => (w < h ? 130 : 78);
+    controls.maxDistance = maxDistanceFor(
+      container.clientWidth || window.innerWidth,
+      container.clientHeight || window.innerHeight
+    );
 
     const onControlStart = () => {
       cameraGoalRef.current.active = false;
@@ -392,6 +395,7 @@ export function KarachiFeedCanvas({
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      controls.maxDistance = maxDistanceFor(w, h);
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
