@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "SA Dairies & Feeds",
+  "short_name": "SA Dairies",
+  "description": "SA Dairies & Feeds, Karachi: today's feed rates, ordering on WhatsApp and farm tools.",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/ur?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["business", "shopping", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Rate list · ریٹ لسٹ", "short_name": "Rates", "url": "/ur/rates?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Order · آرڈر", "short_name": "Order", "url": "/ur/order?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tools · ٹولز", "short_name": "Tools", "url": "/ur/tools?source=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

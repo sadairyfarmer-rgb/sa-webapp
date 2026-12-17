@@ -7,6 +7,7 @@ import { HOME_TEXT } from "@/lib/home-text";
 import { PhoneIcon, WhatsAppIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { MenuButton } from "./MenuButton";
+import { InstallApp } from "./InstallApp";
 
 // Slim header: logo, language, and either the links (wide screens) or a menu
 // button (phones).
@@ -51,6 +52,10 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
         >
           {t.switchTo}
         </Link>
+        <InstallApp
+          lang={lang}
+          className="no-print flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-cc-green px-3 text-sm font-semibold text-white hover:bg-cc-green-2"
+        />
         <a
           href={wa}
           target="_blank"
@@ -101,6 +106,10 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
               <PhoneIcon className="size-5" />
               {t.hero.call}
             </a>
+            <InstallApp
+              lang={lang}
+              className="flex h-14 items-center gap-2 rounded-xl border-[1.5px] border-white/30 px-6 text-lg font-bold text-white hover:border-orange hover:text-orange-hi"
+            />
           </div>
         </div>
         <dl className="grid content-start gap-6 md:border-s md:border-white/10 md:ps-10">

@@ -45,6 +45,10 @@ export async function generateMetadata({
     },
     description: t.hero.lead,
     alternates: { languages: { ur: "/ur", en: "/en" } },
+    // Installable app (PWA): public/manifest.webmanifest, public/sw.js, public/icons.
+    manifest: "/manifest.webmanifest",
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: "SA Dairies", statusBarStyle: "default" },
   };
 }
 
