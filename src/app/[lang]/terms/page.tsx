@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { getSettings } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -132,7 +133,11 @@ const TEXT: Record<Lang, { title: string; lead: string; updated: string; ask: st
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: TEXT[lang].title, description: TEXT[lang].lead };
+  return {
+    title: TEXT[lang].title,
+    description: TEXT[lang].lead,
+    alternates: pageAlternates(lang, "/terms"),
+  };
 }
 
 export default async function TermsPage({ params }: { params: Promise<{ lang: string }> }) {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { HOME_TEXT } from "@/lib/home-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { OrderSlip } from "@/components/OrderSlip";
@@ -8,7 +9,11 @@ import { OrderSlip } from "@/components/OrderSlip";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: HOME_TEXT[lang].order.title, description: HOME_TEXT[lang].order.lead };
+  return {
+    title: HOME_TEXT[lang].order.title,
+    description: HOME_TEXT[lang].order.lead,
+    alternates: pageAlternates(lang, "/order"),
+  };
 }
 
 // Order page: green banner and the order box.

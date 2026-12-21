@@ -1,0 +1,35 @@
+# SA Dairies & Feeds (ایس اے ڈیریز اینڈ فیڈز)
+
+> Dairy cattle and buffalo feed supplier and free bilingual (Urdu & English) dairy farming toolkit based in Karachi, Pakistan.
+
+## Business Summary
+- **Name:** SA Dairies & Feeds
+- **Location:** Karachi, Sindh, Pakistan (serving dairy farms across Karachi & Pakistan)
+- **Phone / WhatsApp:** +92 321 3751175 (`0321-3751175`)
+- **Languages:** Urdu (`/ur`, default) and English (`/en`)
+
+## Core Products
+- **SA Dairy Feed (ایس اے ڈیری فیڈ):** Balanced dairy wanda / cattle feed (40 kg bag) formulated to increase daily milk yield.
+- **Fatty Fat (فیٹی فیٹ):** Energy & weight-gain feed supplement (40 kg bag) for cattle and beef/dairy animals.
+- **Cow Mat (کاؤ میٹ):** Heavy-duty rubber barn floor mat (44–46 mm thickness, 6.5 × 4 ft, rated for 800 kg, 13–15 kg mat weight) for animal comfort and hoof protection.
+
+Live PKR rates are published on `/ur/rates` and `/en/rates`.
+
+## Free Dairy Farming Tools
+- **Feed Balancer (`/en/tools#balance`):** Formulate balanced cattle & buffalo rations using live ingredient rates and nutritional values (DM, CP, TDN, NDF, ME).
+- **Farm Cost Tracker (`/en/farm-cost`):** Track total herd feed usage and daily/monthly farm cost.
+- **Dairy Calculators (`/en/tools`):** Profit calculator, feed requirement calculator, cow mat floor calculator, milk income calculator, and printable Urdu/English bill maker (`/en/bill`).
+- **Lab Report (`/en/lab-report`):** Laboratory nutrient analysis for SA Dairy Feed.
+- **3D Feed Journey (`/en/feed-journey`):** Interactive 3D walkthrough of feed sourcing, milling, and delivery in Karachi.
+
+## Key Pages
+- [Home (Urdu)](/ur) | [Home (English)](/en)
+- [Live Rates (Urdu)](/ur/rates) | [Live Rates (English)](/en/rates)
+- [Order Feed (Urdu)](/ur/order) | [Order Feed (English)](/en/order)
+- [Dairy Tools (Urdu)](/ur/tools) | [Dairy Tools (English)](/en/tools)
+- [Farm Cost (Urdu)](/ur/farm-cost) | [Farm Cost (English)](/en/farm-cost)
+- [Lab Report (Urdu)](/ur/lab-report) | [Lab Report (English)](/en/lab-report)
+- [Terms (Urdu)](/ur/terms) | [Terms (English)](/en/terms)
+
+## Guides
+- [How Karachi Dairy Farmers Can Track Feed Costs Alongside Daily Milk Mandi Rates](/en/blog/track-feed-costs-with-daily-milk-mandi-rates): English & Roman Urdu guide on feed cost per animal, daily subah/shaam Karachi milk mandi rates, SA Dairy Feed rationing, and cow mat ROI.

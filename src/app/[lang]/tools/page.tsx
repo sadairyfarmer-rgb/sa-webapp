@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FeedBalancer } from "@/components/tools/FeedBalancer";
@@ -19,7 +20,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: TOOLS_TEXT[lang].title, description: TOOLS_TEXT[lang].lead };
+  return {
+    title: TOOLS_TEXT[lang].title,
+    description: TOOLS_TEXT[lang].lead,
+    alternates: pageAlternates(lang, "/tools"),
+  };
 }
 
 export default async function ToolsPage({ params }: { params: Promise<{ lang: string }> }) {

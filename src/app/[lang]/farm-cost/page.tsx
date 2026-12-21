@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FarmCost } from "@/components/tools/FarmCost";
@@ -9,7 +10,11 @@ import { FarmCost } from "@/components/tools/FarmCost";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: FARM_TEXT[lang].title, description: FARM_TEXT[lang].lead };
+  return {
+    title: FARM_TEXT[lang].title,
+    description: FARM_TEXT[lang].lead,
+    alternates: pageAlternates(lang, "/farm-cost"),
+  };
 }
 
 // Farm feed & cost (باڑے کا حساب): its own page, phone first.

@@ -27,6 +27,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
     { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
     { href: `/${lang}/feed-journey`, label: lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
+    { href: `/${lang}/blog`, label: lang === "ur" ? "بلاگ" : "Blog" },
     { href: `/${lang}#contact`, label: t.nav.contact },
   ];
   return (

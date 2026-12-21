@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DICT, isLang, whatsappLink } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { getCatalog } from "@/lib/catalog";
+import { buildOrganizationJsonLd } from "@/lib/seo";
 import { ProductCards } from "@/components/ProductCards";
 import { BoriDrop } from "@/components/BoriDrop";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -23,6 +24,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const h = HOME_TEXT[lang];
   const { products, settings: s } = await getCatalog();
   const feed = products[0];
+  const jsonLd = buildOrganizationJsonLd(lang, s, products);
 
   const clips = [
     { src: "/media/feeding.mp4", poster: "/media/posters/feeding.jpg", title: t.videos.clips[0] },
@@ -36,6 +38,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <div className="bg-cc-cream text-[#16211b]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <SiteHeader lang={lang} />
 
       <main>

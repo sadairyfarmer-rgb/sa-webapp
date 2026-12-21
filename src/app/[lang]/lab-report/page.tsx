@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { getSaLabReport } from "@/lib/abtrader";
 import { getSettings } from "@/lib/catalog";
 import { NUTRIENTS, meKcal } from "@/lib/nutrients";
@@ -48,7 +49,11 @@ const TEXT: Record<Lang, Record<string, string>> = {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: `${TEXT[lang].title} · ${TEXT[lang].product}`, description: TEXT[lang].lead };
+  return {
+    title: `${TEXT[lang].title} · ${TEXT[lang].product}`,
+    description: TEXT[lang].lead,
+    alternates: pageAlternates(lang, "/lab-report"),
+  };
 }
 
 const num = (v: number | "") => (typeof v === "number" ? v : parseFloat(String(v)) || 0);

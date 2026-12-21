@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
+import { DEFAULT_OG_IMAGE, buildProductJsonLd, pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BoriDrop } from "@/components/BoriDrop";
 import { ProductOrder } from "@/components/ProductOrder";
@@ -26,10 +27,24 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { products } = await getCatalog();
   const p = products.find((x) => x.id === id);
   if (!isLang(lang) || !p) return {};
+  const description = `${p.purpose[lang]} · ${formatRs(p.price)} / ${p.unit[lang]}. ${p.description[lang]}`;
+  const image = p.photo || DEFAULT_OG_IMAGE;
   return {
     title: p.name[lang],
-    description: `${p.purpose[lang]} · ${formatRs(p.price)} / ${p.unit[lang]}. ${p.description[lang]}`,
-    openGraph: p.photo ? { images: [p.photo] } : undefined,
+    description,
+    alternates: pageAlternates(lang, `/products/${p.id}`),
+    openGraph: {
+      title: `${p.name[lang]} · SA Dairies & Feeds`,
+      description,
+      url: `/${lang}/products/${p.id}`,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${p.name[lang]} · SA Dairies & Feeds`,
+      description,
+      images: [image],
+    },
   };
 }
 
@@ -51,6 +66,10 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(lang, p)) }}
+      />
       <SiteHeader lang={lang} path={`/products/${p.id}`} />
       <main className="overflow-x-clip bg-[#062f18] text-white">
         <div className="bg-[radial-gradient(80%_60%_at_50%_40%,#17703f_0%,var(--color-green-deep)_50%,#062f18_100%)] lg:bg-[radial-gradient(45%_70%_at_30%_50%,#17703f_0%,var(--color-green-deep)_50%,#062f18_100%)]">

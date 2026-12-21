@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Poppins, Noto_Nastaliq_Urdu } from "next/font/google";
 import { DICT, LANGS, dirOf, isLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
+import { DEFAULT_OG_IMAGE, SITE_URL, pageAlternates } from "@/lib/seo";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { MobileToolbar } from "@/components/MobileToolbar";
 import "../globals.css";
@@ -37,14 +38,56 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const t = DICT[lang];
+  const title = `SA Dairies & Feeds — ${t.hero.title}`;
   return {
-    metadataBase: new URL("https://sadairiesandfeed.com"),
+    metadataBase: new URL(SITE_URL),
     title: {
-      default: `SA Dairies & Feeds — ${t.hero.title}`,
+      default: title,
       template: "%s · SA Dairies & Feeds",
     },
     description: t.hero.lead,
-    alternates: { languages: { ur: "/ur", en: "/en" } },
+    keywords:
+      lang === "ur"
+        ? [
+            "ایس اے ڈیریز اینڈ فیڈز",
+            "ڈیری فیڈ کراچی",
+            "ونڈا",
+            "کاؤ میٹ",
+            "فیٹی فیٹ",
+            "دودھ بڑھانے والی خوراک",
+            "ڈیری فارمنگ پاکستان",
+          ]
+        : [
+            "SA Dairies & Feeds",
+            "dairy feed Karachi",
+            "cattle feed Pakistan",
+            "wanda",
+            "cow mat",
+            "fatty fat",
+            "dairy farm feed balancer",
+          ],
+    alternates: pageAlternates(lang),
+    openGraph: {
+      type: "website",
+      siteName: "SA Dairies & Feeds",
+      title,
+      description: t.hero.lead,
+      url: `/${lang}`,
+      locale: lang === "ur" ? "ur_PK" : "en_PK",
+      alternateLocale: lang === "ur" ? ["en_PK"] : ["ur_PK"],
+      images: [{ url: DEFAULT_OG_IMAGE, alt: "SA Dairies & Feeds" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: t.hero.lead,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    },
     // Installable app (PWA): public/manifest.webmanifest, public/sw.js, public/icons.
     manifest: "/manifest.webmanifest",
     icons: { apple: "/icons/apple-touch-icon.png" },

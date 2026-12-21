@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
+import { SITE_URL, pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PrintButton } from "@/components/PrintButton";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -15,7 +16,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: DICT[lang].rates.title, description: DICT[lang].rates.lead };
+  return {
+    title: DICT[lang].rates.title,
+    description: DICT[lang].rates.lead,
+    alternates: pageAlternates(lang, "/rates"),
+  };
 }
 
 export default async function RatesPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -28,7 +33,7 @@ export default async function RatesPage({ params }: { params: Promise<{ lang: st
     t.rates.shareText,
     ...products.map((p) => `• ${p.name[lang]}: ${formatRs(p.price)} / ${p.unit[lang]}`),
     `${t.contact.phone}: ${settings.phoneDisplay}`,
-    "https://sadairiesandfeed.com",
+    SITE_URL,
   ].join("\n");
 
   return (

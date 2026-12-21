@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { JOURNEY_TEXT } from "@/lib/feed-journey-text";
 import { KarachiJourneyLoader } from "@/components/feed-journey/KarachiJourneyLoader";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: JOURNEY_TEXT[lang].title, description: JOURNEY_TEXT[lang].lead };
+  return {
+    title: JOURNEY_TEXT[lang].title,
+    description: JOURNEY_TEXT[lang].lead,
+    alternates: pageAlternates(lang, "/feed-journey"),
+  };
 }
 
 // Feed journey: the Karachi 3D scene (Google AI Studio) on a full-screen page

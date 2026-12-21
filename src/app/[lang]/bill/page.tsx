@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
+import { pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BillMaker } from "@/components/tools/BillMaker";
@@ -9,7 +10,11 @@ import { BillMaker } from "@/components/tools/BillMaker";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  return { title: TOOLS_TEXT[lang].bill.title, description: TOOLS_TEXT[lang].bill.lead };
+  return {
+    title: TOOLS_TEXT[lang].bill.title,
+    description: TOOLS_TEXT[lang].bill.lead,
+    alternates: pageAlternates(lang, "/bill"),
+  };
 }
 
 // Bill page: green banner and the Bill Maker (the same one as on the Tools page).
