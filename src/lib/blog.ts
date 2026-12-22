@@ -97,6 +97,12 @@ export const BLOG_POSTS: BlogPost[] = [
             body: "Is tool mein aap poore baare (herd) ki total khurak, bori ki qeemat, aur rozana ya mahana kharch darj karke dekh sakte hain ke har litre doodh par kitni lagat aa rahi hai — ",
             link: { label: "Farm Cost Tracker kholein", href: "/ur/farm-cost" },
           },
+          {
+            title: "Live Feed Ingredient Rates (abtrader.pk)",
+            body: "Feed Balancer mein khurak ke ajzaa (makai, khal, chokar, waghaira) ke taza bazaar rates aur lab values ",
+            link: { label: "abtrader.pk", href: "https://abtrader.pk", external: true },
+            after: " se aati hain, jahan se aap raw feed ingredients ki rozana qeematein bhi check kar sakte hain.",
+          },
         ],
       },
       {
