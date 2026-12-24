@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import type { Lang, Product, Settings } from "./site";
 
-// Configurable via NEXT_PUBLIC_SITE_URL so switching from a Vercel preview URL
-// to your purchased custom domain only requires updating one env variable.
+// Configurable via NEXT_PUBLIC_SITE_URL so switching to your purchased custom
+// domain only requires updating one env variable. Until then it falls back to
+// the live Vercel address (sadairiesandfeed.com does not answer yet, and
+// canonical links / sitemap must never point search engines at a dead site).
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://sadairiesandfeed.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://sa-webapp-tau.vercel.app"
 ).replace(/\/+$/, "");
+
+// Photos uploaded on /admin are full Supabase links; built-in ones are paths.
+const absoluteUrl = (src: string) => (/^https?:\/\//i.test(src) ? src : `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`);
 
 export const DEFAULT_OG_IMAGE = "/brand/poster-dairy-feed.webp";
 
@@ -156,7 +161,7 @@ export function buildProductJsonLd(lang: Lang, product: Product) {
       "@type": "Brand",
       name: "SA Dairies & Feeds",
     },
-    image: product.photo ? `${SITE_URL}${product.photo}` : `${SITE_URL}${DEFAULT_OG_IMAGE}`,
+    image: absoluteUrl(product.photo || DEFAULT_OG_IMAGE),
     url: `${SITE_URL}/${lang}/products/${product.id}`,
     offers: {
       "@type": "Offer",
