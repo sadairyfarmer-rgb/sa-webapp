@@ -78,10 +78,39 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   );
 }
 
+// About us + location, from the Google Maps listing "S.A Dairies & Feed's"
+// (Feed manufacturer, Bhains Colony / Cattle Colony, Bin Qasim Town) and the
+// address printed on the 40 kg bag. Rating is as seen on Google in Dec 2026.
+const GOOGLE_MAPS = "https://maps.google.com/?cid=6220242626501124285";
+const ABOUT = {
+  ur: {
+    title: "ہمارے بارے میں",
+    text: "ایس اے ڈیریز اینڈ فیڈز کراچی کے ڈیری فارمنگ کے مرکز، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن میں ڈیری فیڈ تیار کرتے ہیں۔ ہماری 40 کلو ایس اے ڈیری فیڈ گائے اور بھینس کا دودھ بڑھانے کے لیے، فیٹی فیٹ وزن بڑھانے کے لیے، اور ربڑ کاؤ میٹ باڑے کے فرش پر جانوروں کے آرام کے لیے ہیں۔ ہم کراچی بھر کے باڑوں تک فیڈ پہنچاتے ہیں۔ ریٹ، آرڈر اور مشورہ بس ایک واٹس ایپ یا کال کی دوری پر ہے۔",
+    address: "پلاٹ 125، روڈ 7، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن، کراچی",
+    location: "پتہ",
+    directions: "گوگل میپس پر راستہ دیکھیں",
+    reviews: "گوگل ریٹنگ",
+    reviewsText: "4.9 ★ · 77 ریویوز",
+    readReviews: "ریویوز پڑھیں",
+  },
+  en: {
+    title: "About us",
+    text: "S.A Dairies & Feeds makes dairy feed in Bhains Colony (Cattle Colony), Bin Qasim Town, the heart of Karachi's dairy farming. Our 40 kg SA Dairy Feed is made to raise milk yield in cows and buffaloes, Fatty Fat builds weight, and our rubber Cow Mats keep animals comfortable on the barn floor. We deliver to dairy barras across Karachi, and rates, orders and advice are one WhatsApp or call away.",
+    address: "Plot 125, Road 7, Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi",
+    location: "Location",
+    directions: "Get directions on Google Maps",
+    reviews: "Google rating",
+    reviewsText: "4.9 ★ · 77 reviews",
+    readReviews: "Read reviews",
+  },
+};
+
 export async function SiteFooter({ lang }: { lang: Lang }) {
   const t = DICT[lang];
+  const a = ABOUT[lang];
   const s = await getSettings();
-  const address = s.address[lang];
+  // An address saved in Admin → Settings wins over the built-in one.
+  const address = s.address[lang] || a.address;
   const hours = s.hours[lang];
   return (
     <footer id="contact" className="scroll-mt-24 bg-ink text-white">
@@ -90,6 +119,8 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.contact.title}</h2>
           <p className="mt-3 max-w-[48ch] text-white/75">{t.contact.lead}</p>
+          <h3 className="mt-8 text-lg font-bold text-orange-hi">{a.title}</h3>
+          <p className="mt-2 max-w-[60ch] leading-relaxed text-white/75 [html[lang=ur]_&]:leading-[2.1]">{a.text}</p>
           <div className="no-print mt-8 flex flex-wrap gap-3">
             <a
               href={whatsappLink(undefined, s.whatsapp)}
@@ -122,12 +153,24 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
               </a>
             </dd>
           </div>
-          {address && (
-            <div>
-              <dt className="text-sm text-white/60">{lang === "ur" ? "پتہ" : "Address"}</dt>
-              <dd className="mt-1 whitespace-pre-line text-lg font-semibold">{address}</dd>
-            </div>
-          )}
+          <div>
+            <dt className="text-sm text-white/60">{a.location}</dt>
+            <dd className="mt-1 whitespace-pre-line text-lg font-semibold">{address}</dd>
+            <dd className="no-print mt-2">
+              <a href={GOOGLE_MAPS} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-orange-hi underline underline-offset-4 hover:text-white">
+                {a.directions}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-white/60">{a.reviews}</dt>
+            <dd className="latin mt-1 text-lg font-extrabold">
+              {a.reviewsText}{" "}
+              <a href={GOOGLE_MAPS} target="_blank" rel="noopener noreferrer" className="ms-2 text-sm font-semibold text-orange-hi underline underline-offset-4 hover:text-white [html[lang=ur]_&]:font-[family-name:var(--font-urdu)]">
+                {a.readReviews}
+              </a>
+            </dd>
+          </div>
           {hours && (
             <div>
               <dt className="text-sm text-white/60">{lang === "ur" ? "اوقات" : "Opening hours"}</dt>
