@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
@@ -61,18 +60,6 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
                   {j.label}
                 </a>
               ))}
-              <Link
-                href={`/${lang}/feed-balancing`}
-                className="flex shrink-0 items-center gap-2 rounded-full bg-st-secondary-c py-2 px-4 text-st-on text-sm font-bold transition-colors hover:bg-st-primary-c"
-              >
-                {t.balance.title}
-              </Link>
-              <Link
-                href={`/${lang}/farm-cost`}
-                className="flex shrink-0 items-center gap-2 rounded-full bg-st-secondary-c py-2 px-4 text-st-on text-sm font-bold transition-colors hover:bg-st-primary-c"
-              >
-                {lang === "ur" ? "باڑے کا حساب" : "Farm feed & cost"}
-              </Link>
             </nav>
           </div>
         </div>
