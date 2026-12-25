@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
-import { SITE_URL, pageAlternates } from "@/lib/seo";
+import { SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PrintButton } from "@/components/PrintButton";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -17,8 +17,8 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: DICT[lang].rates.title,
-    description: DICT[lang].rates.lead,
+    title: SEO_TEXT[lang].ratesTitle,
+    description: SEO_TEXT[lang].ratesDesc,
     alternates: pageAlternates(lang, "/rates"),
   };
 }

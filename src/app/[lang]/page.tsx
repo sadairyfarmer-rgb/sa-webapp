@@ -158,7 +158,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {[
                 { href: `tel:${s.phoneTel}`, icon: <PhoneIcon className="size-4" />, label: h.help.call, extra: s.phoneDisplay },
                 { href: whatsappLink(undefined, s.whatsapp), icon: <WhatsAppIcon className="size-4" />, label: h.help.ask, ext: true },
-                { href: `/${lang}/tools#balance`, icon: <span aria-hidden>🧮</span>, label: h.help.tool },
+                { href: `/${lang}/feed-balancing`, icon: <span aria-hidden>🧮</span>, label: h.help.tool },
               ].map((x) => (
                 <li key={x.label}>
                   <a

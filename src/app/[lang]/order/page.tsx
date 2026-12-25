@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
-import { pageAlternates } from "@/lib/seo";
+import { SEO_TEXT, pageAlternates } from "@/lib/seo";
 import { HOME_TEXT } from "@/lib/home-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { OrderSlip } from "@/components/OrderSlip";
@@ -10,8 +10,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: HOME_TEXT[lang].order.title,
-    description: HOME_TEXT[lang].order.lead,
+    title: SEO_TEXT[lang].orderTitle,
+    description: SEO_TEXT[lang].orderDesc,
     alternates: pageAlternates(lang, "/order"),
   };
 }

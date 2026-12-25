@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Poppins, Noto_Nastaliq_Urdu } from "next/font/google";
-import { DICT, LANGS, dirOf, isLang } from "@/lib/site";
+import { LANGS, dirOf, isLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
-import { DEFAULT_OG_IMAGE, SITE_URL, pageAlternates } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { MobileToolbar } from "@/components/MobileToolbar";
 import "../globals.css";
@@ -37,41 +37,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const t = DICT[lang];
-  const title = `SA Dairies & Feeds — ${t.hero.title}`;
+  const seo = SEO_TEXT[lang];
+  const title = seo.homeTitle;
   return {
     metadataBase: new URL(SITE_URL),
     title: {
       default: title,
       template: "%s · SA Dairies & Feeds",
     },
-    description: t.hero.lead,
-    keywords:
-      lang === "ur"
-        ? [
-            "ایس اے ڈیریز اینڈ فیڈز",
-            "ڈیری فیڈ کراچی",
-            "ونڈا",
-            "کاؤ میٹ",
-            "فیٹی فیٹ",
-            "دودھ بڑھانے والی خوراک",
-            "ڈیری فارمنگ پاکستان",
-          ]
-        : [
-            "SA Dairies & Feeds",
-            "dairy feed Karachi",
-            "cattle feed Pakistan",
-            "wanda",
-            "cow mat",
-            "fatty fat",
-            "dairy farm feed balancer",
-          ],
+    description: seo.homeDesc,
+    keywords: seo.keywords,
     alternates: pageAlternates(lang),
     openGraph: {
       type: "website",
       siteName: "SA Dairies & Feeds",
       title,
-      description: t.hero.lead,
+      description: seo.homeDesc,
       url: `/${lang}`,
       locale: lang === "ur" ? "ur_PK" : "en_PK",
       alternateLocale: lang === "ur" ? ["en_PK"] : ["ur_PK"],
@@ -80,7 +61,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title,
-      description: t.hero.lead,
+      description: seo.homeDesc,
       images: [DEFAULT_OG_IMAGE],
     },
     robots: {

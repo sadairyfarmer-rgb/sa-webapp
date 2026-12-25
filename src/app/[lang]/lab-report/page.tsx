@@ -145,7 +145,7 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
                 {t.ask}
               </a>
               <Link
-                href={`/${lang}/tools#balance`}
+                href={`/${lang}/feed-balancing`}
                 className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-cc-green px-5 font-bold text-cc-green hover:bg-cc-mint"
               >
                 {t.balance}

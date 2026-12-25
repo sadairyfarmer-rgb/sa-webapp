@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BUSINESS, DICT, whatsappLink, type Lang } from "@/lib/site";
 import { getSettings } from "@/lib/catalog";
+import { ADDRESS, GOOGLE_MAPS } from "@/lib/business";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { HOME_TEXT } from "@/lib/home-text";
@@ -23,11 +24,13 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
     { href: `/${lang}/order`, label: h.menu.order },
     { href: `/${lang}/rates`, label: t.nav.rates },
     { href: `/${lang}/tools`, label: TOOLS_TEXT[lang].nav },
+    { href: `/${lang}/feed-balancing`, label: TOOLS_TEXT[lang].balance.title },
     { href: `/${lang}/farm-cost`, label: FARM_TEXT[lang].title },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
     { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
     { href: `/${lang}/feed-journey`, label: lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
     { href: `/${lang}/blog`, label: lang === "ur" ? "بلاگ" : "Blog" },
+    { href: `/${lang}/bhains-colony`, label: lang === "ur" ? "بھینس کالونی" : "Bhains Colony" },
     { href: `/${lang}#contact`, label: t.nav.contact },
   ];
   return (
@@ -55,7 +58,8 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
         </Link>
         <InstallApp
           lang={lang}
-          className="no-print flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-cc-green px-3 text-sm font-semibold text-white hover:bg-cc-green-2"
+          className="no-print flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-cc-green px-3 text-sm font-semibold text-white hover:bg-cc-green-2"
+          labelClassName="sr-only sm:not-sr-only"
         />
         <a
           href={wa}
@@ -78,15 +82,13 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   );
 }
 
-// About us + location, from the Google Maps listing "S.A Dairies & Feed's"
-// (Feed manufacturer, Bhains Colony / Cattle Colony, Bin Qasim Town) and the
-// address printed on the 40 kg bag. Rating is as seen on Google in Dec 2026.
-const GOOGLE_MAPS = "https://maps.google.com/?cid=6220242626501124285";
+// About us + location (address and map link: src/lib/business.ts).
+// Rating is as seen on Google in Dec 2026.
 const ABOUT = {
   ur: {
     title: "ہمارے بارے میں",
     text: "ایس اے ڈیریز اینڈ فیڈز کراچی کے ڈیری فارمنگ کے مرکز، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن میں ڈیری فیڈ تیار کرتے ہیں۔ ہماری 40 کلو ایس اے ڈیری فیڈ گائے اور بھینس کا دودھ بڑھانے کے لیے، فیٹی فیٹ وزن بڑھانے کے لیے، اور ربڑ کاؤ میٹ باڑے کے فرش پر جانوروں کے آرام کے لیے ہیں۔ ہم کراچی بھر کے باڑوں تک فیڈ پہنچاتے ہیں۔ ریٹ، آرڈر اور مشورہ بس ایک واٹس ایپ یا کال کی دوری پر ہے۔",
-    address: "پلاٹ 125، روڈ 7، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن، کراچی",
+    address: ADDRESS.ur,
     location: "پتہ",
     directions: "گوگل میپس پر راستہ دیکھیں",
     reviews: "گوگل ریٹنگ",
@@ -96,7 +98,7 @@ const ABOUT = {
   en: {
     title: "About us",
     text: "S.A Dairies & Feeds makes dairy feed in Bhains Colony (Cattle Colony), Bin Qasim Town, the heart of Karachi's dairy farming. Our 40 kg SA Dairy Feed is made to raise milk yield in cows and buffaloes, Fatty Fat builds weight, and our rubber Cow Mats keep animals comfortable on the barn floor. We deliver to dairy barras across Karachi, and rates, orders and advice are one WhatsApp or call away.",
-    address: "Plot 125, Road 7, Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi",
+    address: ADDRESS.en,
     location: "Location",
     directions: "Get directions on Google Maps",
     reviews: "Google rating",

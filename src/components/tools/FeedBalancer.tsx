@@ -45,7 +45,7 @@ const status = (have: number, need: number, kind: "near" | "min" | "max"): Statu
   return kind === "near" ? (r < 0.95 ? "low" : r > 1.08 ? "high" : "ok") : r < 0.97 ? "low" : "ok";
 };
 
-export function FeedBalancer({ lang }: { lang: Lang }) {
+export function FeedBalancer({ lang, standalone = false }: { lang: Lang; standalone?: boolean }) {
   const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang].balance;
   const c = TOOLS_TEXT[lang].common;
@@ -179,11 +179,14 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     ...(fatPct === null ? [] : [{ label: t.fatLim, have: fatPct, need: LIMITS.fatMax, unit: "%", st: status(fatPct, LIMITS.fatMax, "max") }]),
   ];
   const stText = { ok: t.ok, low: t.low, high: t.high };
-  const stTone = {
-    ok: { pill: "bg-st-primary-fixed text-st-primary", bar: "bg-st-primary-c" },
-    low: { pill: "bg-[#ffdad6] text-st-error", bar: "bg-st-error" },
-    high: { pill: "bg-st-secondary-fixed text-st-secondary", bar: "bg-st-secondary-c" },
-  };
+  const stRing = { ok: "stroke-st-primary-c", low: "stroke-st-error", high: "stroke-st-secondary-c" };
+  // Pie data: each fed ingredient's kg, cost and dry matter.
+  const parts = fed.map((r) => {
+    const f = feedById(r.id)!;
+    const kg = num(r.kg);
+    return { name: f.name[lang], kg, cost: kg * priceOf(r), dm: (kg * valOf(r, "dm")) / 100, forage: !!f.forage };
+  });
+  const forageDm = parts.filter((x) => x.forage).reduce((t, x) => t + x.dm, 0);
 
   const message = [
     `*SA Dairies & Feeds | ${t.msg}*`,
@@ -199,13 +202,18 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
   ].join("\n");
 
   return (
-    <section id="balance" className="scroll-mt-28 py-6 lg:py-8">
+    <section id="balance" className={`scroll-mt-28 ${standalone ? "" : "py-6 lg:py-8"}`}>
       <div className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_8px_30px_-12px_rgba(17,28,45,0.18)]">
-        <div className="p-5 sm:p-8">
+        {/* On its own page the page heading already names the tool. */}
+        <div className={standalone ? "h-5 sm:h-8" : "p-5 sm:p-8"}>
+          {!standalone && (
+            <>
           <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-st-on [html[lang=ur]_&]:font-bold [html[lang=ur]_&]:leading-[1.8] [html[lang=ur]_&]:tracking-normal">
             {t.title}
           </h2>
           <p className="mt-1 max-w-[56ch] text-st-variant">{t.lead}</p>
+            </>
+          )}
         </div>
 
         <div className="grid gap-6 px-5 pb-6 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:pb-8">
@@ -421,23 +429,9 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
           <StepTitle n={3} text={t.step3} />
           {a.dmKg ? (
             <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
-              <ul className="grid gap-3">
+              <ul className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3">
                 {checks.map((k) => (
-                  <li key={k.label} className="rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(17,28,45,0.06)]">
-                    <div className="flex items-center gap-2">
-                      <span className="flex-1 font-semibold text-st-on ur-tight">{k.label}</span>
-                      <span className="latin text-sm text-st-variant">
-                        <b className="text-base font-extrabold text-st-on">{nf(k.have)}</b> / {nf(k.need)} {k.unit}
-                      </span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${stTone[k.st].pill}`}>{stText[k.st]}</span>
-                    </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-st-highest">
-                      <div
-                        className={`h-full rounded-full transition-[width] duration-500 ${stTone[k.st].bar}`}
-                        style={{ width: `${Math.min(100, k.need ? (k.have / k.need) * 100 : 0)}%` }}
-                      />
-                    </div>
-                  </li>
+                  <Donut key={k.label} {...k} tone={stRing[k.st]} text={stText[k.st]} />
                 ))}
               </ul>
               <div className="grid content-start gap-3">
@@ -467,6 +461,19 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                   <WhatsAppIcon className="size-5" />
                   {c.share}
                 </a>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2">
+                <Pie title={t.pieMix} items={parts.map((x) => ({ name: x.name, v: x.kg }))} unit="kg" fmt={(v) => nf(v)} />
+                <Pie title={t.pieCost} items={parts.map((x) => ({ name: x.name, v: x.cost }))} unit="Rs" fmt={(v) => Math.round(v).toLocaleString("en-PK")} />
+                <Pie
+                  title={t.pieDm}
+                  items={[
+                    { name: t.forage, v: forageDm },
+                    { name: t.conc, v: a.dmKg - forageDm },
+                  ]}
+                  unit="kg"
+                  fmt={(v) => nf(v)}
+                />
               </div>
               {wKg > 0 && (
                 <div className="rounded-[1.25rem] bg-white p-4 shadow-[0_1px_2px_rgba(17,28,45,0.06)] sm:p-5 lg:col-span-2">
@@ -511,6 +518,84 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Chart colours: SA greens for forage-like slices, oranges after them.
+const PIE_COLORS = ["#00513d", "#1d9e75", "#5dcaa5", "#ef9f27", "#ba7517", "#854f0b", "#9fe1cb", "#f5c4b3", "#3b6d11", "#633806"];
+
+type Slice = { name: string; v: number };
+
+/** A pie chart with a legend: share, value and unit of each slice. */
+function Pie({ title, items, unit, fmt }: { title: string; items: Slice[]; unit: string; fmt: (v: number) => string }) {
+  const list = items.filter((x) => x.v > 0);
+  const total = list.reduce((t, x) => t + x.v, 0);
+  if (!total) return null;
+  let a0 = -Math.PI / 2;
+  const pt = (a: number) => `${(50 + 42 * Math.cos(a)).toFixed(2)} ${(50 + 42 * Math.sin(a)).toFixed(2)}`;
+  const label = list.map((x) => `${x.name} ${Math.round((x.v / total) * 100)}%`).join(", ");
+  return (
+    <figure className="rounded-[1.25rem] bg-white p-4 shadow-[0_1px_2px_rgba(17,28,45,0.06)]">
+      <figcaption className="text-sm font-bold text-st-on ur-tight">{title}</figcaption>
+      <div className="mt-3 flex items-center gap-4 sm:flex-col sm:items-stretch">
+        <svg viewBox="0 0 100 100" role="img" aria-label={`${title}: ${label}`} className="size-28 shrink-0 sm:mx-auto sm:size-36">
+          {list.length === 1 ? (
+            <circle cx="50" cy="50" r="42" fill={PIE_COLORS[0]} />
+          ) : (
+            list.map((x, i) => {
+              const a1 = a0 + (2 * Math.PI * x.v) / total;
+              const d = `M50 50 L${pt(a0)} A42 42 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1)}Z`;
+              a0 = a1;
+              return <path key={x.name + i} d={d} fill={PIE_COLORS[i % PIE_COLORS.length]} stroke="#fff" strokeWidth="1" />;
+            })
+          )}
+        </svg>
+        <ul className="grid min-w-0 flex-1 gap-1 text-xs">
+          {list.map((x, i) => (
+            <li key={x.name + i} className="flex items-center gap-1.5">
+              <span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+              <span className="min-w-0 flex-1 truncate text-st-on ur-tight">{x.name}</span>
+              <span className="latin shrink-0 text-st-variant">
+                <b className="font-bold text-st-on">{Math.round((x.v / total) * 100)}%</b> · {fmt(x.v)} {unit}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </figure>
+  );
+}
+
+/** A donut showing how much of a need the ration meets. */
+function Donut({ label, have, need, unit, st, tone, text }: {
+  label: string; have: number; need: number; unit: string; st: Status;
+  tone: string; text: string;
+}) {
+  const pct = need ? (have / need) * 100 : 0;
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  return (
+    <li className="flex flex-col items-center rounded-2xl bg-white p-3 text-center shadow-[0_1px_2px_rgba(17,28,45,0.06)]">
+      <svg viewBox="0 0 84 84" role="img" aria-label={`${label}: ${Math.round(pct)}%, ${text}`} className="size-20 sm:size-24">
+        <circle cx="42" cy="42" r={r} fill="none" strokeWidth="10" className="stroke-st-highest" />
+        <circle
+          cx="42" cy="42" r={r} fill="none" strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={`${(c * Math.min(pct, 100)) / 100} ${c}`}
+          transform="rotate(-90 42 42)"
+          className={`${tone} transition-[stroke-dasharray] duration-500`}
+        />
+        <text x="42" y="47" textAnchor="middle" className="fill-st-on text-[15px] font-extrabold">
+          {Math.round(pct)}%
+        </text>
+      </svg>
+      <span className="mt-1 text-xs font-semibold leading-snug text-st-on ur-tight">{label}</span>
+      <span className="latin mt-0.5 text-[11px] text-st-variant">
+        {nf(have)} / {nf(need)} {unit}
+      </span>
+      <span className={`mt-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${st === "ok" ? "bg-st-primary-fixed text-st-primary" : st === "low" ? "bg-[#ffdad6] text-st-error" : "bg-st-secondary-fixed text-st-secondary"}`}>
+        {text}
+      </span>
+    </li>
   );
 }
 

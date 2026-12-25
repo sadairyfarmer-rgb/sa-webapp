@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
-import { DEFAULT_OG_IMAGE, buildProductJsonLd, pageAlternates } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SEO_TEXT, buildProductJsonLd, pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BoriDrop } from "@/components/BoriDrop";
 import { ProductOrder } from "@/components/ProductOrder";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { products } = await getCatalog();
   const p = products.find((x) => x.id === id);
   if (!isLang(lang) || !p) return {};
-  const description = `${p.purpose[lang]} · ${formatRs(p.price)} / ${p.unit[lang]}. ${p.description[lang]}`;
+  const description = `${p.purpose[lang]} · ${formatRs(p.price)} / ${p.unit[lang]}. ${p.description[lang]} ${SEO_TEXT[lang].productTail}`;
   const image = p.photo || DEFAULT_OG_IMAGE;
   return {
     title: p.name[lang],

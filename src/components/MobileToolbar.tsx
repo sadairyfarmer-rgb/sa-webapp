@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/site";
 import { whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./Icons";
@@ -12,8 +11,8 @@ import { WhatsAppIcon } from "./Icons";
 // WhatsApp button shows).
 
 const TEXT = {
-  ur: { home: "ہوم", balance: "فیڈ بیلنسنگ", farm: "باڑے کا حساب", profit: "نفع نقصان", tools: "ٹولز", order: "آرڈر", wa: "واٹس ایپ کریں", nav: "اہم صفحات" },
-  en: { home: "Home", balance: "Feed balance", farm: "Farm cost", profit: "Profit", tools: "Tools", order: "Order", wa: "WhatsApp us", nav: "Main pages" },
+  ur: { home: "ہوم", balance: "فیڈ بیلنسنگ", farm: "باڑے کا حساب", tools: "ٹولز", order: "آرڈر", wa: "واٹس ایپ کریں", nav: "اہم صفحات" },
+  en: { home: "Home", balance: "Feed balance", farm: "Farm cost", tools: "Tools", order: "Order", wa: "WhatsApp us", nav: "Main pages" },
 };
 
 const icon = "size-[22px]";
@@ -32,12 +31,6 @@ const ICONS = {
     <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <rect x="5" y="3" width="14" height="18" rx="2.5" />
       <path d="M8.5 7h7M8.5 11h1M12 11h0M15.5 11h0M8.5 14.5h1M12 14.5h0M15.5 14.5h0M8.5 18h1M12 18h3.5" />
-    </svg>
-  ),
-  profit: (
-    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 19h16M6 15l4-4 3 3 5-6" />
-      <path d="M14 8h4v4" />
     </svg>
   ),
   tools: (
@@ -59,25 +52,15 @@ const ICONS = {
 export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string }) {
   const t = TEXT[lang];
   const path = usePathname();
-  // Feed Balancing and Profit live on the Tools page under #balance and #profit.
-  const [hash, setHash] = useState("");
-  useEffect(() => {
-    const read = () => setHash(window.location.hash);
-    read();
-    window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
-  }, [path]);
-  const onTools = path === `/${lang}/tools`;
   // The product order bar already has WhatsApp; on the feed journey the button would cover the step controls.
   const onProduct = path.includes("/products/") || path.endsWith("/feed-journey");
   // The 3D feed journey is a full-screen page with its own controls at the bottom.
   if (path.endsWith("/feed-journey")) return null;
   const items = [
     { key: "home", href: `/${lang}`, label: t.home, active: path === `/${lang}` },
-    { key: "balance", href: `/${lang}/tools#balance`, label: t.balance, active: onTools && hash === "#balance" },
+    { key: "balance", href: `/${lang}/feed-balancing`, label: t.balance, active: path === `/${lang}/feed-balancing` },
     { key: "farm", href: `/${lang}/farm-cost`, label: t.farm, active: path === `/${lang}/farm-cost` },
-    { key: "profit", href: `/${lang}/tools#profit`, label: t.profit, active: onTools && hash === "#profit" },
-    { key: "tools", href: `/${lang}/tools`, label: t.tools, active: onTools && hash !== "#balance" && hash !== "#profit" },
+    { key: "tools", href: `/${lang}/tools`, label: t.tools, active: path === `/${lang}/tools` },
     { key: "order", href: `/${lang}/order`, label: t.order, active: path === `/${lang}/order` },
   ] as const;
 
@@ -99,7 +82,7 @@ export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string
         aria-label={t.nav}
         className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-cc-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-6">
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
           {items.map((it) => (
             <li key={it.key}>
               <Link

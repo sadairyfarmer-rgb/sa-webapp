@@ -27,7 +27,9 @@ const TEXT = {
 
 let registered = false;
 
-export function InstallApp({ lang, className = "" }: { lang: Lang; className?: string }) {
+// labelClassName lets the header hide the words on phones (icon only), where
+// the Urdu label would make the header wider than the screen.
+export function InstallApp({ lang, className = "", labelClassName = "" }: { lang: Lang; className?: string; labelClassName?: string }) {
   const t = TEXT[lang];
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [ios, setIos] = useState(false);
@@ -80,11 +82,12 @@ export function InstallApp({ lang, className = "" }: { lang: Lang; className?: s
           }
         }}
         className={className}
+        aria-label={t.install}
       >
         <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
         </svg>
-        {t.install}
+        <span className={labelClassName}>{t.install}</span>
       </button>
 
       {showIos && (

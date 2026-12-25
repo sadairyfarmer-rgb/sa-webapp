@@ -9,6 +9,8 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/rates", priority: 0.9, changeFrequency: "daily" },
   { path: "/order", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/bhains-colony", priority: 0.85, changeFrequency: "weekly" },
+  { path: "/feed-balancing", priority: 0.8, changeFrequency: "weekly" },
   { path: "/farm-cost", priority: 0.8, changeFrequency: "weekly" },
   { path: "/lab-report", priority: 0.8, changeFrequency: "weekly" },
   { path: "/feed-journey", priority: 0.7, changeFrequency: "monthly" },

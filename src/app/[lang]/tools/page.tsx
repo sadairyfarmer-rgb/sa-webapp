@@ -3,10 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
-import { pageAlternates } from "@/lib/seo";
+import { SEO_TEXT, pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { FeedBalancer } from "@/components/tools/FeedBalancer";
 import { ProfitCalculator } from "@/components/tools/ProfitCalculator";
 import { FeedCalculator } from "@/components/tools/FeedCalculator";
 import { MatCalculator } from "@/components/tools/MatCalculator";
@@ -20,8 +19,8 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: TOOLS_TEXT[lang].title,
-    description: TOOLS_TEXT[lang].lead,
+    title: SEO_TEXT[lang].toolsTitle,
+    description: SEO_TEXT[lang].toolsDesc,
     alternates: pageAlternates(lang, "/tools"),
   };
 }
@@ -31,7 +30,6 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
   if (!isLang(lang)) notFound();
   const t = TOOLS_TEXT[lang];
   const jump = [
-    { id: "balance", label: t.balance.title },
     { id: "profit", label: t.profit.title },
     { id: "feed", label: t.feed.title },
     { id: "mats", label: t.mat.title },
@@ -62,6 +60,12 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
                 </a>
               ))}
               <Link
+                href={`/${lang}/feed-balancing`}
+                className="flex shrink-0 items-center gap-2 rounded-full bg-st-secondary-c py-2 px-4 text-st-on text-sm font-bold transition-colors hover:bg-st-primary-c"
+              >
+                {t.balance.title}
+              </Link>
+              <Link
                 href={`/${lang}/farm-cost`}
                 className="flex shrink-0 items-center gap-2 rounded-full bg-st-secondary-c py-2 px-4 text-st-on text-sm font-bold transition-colors hover:bg-st-primary-c"
               >
@@ -71,7 +75,6 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
           </div>
         </div>
         <main className="mx-auto max-w-6xl px-3 pb-10 pt-2 sm:px-6">
-          <FeedBalancer lang={lang} />
           <ProfitCalculator lang={lang} />
           <FeedCalculator lang={lang} />
           <MatCalculator lang={lang} />
