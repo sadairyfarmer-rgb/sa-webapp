@@ -71,7 +71,15 @@ export async function generateMetadata({
     },
     // Installable app (PWA): public/manifest.webmanifest, public/sw.js, public/icons.
     manifest: "/manifest.webmanifest",
-    icons: { apple: "/icons/apple-touch-icon.png" },
+    // Listed by hand (this replaces Next's automatic icon link), so the tab
+    // icon must be named here too: src/app/icon.png and public/favicon.ico.
+    icons: {
+      icon: [
+        { url: "/icon.png", type: "image/png", sizes: "96x96" },
+        { url: "/favicon.ico", sizes: "48x48" },
+      ],
+      apple: "/icons/apple-touch-icon.png",
+    },
     appleWebApp: { capable: true, title: "SA Dairies", statusBarStyle: "default" },
   };
 }
