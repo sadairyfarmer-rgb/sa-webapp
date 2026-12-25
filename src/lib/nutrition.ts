@@ -106,6 +106,54 @@ export function requirementFor({ animal, bw, milk, fat }: Omit<Group, "count">):
   };
 }
 
+export type HfInput = {
+  bw: number;
+  milk: number;
+  fat: number;
+  /** milk true protein % */
+  protein: number;
+  /** days since calving */
+  dim: number;
+  /** first lactation (heifer that calved once) */
+  first: boolean;
+  /** body condition score, 1–5 */
+  bcs: number;
+};
+
+/**
+ * Daily need of one Holstein Friesian (HF) cow.
+ * DMI: NASEM 2021 animal-based equation (de Souza et al. 2019, J Dairy Sci
+ * 102:7948): [(3.7 + 5.7P) + 0.305 × milk NEL + 0.022 × BW + (−0.689 − 1.87P) × BCS]
+ * × [1 − (0.212 + 0.136P) × e^(−0.053 × DIM)], P = 1 after the first lactation.
+ * Energy: NRC 2001, maintenance 0.08 × BW^0.75 and milk NEL per kg
+ * 0.0929 × fat + 0.0547 × protein + 0.0395 × lactose (4.85%).
+ * CP by milk: 15 / 16 / 17 / 18% (extension tables, 15–18% for high yield).
+ */
+export function hfRequirement({ bw, milk, fat, protein, dim, first, bcs }: HfInput): Requirement {
+  bw = bw || 600;
+  milk = milk || 0;
+  fat = fat || 3.6;
+  protein = protein || 3.2;
+  bcs = bcs || 3;
+  dim = Math.max(0, dim);
+  const P = first ? 0 : 1;
+  const milkE = milk * (0.0929 * fat + 0.0547 * protein + 0.0395 * 4.85);
+  const base = 3.7 + 5.7 * P + 0.305 * milkE + 0.022 * bw + (-0.689 - 1.87 * P) * bcs;
+  const lag = 1 - (0.212 + 0.136 * P) * Math.exp(-0.053 * dim);
+  // Keep a floor for odd inputs (very low weight or score).
+  const dmi = Math.max(0.015 * bw, base * lag);
+  const nelReq = 0.08 * Math.pow(bw, 0.75) + milkE;
+  const cpPct = milk <= 20 ? 15 : milk <= 30 ? 16 : milk <= 40 ? 17 : 18;
+  const tdnPct = tdnFromNel(nelReq / dmi);
+  return {
+    dmi, nelReq, cpPct, tdnPct,
+    cpKg: (cpPct / 100) * dmi,
+    meKcal: meFromTdn(tdnPct),
+    ndfMin: (LIMITS.ndfMin / 100) * dmi,
+    forageMin: 0.4 * dmi,
+  };
+}
+
 /** Need of the average animal in a herd of cows and buffaloes, plus herd totals. */
 export function herdRequirement(groups: Group[]) {
   const live = groups.filter((g) => g.count > 0);

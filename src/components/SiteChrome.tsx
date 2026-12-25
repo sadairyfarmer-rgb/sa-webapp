@@ -25,6 +25,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
     { href: `/${lang}/rates`, label: t.nav.rates },
     { href: `/${lang}/tools`, label: TOOLS_TEXT[lang].nav },
     { href: `/${lang}/feed-balancing`, label: TOOLS_TEXT[lang].balance.title },
+    { href: `/${lang}/hf-feed-balancing`, label: TOOLS_TEXT[lang].balance.hfTitle },
     { href: `/${lang}/farm-cost`, label: FARM_TEXT[lang].title },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
     { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
