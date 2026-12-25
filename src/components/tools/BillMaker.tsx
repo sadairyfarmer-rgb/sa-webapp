@@ -238,9 +238,9 @@ export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }
               href={waTarget.length >= 11 ? `https://wa.me/${waTarget}?text=${encodeURIComponent(shareText)}` : whatsappLink(shareText, settings.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-st-primary font-bold text-white hover:bg-st-primary-c"
+              className="flex h-12 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-st-primary px-2 text-sm font-bold text-white hover:bg-st-primary-c sm:gap-2 sm:text-base"
             >
-              <WhatsAppIcon className="size-5" />
+              <WhatsAppIcon className="size-5 shrink-0" />
               {t.common.share}
             </a>
             <button

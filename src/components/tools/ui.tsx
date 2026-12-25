@@ -29,7 +29,8 @@ export function NumberField({
       <label htmlFor={id} className="block text-sm font-semibold text-st-variant ur-tight">
         {label}
       </label>
-      <div className="relative mt-1.5">
+      {/* Numbers and their unit read left to right, so the unit never sits on the number in Urdu. */}
+      <div dir="ltr" className="relative mt-1.5">
         <input
           id={id}
           inputMode="decimal"
