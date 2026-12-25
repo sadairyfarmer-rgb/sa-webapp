@@ -53,3 +53,6 @@ WhatsApp *
 # Source 3D model download (110 MB); the web copy is public/models/zebu-bull.glb
 /zebu_bull*.glb
 /zebu_bull/
+/brown_cow_3d_model*.glb
+/realistic_cow_3d_model_free*.glb
+/low_poly_realistic_cow_3d_modle_free*.glb
