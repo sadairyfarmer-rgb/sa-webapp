@@ -19,7 +19,7 @@ const TEXT: Record<Lang, { title: string; lead: string; updated: string; ask: st
       {
         h: "1. ٹولز صرف اندازہ ہیں",
         p: [
-          "اس ویب سائٹ کے تمام ٹولز (فیڈ بیلنسنگ، باڑے کا حساب، دودھ کی آمدنی، نفع نقصان، فیڈ کا حساب) آپ کے لکھے ہوئے نمبروں سے اندازہ لگاتے ہیں۔ نتیجہ اتنا ہی درست ہوگا جتنے درست نمبر آپ لکھیں گے۔",
+          "اس ویب سائٹ کے تمام ٹولز (فیڈ بیلنسنگ، باڑے کا حساب، نفع نقصان، فیڈ کا حساب) آپ کے لکھے ہوئے نمبروں سے اندازہ لگاتے ہیں۔ نتیجہ اتنا ہی درست ہوگا جتنے درست نمبر آپ لکھیں گے۔",
           "یہ ٹولز ڈاکٹر یا غذائی ماہر (نیوٹریشنسٹ) کے مشورے کا متبادل نہیں ہیں۔ راشن یا دوائی میں بڑی تبدیلی سے پہلے ماہر سے ضرور مشورہ کریں۔",
         ],
       },
@@ -40,10 +40,9 @@ const TEXT: Record<Lang, { title: string; lead: string; updated: string; ask: st
         ],
       },
       {
-        h: "4. باڑے کا حساب، دودھ کی آمدنی اور نفع نقصان",
+        h: "4. باڑے کا حساب اور نفع نقصان",
         p: [
           "یہ حساب صرف وہ خرچے گنتا ہے جو آپ لکھتے ہیں۔ جو خرچہ آپ نہیں لکھیں گے وہ شامل نہیں ہوگا۔",
-          "دودھ کی آمدنی کا ٹول فیڈ کا خرچ ایس اے ڈیری فیڈ کے موجودہ ریٹ سے لگاتا ہے؛ چارہ، دوا اور مزدوری اس میں شامل نہیں۔",
           "نفع نقصان کے ٹول میں جانوروں کی خریداری، قرض اور خشک جانوروں کا خرچ شامل نہیں۔",
           "جانور بدلنے کا خرچ (ریپلیسمنٹ) ثاقب فوڈرز کے طریقے سے نکالا جاتا ہے: ہر مہینے بدلے گئے جانور × (تازہ جانور کی قیمت − پرانے کی بِکری) ÷ 30۔",
         ],
@@ -78,7 +77,7 @@ const TEXT: Record<Lang, { title: string; lead: string; updated: string; ask: st
       {
         h: "1. The tools give estimates",
         p: [
-          "All tools on this website (Feed Balancing, Farm feed & cost, Milk income, Profit, Feed calculator) work from the numbers you enter. A result is only as accurate as those numbers.",
+          "All tools on this website (Feed Balancing, Farm feed & cost, Profit, Feed calculator) work from the numbers you enter. A result is only as accurate as those numbers.",
           "The tools do not replace a vet or a nutritionist. Ask an expert before a big change to a ration or a medicine.",
         ],
       },
@@ -99,10 +98,9 @@ const TEXT: Record<Lang, { title: string; lead: string; updated: string; ask: st
         ],
       },
       {
-        h: "4. Farm feed & cost, Milk income and Profit",
+        h: "4. Farm feed & cost and Profit",
         p: [
           "These count only the costs you enter. A cost you leave out is not included.",
-          "The Milk income tool prices feed at the current SA Dairy Feed rate; fodder, medicine and labour are not included.",
           "The Profit tool does not include buying animals, loans or the cost of dry animals.",
           "Animal replacement follows Saqib Fooders' method: animals replaced per month × (fresh animal price − old animal sale price) ÷ 30.",
         ],

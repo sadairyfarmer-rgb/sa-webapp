@@ -45,16 +45,6 @@ const ur = {
     msg: "السلام علیکم، مجھے کاؤ میٹ چاہیے:",
     note: "ایک میٹ 6.5 × 4 فٹ۔ کٹائی کی بچت کے حساب سے تعداد اوپر گول کی گئی ہے۔",
   },
-  milk: {
-    title: "دودھ کی آمدنی",
-    lead: "دودھ کی آمدنی اور فیڈ کے خرچ کا موازنہ۔",
-    litres: "فی جانور روزانہ دودھ (لیٹر)",
-    rate: "دودھ کا ریٹ (روپے فی لیٹر)",
-    feedKg: "فی جانور روزانہ فیڈ (کلو)",
-    income: "دودھ کی آمدنی",
-    feedCost: "فیڈ کا خرچ",
-    balance: "فیڈ کے بعد بچت",
-  },
   balance: {
     title: "فیڈ بیلنسنگ",
     lead: "دودھ دینے والی گائے یا بھینس کے روزانہ راشن کی جانچ کریں، یا سب سے سستا راشن تلاش کریں۔",
@@ -223,16 +213,6 @@ const en: typeof ur = {
     cost: "Total price",
     msg: "Assalam o Alaikum, I need cow mats:",
     note: "One mat is 6.5 × 4 ft. Counts are rounded up so the floor is fully covered.",
-  },
-  milk: {
-    title: "Milk income",
-    lead: "Compare milk income with the cost of feed.",
-    litres: "Milk per animal per day (litres)",
-    rate: "Milk rate (Rs per litre)",
-    feedKg: "Feed per animal per day (kg)",
-    income: "Milk income",
-    feedCost: "Feed cost",
-    balance: "Left after feed",
   },
   balance: {
     title: "Feed balancing",

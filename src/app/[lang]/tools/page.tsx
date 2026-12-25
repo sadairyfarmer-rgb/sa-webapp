@@ -10,7 +10,6 @@ import { FeedBalancer } from "@/components/tools/FeedBalancer";
 import { ProfitCalculator } from "@/components/tools/ProfitCalculator";
 import { FeedCalculator } from "@/components/tools/FeedCalculator";
 import { MatCalculator } from "@/components/tools/MatCalculator";
-import { MilkCalculator } from "@/components/tools/MilkCalculator";
 import { BillMaker } from "@/components/tools/BillMaker";
 
 export async function generateMetadata({
@@ -36,7 +35,6 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
     { id: "profit", label: t.profit.title },
     { id: "feed", label: t.feed.title },
     { id: "mats", label: t.mat.title },
-    { id: "milk", label: t.milk.title },
     { id: "bill", label: t.bill.title },
   ];
 
@@ -77,7 +75,6 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
           <ProfitCalculator lang={lang} />
           <FeedCalculator lang={lang} />
           <MatCalculator lang={lang} />
-          <MilkCalculator lang={lang} />
           <BillMaker lang={lang} />
         </main>
       </div>
