@@ -156,7 +156,8 @@ export function mergeProducts(rows: ProductRow[] | null): Product[] {
         specs: toSpecs(r.specs) ?? base?.specs ?? [],
         kind,
         kg,
-        photo: r.photo || undefined,
+        // A photo uploaded in admin wins; otherwise the built-in cutout (public/products).
+        photo: r.photo || base?.photo,
         poster: base?.poster,
       };
     });

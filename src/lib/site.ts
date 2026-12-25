@@ -71,6 +71,7 @@ export const PRODUCTS: Product[] = [
     specs: [{ label: { ur: "وزن", en: "Weight" }, value: "40 kg" }],
     kind: "bag",
     kg: 40,
+    photo: "/products/fatty-fat-cutout.webp",
   },
   {
     id: "cow-mat",
