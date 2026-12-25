@@ -128,7 +128,7 @@ export function CalfStarter({ lang }: { lang: Lang }) {
   const checks = (["cp", "tdn", "ndf", "fat"] as const).map((k) => {
     const v = avg(k);
     const [lo, hi] = CALF.quality[k];
-    const st = v === null ? null : v < lo ? "low" : v > hi ? "high" : "ok";
+    const st: "ok" | "low" | "high" | null = v === null ? null : v < lo ? "low" : v > hi ? "high" : "ok";
     return { k, label: LABELS[k], v, lo, hi, st };
   });
   const free = feeds.filter((f) => !s.mix.some((m) => m.id === f.id) && !f.soon);
