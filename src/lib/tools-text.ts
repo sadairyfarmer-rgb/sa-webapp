@@ -128,7 +128,7 @@ const ur = {
     yes: "ہاں",
     no: "نہیں",
     hfBasis: "خشک خوراک: NASEM 2021 (de Souza et al. 2019)، وزن، دودھ کی توانائی، جسمانی حالت اور بچہ دینے کے بعد کے دنوں سے۔ توانائی NRC 2001، پروٹین دودھ کے حساب سے 15 تا 18%۔ یہ اندازے ہیں؛ حتمی راشن کے لیے ماہرِ غذائیت سے مشورہ کریں۔",
-    basis: "گائے: 2.5% وزن + 0.1 × دودھ، NRC توانائی۔ بھینس: سندھ کی کنڈی بھینسوں کا تجربہ 2023 (550 کلو پر 13.65 کلو، یعنی 2.48% وزن)، TDN اور پروٹین Paul et al. 2002 سے۔ یہ اندازے ہیں؛ حتمی راشن کے لیے ماہرِ غذائیت سے مشورہ کریں۔",
+    basis: "گائے: 2.5% وزن + 0.1 × دودھ، NRC توانائی۔ بھینس: سندھ کی کنڈی بھینسوں کا تجربہ 2023 (550 کلو اور 7.7 لیٹر پر 13.65 کلو) + ہر اضافی کلو 6% FCM دودھ پر 0.688 کلو، TDN اور پروٹین Paul et al. 2002 سے۔ یہ اندازے ہیں؛ حتمی راشن کے لیے ماہرِ غذائیت سے مشورہ کریں۔",
   },
   profit: {
     title: "نفع نقصان کا حساب",
@@ -316,7 +316,7 @@ const en: typeof ur = {
     yes: "Yes",
     no: "No",
     hfBasis: "Dry matter: NASEM 2021 (de Souza et al. 2019), from weight, milk energy, body condition and days since calving. Energy NRC 2001, protein 15–18% by milk. These are estimates; ask a nutritionist for a final ration.",
-    basis: "Cow: 2.5% of weight + 0.1 × milk, NRC energy. Buffalo: Sindh 2023 Kundi trial (13.65 kg at 550 kg, 2.48% of weight), TDN and protein from Paul et al. 2002. These are estimates; ask a nutritionist for a final ration.",
+    basis: "Cow: 2.5% of weight + 0.1 × milk, NRC energy. Buffalo: Sindh 2023 Kundi trial (13.65 kg at 550 kg and 7.7 L) + 0.688 kg per extra kg of 6% FCM milk, TDN and protein from Paul et al. 2002. These are estimates; ask a nutritionist for a final ration.",
   },
   profit: {
     title: "Profit & cost calculator",

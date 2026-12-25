@@ -21,7 +21,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.com/ur/rates. Rates can change daily; customers confirm on WhatsApp before ordering.
 
 ## Free Dairy Farming Tools
-- **Feed balancing calculator (https://sadairies.com/en/feed-balancing, Urdu: https://sadairies.com/ur/feed-balancing):** Enter the number of buffaloes and cows, milk per animal and cream; shows the daily need of the farm's average animal (DM, CP, TDN, ME, NDF, ADF, fat), checks a ration with donut and pie charts and finds the cheapest ration. Buffalo dry matter from the 2023 Sindh Kundi buffalo trial (13.65 kg at 550 kg, 2.48% of body weight), buffalo TDN and protein from Paul, Mandal & Pathak 2002 (protein at least 12%); desi cow dry matter 2.5% of body weight + 0.1 × milk, NRC energy, protein 13–17.5% by milk.
+- **Feed balancing calculator (https://sadairies.com/en/feed-balancing, Urdu: https://sadairies.com/ur/feed-balancing):** Enter the number of buffaloes and cows, milk per animal and cream; shows the daily need of the farm's average animal (DM, CP, TDN, ME, NDF, ADF, fat), checks a ration with donut and pie charts and finds the cheapest ration. Buffalo dry matter rises with milk: 13.65 kg at 550 kg and 7.7 litres (2023 Sindh Kundi buffalo trial) plus 0.688 kg per extra kg of 6% fat-corrected milk, buffalo TDN and protein from Paul, Mandal & Pathak 2002 (protein at least 12%); desi cow dry matter 2.5% of body weight + 0.1 × milk, NRC energy, protein 13–17.5% by milk.
 - **HF cow feed balancing (https://sadairies.com/en/hf-feed-balancing, Urdu: https://sadairies.com/ur/hf-feed-balancing):** Ration calculator for Holstein Friesian cows. Dry matter from the NASEM 2021 equation (de Souza et al. 2019) using body weight, milk fat and protein, body condition, first calver and days since calving; energy NRC 2001; protein 15–18% by milk. Example: a 600 kg HF cow giving 25 litres needs about 20 kg dry matter at day 70.
 - **Farm feed & cost (https://sadairies.com/en/farm-cost):** Herd feed use, cost per animal, milk cost and profit.
 - **Calculators (https://sadairies.com/en/tools):** Profit, feed requirement, cow mat floor calculator and a printable Urdu/English bill maker (https://sadairies.com/en/bill).
@@ -44,7 +44,7 @@ Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.co
 - **Where is SA Dairies & Feeds?** Plot 125, Road 7, Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi.
 - **Do they deliver?** Yes, to barras in Bhains Colony and across Karachi; send area and quantity on WhatsApp (0321-3751175).
 - **How to order?** On the website's Order page, or on WhatsApp / phone at 0321-3751175.
-- **How much dry matter does a buffalo need?** About 13.65 kg a day for a 550 kg riverine buffalo (2.48% of body weight, Sindh Kundi trial 2023); see the feed balancing calculator.
+- **How much dry matter does a buffalo need?** It rises with milk: about 13.65 kg for a 550 kg riverine buffalo at 7.7 litres (Sindh Kundi trial 2023), plus 0.688 kg per extra litre at 6% fat, e.g. about 16.6 kg at 12 litres; see the feed balancing calculator.
 - **How much dry matter does a desi cow need?** 2.5% of body weight + 0.1 × milk: about 13.35 kg for a 500 kg cow giving 8.5 litres.
 
 ## Guides

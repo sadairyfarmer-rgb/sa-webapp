@@ -121,13 +121,13 @@ export const TOOL_GUIDE: Record<Lang, { balance: Guide; hf: Guide }> = {
       paras: [
         "فیڈ بیلنسنگ کا مطلب ہے جانور کی روزانہ خشک خوراک، توانائی، پروٹین اور ریشے کی ضرورت کو چارے اور دانے کے ایسے راشن سے پورا کرنا جو سب سے کم خرچ میں ہو۔",
         "اپنی بھینسوں اور گایوں کی تعداد، فی جانور دودھ اور کریم لکھیں۔ چکنائی کریم ÷ 0.63 سے نکلتی ہے۔ ہر جانور کی ضرورت اس کے اپنے فارمولے سے نکلتی ہے، پھر پورے باڑے کی اوسط اور کل خوراک۔",
-        "بھینس (550 کلو): خشک خوراک سندھ کی کنڈی بھینسوں کے 2023 کے تجربے سے، 550 کلو پر 13.65 کلو یعنی وزن کا 2.48%۔ TDN اور پروٹین Paul، Mandal اور Pathak (2002) کے 33 بھارتی تجربات کے فارمولے سے، پروٹین کم از کم 12%۔",
+        "بھینس (550 کلو): خشک خوراک دودھ کے ساتھ بڑھتی ہے: سندھ کی کنڈی بھینسوں کے 2023 کے تجربے میں 550 کلو اور 7.7 لیٹر پر 13.65 کلو، پھر ہر اضافی کلو (6% چکنائی کے برابر) دودھ پر 0.688 کلو زیادہ (Paul et al. 2002)۔ TDN اور پروٹین Paul، Mandal اور Pathak (2002) کے 33 بھارتی تجربات کے فارمولے سے، پروٹین کم از کم 12%۔",
         "دیسی گائے (500 کلو): خشک خوراک وزن کا 2.5% + 0.1 × دودھ، جو فیصل آباد کی ساہیوال گایوں کی 2.7–2.8% کھپت سے ملتی ہے۔ توانائی NRC فارمولے سے، پروٹین دودھ کے حساب سے 13 سے 17.5%۔",
         "پھر اپنے مال کے کلو لکھیں یا «سستا راشن تلاش کریں» دبائیں۔ نتیجہ ہر ضرورت کو ڈونٹ چارٹ میں اور راشن، خرچ اور چارے/دانے کو پائی چارٹ میں دکھاتا ہے۔ مال کی قیمتیں اور لیب اقدار abtrader.pk سے آتی ہیں۔",
       ],
       faqTitle: "عام سوالات",
       faq: [
-        { q: "بھینس کو روزانہ کتنی خشک خوراک چاہیے؟", a: "550 کلو کی دریائی بھینس کو تقریباً 13.65 کلو خشک خوراک روزانہ، یعنی وزن کا 2.48% (سندھ، کنڈی بھینس تجربہ 2023)۔ بھاری یا ہلکی بھینس کے لیے یہ وزن کے ساتھ بڑھتا گھٹتا ہے۔" },
+        { q: "بھینس کو روزانہ کتنی خشک خوراک چاہیے؟", a: "دودھ کے حساب سے: 550 کلو کی دریائی بھینس 7.7 لیٹر پر تقریباً 13.65 کلو (سندھ، کنڈی بھینس تجربہ 2023)، اور 6% چکنائی والے ہر اضافی لیٹر پر 0.688 کلو زیادہ، مثلاً 12 لیٹر پر تقریباً 16.6 اور 16 لیٹر پر 19.4 کلو۔" },
         { q: "دیسی گائے کو کتنی خشک خوراک چاہیے؟", a: "وزن کا 2.5% + 0.1 × روزانہ دودھ۔ 500 کلو گائے اور 8.5 لیٹر دودھ پر تقریباً 13.35 کلو۔" },
         { q: "راشن میں کتنی پروٹین ہونی چاہیے؟", a: "گائے: دودھ کے حساب سے 13 سے 17.5%۔ بھینس: Paul et al. 2002 کے فارمولے سے، کم از کم 12%۔ 8 سے 9 لیٹر والی بھینس کے لیے عموماً 12%۔" },
         { q: "ریشہ اور چکنائی کی حد کیا ہے؟", a: "NDF کم از کم 28%، ADF کم از کم 19% اور کل چکنائی زیادہ سے زیادہ 6% (خشک خوراک کا)۔" },
@@ -161,13 +161,13 @@ export const TOOL_GUIDE: Record<Lang, { balance: Guide; hf: Guide }> = {
       paras: [
         "Feed balancing means meeting an animal's daily need for dry matter, energy, protein and fibre with a ration of forage and concentrate that costs as little as possible.",
         "Enter how many buffaloes and cows you have, the milk per animal and the milk's cream; fat is cream ÷ 0.63. Each animal's need comes from its own formula, then the farm average and the total feed.",
-        "Buffalo (550 kg): dry matter from the 2023 Sindh trial on Kundi buffaloes, 13.65 kg at 550 kg, or 2.48% of body weight. TDN and protein from the formula of Paul, Mandal and Pathak (2002), built from 33 Indian feeding trials, with protein at least 12%.",
+        "Buffalo (550 kg): dry matter rises with milk: 13.65 kg at 550 kg and 7.7 litres in the 2023 Sindh trial on Kundi buffaloes, plus 0.688 kg per extra kg of 6% fat-corrected milk (Paul et al. 2002). TDN and protein from the formula of Paul, Mandal and Pathak (2002), built from 33 Indian feeding trials, with protein at least 12%.",
         "Desi cow (500 kg): dry matter is 2.5% of body weight + 0.1 × milk, which matches the 2.7–2.8% intake of Sahiwal cows in Faisalabad. Energy from the NRC formula, protein 13–17.5% by milk.",
         "Then enter kg for your feeds or tap “Find cheapest ration”. The result shows each need as a donut chart and the ration, cost and forage/concentrate split as pie charts. Feed prices and lab values come from abtrader.pk.",
       ],
       faqTitle: "Common questions",
       faq: [
-        { q: "How much dry matter does a buffalo need a day?", a: "A 550 kg riverine buffalo needs about 13.65 kg of dry matter a day, 2.48% of body weight (Sindh Kundi buffalo trial, 2023). It scales up or down with weight." },
+        { q: "How much dry matter does a buffalo need a day?", a: "It depends on milk. A 550 kg riverine buffalo needs about 13.65 kg at 7.7 litres (Sindh Kundi buffalo trial, 2023), plus 0.688 kg for each extra litre at 6% fat: about 16.6 kg at 12 litres and 19.4 kg at 16 litres." },
         { q: "How much dry matter does a desi cow need?", a: "2.5% of body weight + 0.1 × daily milk. A 500 kg cow giving 8.5 litres needs about 13.35 kg." },
         { q: "How much protein should the ration have?", a: "Cows: 13–17.5% by milk. Buffaloes: from Paul et al. 2002, at least 12%; usually 12% for a buffalo giving 8–9 litres." },
         { q: "What are the fibre and fat limits?", a: "NDF at least 28%, ADF at least 19% and total fat at most 6% of dry matter." },

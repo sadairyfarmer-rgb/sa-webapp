@@ -70,12 +70,20 @@ const meFromTdn = (tdn: number) => tdn * 0.04409 * 0.82 * 1000;
  * Cow (desi / crossbred): DMI = 2.5% BW + 0.1 × milk (max 4% BW), which gives
  * 2.7% BW at 500 kg and 12 L, as in Sahiwal trials (Faisalabad 2008);
  * NRC energy (0.08 × BW^0.75 + milk × (0.3512 + 0.0962 × fat)) and CP by milk.
- * Buffalo (riverine): DMI from the Sindh 2023 Kundi trial (Biosight; 13.65 kg
- * on a normal ration at about 7.7 L), taken as a 550 kg buffalo's intake,
- * i.e. 2.48% BW scaled with weight; TDN and CP in kg from Paul, Mandal & Pathak 2002
+ * Buffalo (riverine): DMI rises with milk. Base from the Sindh 2023 Kundi
+ * trial (Biosight; 13.65 kg on a normal ration at about 7.7 L), taken as a
+ * 550 kg buffalo's intake and scaled with weight; then 0.688 kg more (or
+ * less) per kg of 6% fat-corrected milk above (or below) 7.7 L, the milk
+ * slope of Paul, Mandal & Pathak 2002. TDN and CP in kg from Paul, Mandal & Pathak 2002
  * (J Dairy Res 69:173): 35.3 g TDN and 5.43 g CP per kg BW^0.75, plus 406 g TDN
  * and 90.3 g CP per kg of 6% fat-corrected milk; CP at least 12% of DM.
  */
+// Buffalo intake base (Sindh 2023 Kundi trial) and milk slope (Paul et al. 2002).
+const SINDH_DMI = 13.65;
+const SINDH_BW = 550;
+const SINDH_MILK = 7.7;
+const PAUL_DM_PER_FCM = 0.688;
+
 export function requirementFor({ animal, bw, milk, fat }: Omit<Group, "count">): Requirement {
   const buffalo = animal === "buffalo";
   bw = bw || (buffalo ? 550 : 500);
@@ -84,8 +92,10 @@ export function requirementFor({ animal, bw, milk, fat }: Omit<Group, "count">):
   const w = Math.pow(bw, 0.75);
   let dmi: number, nelReq: number, cpPct: number, tdnPct: number;
   if (buffalo) {
-    dmi = (13.65 / 550) * bw;
+    // 6% fat-corrected milk, by energy: milk × (0.4 + 0.15 × fat) ÷ 1.3.
     const fcm6 = (milk * (0.4 + 0.15 * fat)) / 1.3;
+    const fcm6Base = (SINDH_MILK * (0.4 + 0.15 * fat)) / 1.3;
+    dmi = Math.max(0.015 * bw, (SINDH_DMI / SINDH_BW) * bw + PAUL_DM_PER_FCM * (fcm6 - fcm6Base));
     const tdnKg = 0.0353 * w + 0.406 * fcm6;
     const cpKg = 0.00543 * w + 0.0903 * fcm6;
     tdnPct = (tdnKg / dmi) * 100;
