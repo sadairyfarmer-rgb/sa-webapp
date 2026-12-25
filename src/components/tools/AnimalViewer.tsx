@@ -192,38 +192,44 @@ function makeManger(height: number) {
   return grp;
 }
 
-/**
- * A standing 40 kg woven PP bori: a pillow-shaped sack, fuller in the middle,
- * pinched at the stitched top and bottom, with the Fatty Fat print on the
- * front and back and woven white sides.
- */
-function makeBori(bagTex: THREE.Texture | null) {
-  const img = bagTex?.image as { width: number; height: number } | undefined;
-  const h = 0.62;
-  const w = img ? (h * img.width) / img.height : h * 0.78;
-  const t = 0.2;
-  const geo = new THREE.BoxGeometry(w, h, t, 12, 16, 4);
-  const pos = geo.getAttribute("position");
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const nx = x / (w / 2), ny = y / (h / 2);
-    const belly = Math.max(0, 1 - nx * nx * 0.6) * Math.max(0, 1 - ny * ny * 0.7);
-    const pinch = 1 - 0.75 * Math.pow(Math.abs(ny), 3);
-    const ear = 1 + 0.08 * Math.pow(Math.abs(ny), 4); // corners flare at the seams
-    const sag = ny < 0 ? 1 + 0.06 * (1 - Math.abs(nx)) * -ny : 1; // settles at the bottom
-    pos.setXYZ(i, x * ear * sag, y, z * pinch * (0.7 + 0.45 * belly));
+/** Dust puff for the bori's thud: soft points that spread out and fade. */
+function makeDust() {
+  const n = 46;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3);
+  const vel: THREE.Vector3[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.35 + Math.random() * 0.6;
+    vel.push(new THREE.Vector3(Math.cos(a) * sp, 0.25 + Math.random() * 0.5, Math.sin(a) * sp));
   }
-  geo.computeVertexNormals();
-  const woven = new THREE.MeshStandardMaterial({ color: 0xece6d6, roughness: 0.85 });
-  const print = bagTex ? new THREE.MeshStandardMaterial({ map: bagTex, roughness: 0.75 }) : woven;
-  // box faces: +x, -x, +y, -y, +z (front), -z (back)
-  const bag = new THREE.Mesh(geo, [woven, woven, woven, woven, print, print]);
-  bag.position.y = h / 2;
-  bag.castShadow = true;
-  bag.receiveShadow = true;
-  const g = new THREE.Group();
-  g.add(bag);
-  return g;
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xcdb98f, size: 0.05, transparent: true, opacity: 0, depthWrite: false });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  let t = -1;
+  return {
+    pts,
+    burst() {
+      t = 0;
+    },
+    update(dt: number) {
+      if (t < 0) return;
+      t += dt;
+      const life = 0.9;
+      const k = Math.min(1, t / life);
+      for (let i = 0; i < n; i++) {
+        const v = vel[i];
+        pos[i * 3] = v.x * t * (1 - k * 0.4);
+        pos[i * 3 + 1] = Math.max(0.01, v.y * t - 0.25 * t * t);
+        pos[i * 3 + 2] = v.z * t * (1 - k * 0.4);
+      }
+      geo.attributes.position.needsUpdate = true;
+      mat.opacity = 0.55 * (1 - k);
+      mat.size = 0.05 + 0.08 * k;
+      if (k >= 1) t = -1;
+    },
+  };
 }
 
 export default function AnimalViewer({
@@ -315,8 +321,6 @@ export default function AnimalViewer({
     controls.enableDamping = true;
     controls.minPolarAngle = Math.PI * 0.2;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.minDistance = 2.4;
-    controls.maxDistance = 7;
     controls.autoRotate = false; // steady side view; the farmer can turn it
     controls.addEventListener("start", () => (controls.autoRotate = false));
 
@@ -324,6 +328,16 @@ export default function AnimalViewer({
     const holder = new THREE.Group();
     scene.add(holder);
     const manger = new THREE.Group();
+    const boriRoot = new THREE.Group();
+    const boriBody = new THREE.Group();
+    boriRoot.add(boriBody);
+    const dust = makeDust();
+    // drop state: height, speed, bounces left, squash and wobble
+    const drop = { y: 0, v: 0, bounces: 0, active: false, squash: 0, wobble: 0 };
+    const dropBori = () => {
+      if (drop.active) return;
+      Object.assign(drop, { y: 0.85, v: 0, bounces: 2, active: true, squash: 0, wobble: (Math.random() - 0.5) * 0.5 });
+    };
     let mixer: THREE.AnimationMixer | null = null;
     const actions: Record<string, THREE.AnimationAction> = {};
     const morphs: { inf: number[]; fat: number; lean: number }[] = [];
@@ -350,19 +364,24 @@ export default function AnimalViewer({
     const idleName = () => info.idle[idleIdx % info.idle.length];
 
     const s600 = sizeFor(MAX_KG);
-    // three-quarter view of the animal and the manger in front of it
-    camera.position.set(1.6 * s600, 1.2 * s600, 3.6 * s600);
-    controls.target.set(0.45 * s600, 0.55 * s600, 0);
-    controls.update();
+    // Three-quarter view of the animal and the manger in front of it. The
+    // distance is worked out from the view's shape so the heaviest animal,
+    // the manger and the bori always fit, on a phone as on a desktop.
+    const viewDir = new THREE.Vector3(1.6, 1.2, 3.6).normalize();
+    const frame = () => {
+      const vfov = THREE.MathUtils.degToRad(camera.fov);
+      const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+      const sceneW = 3.9 * s600; // rump of a 600 kg animal to the far side of the bori
+      const sceneH = 1.9 * s600;
+      const dist = Math.max(sceneW / 2 / Math.tan(hfov / 2), sceneH / 2 / Math.tan(vfov / 2)) * 1.05;
+      controls.target.set(0.4 * s600, 0.6 * s600, 0);
+      camera.position.copy(controls.target).addScaledVector(viewDir, dist);
+      controls.minDistance = dist * 0.55;
+      controls.maxDistance = dist * 1.4;
+      controls.update();
+    };
 
     const loader = new GLTFLoader();
-    const bagPromise = new THREE.TextureLoader().loadAsync("/products/fatty-fat-face.webp").then(
-      (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        return t;
-      },
-      () => null,
-    );
     loader.load(
       info.url,
       async (gltf) => {
@@ -396,13 +415,25 @@ export default function AnimalViewer({
         half = { x: (dim.x * k) / 2, z: (dim.z * k) / 2 };
         // Manger (top at about 40% of a 400 kg animal's height) and the bori stay
         // their real size; only the animal grows. They move to stay at its head.
-        const bagTex = await bagPromise;
         scene.add(manger);
         manger.add(makeManger(1.45 * 0.4));
-        const bori = makeBori(bagTex);
-        bori.position.set(0.45, 0, 0.62);
-        bori.rotation.y = 0.55; // print turned towards the camera
-        manger.add(bori);
+        // The 40 kg bori (modelled in Blender, public/models/bori.glb), print
+        // turned towards the camera. Tap it and it drops with a thud.
+        boriRoot.position.set(0.45, 0, 0.62);
+        boriRoot.rotation.y = 0.55;
+        boriRoot.add(dust.pts);
+        manger.add(boriRoot);
+        loader.load("/models/bori.glb", (g) => {
+          g.scene.scale.setScalar(0.9); // 0.70 m bag in scene units
+          g.scene.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (m.isMesh) {
+              m.castShadow = true;
+              m.receiveShadow = true;
+            }
+          });
+          boriBody.add(g.scene);
+        });
 
         mixer = new THREE.AnimationMixer(model);
         for (const clip of gltf.animations) actions[nameOf(clip)] = mixer.clipAction(clip);
@@ -457,7 +488,8 @@ export default function AnimalViewer({
     const onUp = (e: PointerEvent) => {
       if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6 || performance.now() - downAt.t > 400) return;
       setPtr(e);
-      if (ray.intersectObject(holder, true).length) tap();
+      if (ray.intersectObject(boriBody, true).length) dropBori();
+      else if (ray.intersectObject(holder, true).length) tap();
     };
     const cv = renderer.domElement;
     cv.addEventListener("pointermove", onMove);
@@ -472,6 +504,7 @@ export default function AnimalViewer({
       cv.style.height = "100%";
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
+      frame();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -521,6 +554,36 @@ export default function AnimalViewer({
         mixer.timeScale = speedFor(kg) * (mode === "eat" ? 0.85 + 0.25 * app : 1);
       }
       mixer?.update(dt);
+      // bori drop: fall, thud, two small bounces, squash and settle
+      if (drop.active) {
+        drop.v -= 9.0 * dt;
+        drop.y += drop.v * dt;
+        if (drop.y <= 0) {
+          drop.y = 0;
+          if (Math.abs(drop.v) > 0.6) {
+            if (drop.bounces === 2) {
+              dust.burst();
+              const wp = boriRoot.getWorldPosition(new THREE.Vector3());
+              grass.uniforms.uPointer.value.set(wp.x, wp.z, 1);
+              pointerStrength = 1;
+            }
+            drop.squash = Math.min(0.18, Math.abs(drop.v) * 0.04);
+          }
+          if (drop.bounces > 0) {
+            drop.v = -drop.v * 0.3;
+            drop.bounces--;
+          } else {
+            drop.active = false;
+            drop.v = 0;
+          }
+        }
+      }
+      drop.squash *= Math.exp(-dt * 10);
+      drop.wobble *= Math.exp(-dt * 3);
+      boriBody.position.y = drop.y;
+      boriBody.scale.set(1 + drop.squash * 0.5, 1 - drop.squash, 1 + drop.squash * 0.5);
+      boriBody.rotation.z = drop.wobble * Math.sin(clock.elapsedTime * 14) * (drop.active ? 1 : 0.5);
+      dust.update(dt);
       // grass: wind, the animal's footprint, the pointer, a rustle while it moves
       grass.uniforms.uTime.value = clock.elapsedTime;
       grass.uniforms.uAnimal.value.set(0, 0, half.x * size, half.z * size * 1.4);
