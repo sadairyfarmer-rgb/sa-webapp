@@ -89,17 +89,20 @@ export function ResultRow({
   value,
   strong = false,
   tone,
+  text = false,
 }: {
   label: string;
   value: string;
   strong?: boolean;
   tone?: "good" | "bad";
+  /** value is a sentence, not a number: normal-size text */
+  text?: boolean;
 }) {
   const color = tone === "good" ? "text-st-primary-c" : tone === "bad" ? "text-st-error" : "text-st-on";
   return (
     <div className={`flex items-baseline justify-between gap-4 py-2.5 ${strong ? "border-t-2 border-st-primary pt-3" : ""}`}>
       <dt className={`text-sm ur-tight ${strong ? "font-bold text-st-on" : "text-st-variant"}`}>{label}</dt>
-      <dd className={`latin text-end font-extrabold tracking-tight ${strong ? "text-3xl" : "text-xl"} ${color}`}>
+      <dd className={text ? `text-end text-sm font-semibold ur-tight ${color}` : `latin text-end font-extrabold tracking-tight ${strong ? "text-3xl" : "text-xl"} ${color}`}>
         {value}
       </dd>
     </div>

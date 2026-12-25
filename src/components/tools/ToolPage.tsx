@@ -10,8 +10,9 @@ export function ToolPageHero({ title, lead }: { title: string; lead: string }) {
       <div className="card-in relative isolate mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] bg-cc-green px-5 pb-20 pt-7 text-white sm:px-8">
         <div aria-hidden className="absolute -end-16 -top-16 -z-10 size-56 rounded-full bg-cc-green-2" />
         <div aria-hidden className="absolute -start-20 -top-24 -z-10 size-52 rounded-full border-[16px] border-orange/70" />
-        <h1 className="rise text-[2rem] font-bold leading-[1.8] sm:text-5xl [html[lang=en]_&]:font-extrabold [html[lang=en]_&]:leading-tight">{title}</h1>
-        <p className="rise mt-1 max-w-[60ch] text-sm text-white/80 sm:text-base" style={{ "--d": "150ms" } as React.CSSProperties}>
+        {/* Urdu (nastaliq) needs tall lines, or wrapped lines run into each other. */}
+        <h1 className="rise text-[1.75rem] font-bold leading-[2.1] sm:text-5xl sm:leading-[1.9] [html[lang=en]_&]:font-extrabold [html[lang=en]_&]:leading-tight">{title}</h1>
+        <p className="rise mt-2 max-w-[60ch] text-sm leading-[2.1] text-white/80 sm:text-base [html[lang=en]_&]:leading-relaxed" style={{ "--d": "150ms" } as React.CSSProperties}>
           {lead}
         </p>
       </div>

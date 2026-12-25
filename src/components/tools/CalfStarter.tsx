@@ -59,7 +59,10 @@ export function CalfStarter({ lang }: { lang: Lang }) {
     if (!dmKg || used.some((m) => feedById(m.id)![k] === undefined)) return null;
     return used.reduce((a, m) => a + (num(m.kg) * feedById(m.id)!.dm * (feedById(m.id)![k] ?? 0)) / 100, 0) / dmKg;
   };
-  const LABELS = { cp: "CP · Crude protein", tdn: "TDN", ndf: "NDF", fat: "Fat" };
+  const LABELS =
+    lang === "ur"
+      ? { cp: "CP · خام پروٹین", tdn: "TDN · قابلِ ہضم غذائی اجزاء", ndf: "NDF · ریشہ", fat: "Fat · چکنائی" }
+      : { cp: "CP · Crude protein", tdn: "TDN · Total digestible nutrients", ndf: "NDF · Fibre", fat: "Fat" };
   const checks = (["cp", "tdn", "ndf", "fat"] as const).map((k) => {
     const v = avg(k);
     const [lo, hi] = CALF.quality[k];
@@ -141,8 +144,8 @@ export function CalfStarter({ lang }: { lang: Lang }) {
                 <dl className="mt-2">
                   <ResultRow label={t.milk} value={plan.weaned ? "—" : `${nf(plan.milkL)} L`} />
                   <ResultRow label={t.starter} value={`${nf(plan.starterKg, 2)} kg`} strong />
-                  <ResultRow label={t.water} value={t.waterText} />
-                  {plan.weaned && <ResultRow label={t.fodder} value={t.fodderText} />}
+                  <ResultRow label={t.water} value={t.waterText} text />
+                  {plan.weaned && <ResultRow label={t.fodder} value={t.fodderText} text />}
                 </dl>
                 <p className="mt-3 rounded-xl bg-white px-3 py-2 text-sm text-st-on ur-tight">{plan.weaned ? t.weaned : t.weanText}</p>
                 {plan.tooOld && <p className="mt-2 rounded-xl bg-st-secondary-fixed px-3 py-2 text-sm text-st-secondary ur-tight">{t.tooOld}</p>}
