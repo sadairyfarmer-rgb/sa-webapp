@@ -13,6 +13,8 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
   { path: "/feed-balancing", priority: 0.8, changeFrequency: "weekly" },
   { path: "/hf-feed-balancing", priority: 0.7, changeFrequency: "weekly" },
   { path: "/calf-starter", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/goat-kids", priority: 0.75, changeFrequency: "weekly" },
+  { path: "/goat-feed", priority: 0.75, changeFrequency: "weekly" },
   { path: "/qurbani-feed", priority: 0.75, changeFrequency: "weekly" },
   { path: "/farm-cost", priority: 0.8, changeFrequency: "weekly" },
   { path: "/lab-report", priority: 0.8, changeFrequency: "weekly" },

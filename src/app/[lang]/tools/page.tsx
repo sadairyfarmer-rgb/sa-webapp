@@ -47,6 +47,14 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
               {t.title}
             </h1>
             <p className="mt-3 max-w-[60ch] text-st-on-primary-c">{t.lead}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`/${lang}/goat-kids`} className="rounded-2xl bg-st-secondary-c px-5 py-3 font-bold text-st-on">
+                {lang === "ur" ? "بکری کے بچوں کا سٹارٹر اور گروور" : "Kid starter and grower"}
+              </a>
+              <a href={`/${lang}/goat-feed`} className="rounded-2xl bg-st-primary-fixed px-5 py-3 font-bold text-st-primary">
+                {lang === "ur" ? "بکروں اور بکریوں کا راشن" : "Goat feed and milk"}
+              </a>
+            </div>
             <nav aria-label={t.jump} className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               {jump.map((j, i) => (
                 <a

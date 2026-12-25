@@ -27,6 +27,8 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
     { href: `/${lang}/feed-balancing`, label: TOOLS_TEXT[lang].balance.title },
     { href: `/${lang}/hf-feed-balancing`, label: TOOLS_TEXT[lang].balance.hfTitle },
     { href: `/${lang}/calf-starter`, label: lang === "ur" ? "بچھڑے کا سٹارٹر" : "Calf starter" },
+    { href: `/${lang}/goat-kids`, label: lang === "ur" ? "بکری کے بچے" : "Goat kids" },
+    { href: `/${lang}/goat-feed`, label: lang === "ur" ? "بکرے اور بکریاں" : "Goat feed" },
     { href: `/${lang}/qurbani-feed`, label: lang === "ur" ? "قربانی کا جانور" : "Qurbani animal" },
     { href: `/${lang}/farm-cost`, label: FARM_TEXT[lang].title },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
