@@ -14,11 +14,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 //   farmer is aiming for (appetite), the longer and keener it eats.
 // - The grass sways in the wind and parts round the animal and under the
 //   finger or mouse.
-// Models (public/models, all CC BY 4.0, credited on the page): the grey zebu
-// bull has its own skeleton and 4 clips plus a Blender "Eat"; the red bull and
-// the brown cow got a small neck/head rig with "Eat" and "Idle" in Blender.
+// Models (public/models, CC BY 4.0, credited on the page): the red bull and
+// the brown cow, each given a small neck/head rig with "Eat" and "Idle" and
+// Fat / Lean shape keys in Blender.
 
-export type AnimalKey = "zebu" | "red" | "cow";
+export type AnimalKey = "red" | "cow";
 
 type ModelInfo = {
   url: string;
@@ -31,15 +31,6 @@ type ModelInfo = {
 };
 
 export const ANIMALS: Record<AnimalKey, ModelInfo & { credit: { title: string; by: string; url: string } }> = {
-  zebu: {
-    url: "/models/zebu-bull.glb",
-    rotY: -Math.PI / 2,
-    idle: ["Base Layer.001", "Base Layer.002"],
-    eat: "Eat",
-    tap: "Base Layer.004",
-    walk: "Base Layer.003",
-    credit: { title: "Zebu Bull", by: "Mily", url: "https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4" },
-  },
   red: {
     url: "/models/red-bull.glb",
     rotY: Math.PI / 2,
@@ -98,7 +89,9 @@ const GRASS_VERT = /* glsl */ `
     p = vec3(c * p.x, p.y, s * p.x);
     // wind: two slow waves crossing the field
     float w = sin(uTime * 1.6 + iOffset.x * 2.1 + iOffset.z * 1.3) * 0.6 + sin(uTime * 0.7 + iOffset.x * 0.8 - iOffset.z * 0.5) * 0.4;
-    vec2 bend = vec2(0.55, 0.25) * (0.35 + 0.3 * w);
+    // each blade leans its own way a little, and the wind adds a gentle sway
+    vec2 lean = vec2(cos(iRot * 3.7), sin(iRot * 2.9)) * 0.25;
+    vec2 bend = lean + vec2(0.45, 0.2) * (0.2 + 0.22 * w);
     bend += vec2(sin(uTime * 7.0 + iOffset.z * 9.0), cos(uTime * 6.0 + iOffset.x * 8.0)) * 0.12 * uStir;
     // pushed away round the animal and under the finger / mouse
     float near = smoothstep(1.35, 0.85, e);
@@ -116,16 +109,19 @@ const GRASS_FRAG = /* glsl */ `
   varying float vH;
   varying float vShade;
   void main() {
-    vec3 root = vec3(0.24, 0.36, 0.12);
-    vec3 tip = vec3(0.62, 0.74, 0.30);
-    vec3 col = mix(root, tip, vH) * vShade;
+    // dark, shaded roots to sunlit tips; each blade a little different
+    vec3 root = vec3(0.10, 0.20, 0.06);
+    vec3 mid = vec3(0.24, 0.42, 0.12);
+    vec3 tip = vec3(0.52, 0.66, 0.22);
+    vec3 col = vH < 0.5 ? mix(root, mid, vH * 2.0) : mix(mid, tip, (vH - 0.5) * 2.0);
+    col *= vShade;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
 `;
 
 function makeGrass(count: number, radius: number) {
-  const blade = new THREE.PlaneGeometry(0.022, 1, 1, 4);
+  const blade = new THREE.PlaneGeometry(0.018, 1, 1, 4);
   blade.translate(0, 0.5, 0);
   const g = new THREE.InstancedBufferGeometry();
   g.index = blade.index;
@@ -141,9 +137,9 @@ function makeGrass(count: number, radius: number) {
     off[i * 3] = Math.cos(a) * r;
     off[i * 3 + 2] = Math.sin(a) * r;
     // shorter towards the rim so the patch fades out
-    sc[i] = (0.6 + Math.random() * 0.6) * (1 - Math.pow(r / radius, 3) * 0.7);
+    sc[i] = (0.55 + Math.random() * 0.7) * (1 - Math.pow(r / radius, 2.5) * 0.85);
     rot[i] = Math.random() * Math.PI;
-    sh[i] = 0.8 + Math.random() * 0.35;
+    sh[i] = 0.75 + Math.random() * 0.45;
   }
   g.setAttribute("iOffset", new THREE.InstancedBufferAttribute(off, 3));
   g.setAttribute("iScale", new THREE.InstancedBufferAttribute(sc, 1));
@@ -151,7 +147,7 @@ function makeGrass(count: number, radius: number) {
   g.setAttribute("iShade", new THREE.InstancedBufferAttribute(sh, 1));
   const uniforms = {
     uTime: { value: 0 },
-    uHeight: { value: 0.15 },
+    uHeight: { value: 0.085 },
     uAnimal: { value: new THREE.Vector4(0, 0, 0.6, 0.25) },
     uPointer: { value: new THREE.Vector3(99, 99, 0) },
     uStir: { value: 0 },
@@ -162,8 +158,8 @@ function makeGrass(count: number, radius: number) {
   return { mesh, uniforms };
 }
 
-// ---------- manger (khurli) with Fatty Fat, and the bag ----------
-function makeManger(height: number, bagTex: THREE.Texture | null) {
+// ---------- manger (khurli) with Fatty Fat, and the 3D bori ----------
+function makeManger(height: number) {
   const grp = new THREE.Group();
   const wall = new THREE.MeshStandardMaterial({ color: 0xb8a88f, roughness: 0.95 });
   const w = 0.34, d = 0.95, t = 0.05;
@@ -193,20 +189,41 @@ function makeManger(height: number, bagTex: THREE.Texture | null) {
   feed.position.y = height * 0.86;
   feed.receiveShadow = true;
   grp.add(feed);
-  // the 40 kg bag, standing beside the manger, photo on the front and back
-  if (bagTex) {
-    const img = bagTex.image as { width: number; height: number } | undefined;
-    const bh = height * 1.25;
-    const bw = img ? (bh * img.width) / img.height : bh * 0.88;
-    const front = new THREE.MeshStandardMaterial({ map: bagTex, transparent: true, alphaTest: 0.5, roughness: 0.8 });
-    const bag = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), front);
-    bag.material.side = THREE.DoubleSide;
-    bag.position.set(0.1, bh / 2, d / 2 + bw * 0.45);
-    bag.rotation.y = Math.PI / 2 - 0.5;
-    bag.castShadow = true;
-    grp.add(bag);
-  }
   return grp;
+}
+
+/**
+ * A standing 40 kg woven PP bori: a pillow-shaped sack, fuller in the middle,
+ * pinched at the stitched top and bottom, with the Fatty Fat print on the
+ * front and back and woven white sides.
+ */
+function makeBori(bagTex: THREE.Texture | null) {
+  const img = bagTex?.image as { width: number; height: number } | undefined;
+  const h = 0.62;
+  const w = img ? (h * img.width) / img.height : h * 0.78;
+  const t = 0.2;
+  const geo = new THREE.BoxGeometry(w, h, t, 12, 16, 4);
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = x / (w / 2), ny = y / (h / 2);
+    const belly = Math.max(0, 1 - nx * nx * 0.6) * Math.max(0, 1 - ny * ny * 0.7);
+    const pinch = 1 - 0.75 * Math.pow(Math.abs(ny), 3);
+    const ear = 1 + 0.08 * Math.pow(Math.abs(ny), 4); // corners flare at the seams
+    const sag = ny < 0 ? 1 + 0.06 * (1 - Math.abs(nx)) * -ny : 1; // settles at the bottom
+    pos.setXYZ(i, x * ear * sag, y, z * pinch * (0.7 + 0.45 * belly));
+  }
+  geo.computeVertexNormals();
+  const woven = new THREE.MeshStandardMaterial({ color: 0xece6d6, roughness: 0.85 });
+  const print = bagTex ? new THREE.MeshStandardMaterial({ map: bagTex, roughness: 0.75 }) : woven;
+  // box faces: +x, -x, +y, -y, +z (front), -z (back)
+  const bag = new THREE.Mesh(geo, [woven, woven, woven, woven, print, print]);
+  bag.position.y = h / 2;
+  bag.castShadow = true;
+  bag.receiveShadow = true;
+  const g = new THREE.Group();
+  g.add(bag);
+  return g;
 }
 
 export default function AnimalViewer({
@@ -271,12 +288,26 @@ export default function AnimalViewer({
     scene.add(fill);
 
     // soil, shadow catcher, grass
-    const R = 2.6;
-    const soil = new THREE.Mesh(new THREE.CircleGeometry(R + 0.15, 64), new THREE.MeshStandardMaterial({ color: 0x8c7a55, roughness: 1 }));
+    const R = 2.3;
+    // grass-green ground under the blades (so gaps read as grass), fading out at the edge
+    const fade = document.createElement("canvas");
+    fade.width = fade.height = 128;
+    const fc = fade.getContext("2d")!;
+    const grd = fc.createRadialGradient(64, 64, 20, 64, 64, 64);
+    grd.addColorStop(0, "#fff");
+    grd.addColorStop(0.7, "#fff");
+    grd.addColorStop(1, "#000");
+    fc.fillStyle = grd;
+    fc.fillRect(0, 0, 128, 128);
+    const soil = new THREE.Mesh(
+      new THREE.CircleGeometry(R + 0.3, 64),
+      new THREE.MeshStandardMaterial({ color: 0x3f5424, roughness: 1, transparent: true, alphaMap: new THREE.CanvasTexture(fade), depthWrite: false }),
+    );
     soil.rotation.x = -Math.PI / 2;
     soil.receiveShadow = true;
     scene.add(soil);
-    const grass = makeGrass(small ? 3500 : 7000, R);
+    // dense enough that no bare soil shows between blades
+    const grass = makeGrass(small ? 16000 : 28000, R);
     scene.add(grass.mesh);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -286,13 +317,13 @@ export default function AnimalViewer({
     controls.maxPolarAngle = Math.PI * 0.47;
     controls.minDistance = 2.4;
     controls.maxDistance = 7;
-    controls.autoRotate = !reduce;
-    controls.autoRotateSpeed = 0.5;
+    controls.autoRotate = false; // steady side view; the farmer can turn it
     controls.addEventListener("start", () => (controls.autoRotate = false));
 
     // Holder scaled by weight; animal and manger inside scale together.
     const holder = new THREE.Group();
     scene.add(holder);
+    const manger = new THREE.Group();
     let mixer: THREE.AnimationMixer | null = null;
     const actions: Record<string, THREE.AnimationAction> = {};
     const morphs: { inf: number[]; fat: number; lean: number }[] = [];
@@ -319,12 +350,13 @@ export default function AnimalViewer({
     const idleName = () => info.idle[idleIdx % info.idle.length];
 
     const s600 = sizeFor(MAX_KG);
-    camera.position.set(3.0 * s600, 1.45 * s600, 4.0 * s600);
-    controls.target.set(0.25 * s600, 0.65 * s600, 0);
+    // three-quarter view of the animal and the manger in front of it
+    camera.position.set(1.6 * s600, 1.2 * s600, 3.6 * s600);
+    controls.target.set(0.45 * s600, 0.55 * s600, 0);
     controls.update();
 
     const loader = new GLTFLoader();
-    const bagPromise = new THREE.TextureLoader().loadAsync("/products/fatty-fat-cutout.webp").then(
+    const bagPromise = new THREE.TextureLoader().loadAsync("/products/fatty-fat-face.webp").then(
       (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
@@ -347,8 +379,14 @@ export default function AnimalViewer({
           }
         });
         // Normalise: about 1.45 tall, feet on the ground, centred, head towards +X.
+        // Measure the posed (skinned) body: the Blender export keeps the mesh in
+        // bind space with the size on the armature, so plain bounds are wrong.
         model.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(model);
+        model.traverse((o) => {
+          const sm = o as THREE.SkinnedMesh;
+          if (sm.isSkinnedMesh) sm.skeleton.update();
+        });
+        const box = new THREE.Box3().setFromObject(model, true);
         const dim = box.getSize(new THREE.Vector3());
         const k = 1.45 / dim.y;
         model.scale.setScalar(k);
@@ -356,10 +394,15 @@ export default function AnimalViewer({
         model.position.set(-c.x * k, -box.min.y * k, -c.z * k);
         holder.add(model);
         half = { x: (dim.x * k) / 2, z: (dim.z * k) / 2 };
-        // Manger just in front of the head, top at about 40% of the height.
-        const manger = makeManger(1.45 * 0.4, await bagPromise);
-        manger.position.set(half.x + 0.2, 0, 0);
-        holder.add(manger);
+        // Manger (top at about 40% of a 400 kg animal's height) and the bori stay
+        // their real size; only the animal grows. They move to stay at its head.
+        const bagTex = await bagPromise;
+        scene.add(manger);
+        manger.add(makeManger(1.45 * 0.4));
+        const bori = makeBori(bagTex);
+        bori.position.set(0.45, 0, 0.62);
+        bori.rotation.y = 0.55; // print turned towards the camera
+        manger.add(bori);
 
         mixer = new THREE.AnimationMixer(model);
         for (const clip of gltf.animations) actions[nameOf(clip)] = mixer.clipAction(clip);
@@ -451,6 +494,7 @@ export default function AnimalViewer({
       size += (sizeFor(kg) - size) * ease;
       shape += (shapeFor(kg) - shape) * ease;
       holder.scale.setScalar(size);
+      manger.position.set(half.x * size - 0.02, 0, 0);
       const breath = reduce ? 0 : Math.sin(clock.elapsedTime * (1.2 + 0.6 * speedFor(kg))) * 0.08;
       const fatV = Math.max(0, shape) + Math.max(0, breath);
       const leanV = Math.max(0, -shape) + Math.max(0, -breath) * 0.5;

@@ -20,11 +20,10 @@ const START: State = { bw: "", target: "", days: "", wandaKg: "", wandaRate: "",
 const nf = (v: number, d = 1) => v.toLocaleString("en-PK", { maximumFractionDigits: d });
 // The 3D animal loads only in the browser (three.js + a 2–5 MB model).
 const AnimalViewer = dynamic(() => import("./AnimalViewer"), { ssr: false });
-const ANIMAL_KEYS = ["zebu", "red", "cow"] as const;
+const ANIMAL_KEYS = ["red", "cow"] as const;
 type AnimalKey = (typeof ANIMAL_KEYS)[number];
 // Credits shown under the viewer (CC BY 4.0 asks for them).
 const CREDITS: Record<AnimalKey, { title: string; by: string; url: string }> = {
-  zebu: { title: "Zebu Bull", by: "Mily", url: "https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4" },
   red: { title: "Low poly Realistic cow", by: "iRahulRajput", url: "https://sketchfab.com/3d-models/low-poly-realistic-cow-3d-modle-free-b47bf894ce6641fd9c033aaa260ca902" },
   cow: { title: "Brown Cow 3d model", by: "iRahulRajput", url: "https://sketchfab.com/3d-models/brown-cow-3d-model-14a5bf64cd93490682e841292b318d1b" },
 };
@@ -40,7 +39,7 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
   const [s, setS] = useState<State>(START);
   const [view, setView] = useState<"today" | "eid">("today");
   const [walking, setWalking] = useState(false);
-  const [animal, setAnimal] = useState<AnimalKey>("zebu");
+  const [animal, setAnimal] = useState<AnimalKey>("red");
 
   useEffect(() => {
     try {
@@ -138,7 +137,7 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
                   onClick={() => setAnimal(a)}
                   className={`rounded-full border px-3 py-1 ur-tight ${animal === a ? "border-st-primary bg-st-primary-fixed text-st-primary" : "border-st-outline-v bg-white/60 text-st-variant"}`}
                 >
-                  {a === "zebu" ? t.vZebu : a === "red" ? t.vRed : t.vCowBtn}
+                  {a === "red" ? t.vRed : t.vCowBtn}
                 </button>
               ))}
             </div>
