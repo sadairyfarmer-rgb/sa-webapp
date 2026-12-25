@@ -21,16 +21,27 @@ import { inputClass, num } from "./ui";
 // price / values "" = use the catalogue's; anything typed overrides it.
 type Val = "dm" | "cp" | "tdn" | "ndf" | "cf" | "fat" | "adf";
 type Line = { id: string; kg: string; price: string } & Partial<Record<Val, string>>;
-type Herd = { n: string; bw: string; milk: string; fat: string };
-type State = { cow: Herd; buffalo: Herd; rows: Line[] };
+// The farm as farmers describe it: how many buffaloes and cows, milk per
+// animal and the milk's cream (fat = cream ÷ 0.63, the owner's rule). Body
+// weights sit behind "Change weight" with the usual 550 / 500 kg.
+type State = { buffaloes: string; cows: string; milk: string; cream: string; bufBw: string; cowBw: string; rows: Line[] };
+type OldHerd = { n: string; bw: string; milk: string; fat: string };
 
-const KEY = "sa-balance-v3";
+const KEY = "sa-balance-v4";
+const V3_KEY = "sa-balance-v3";
 const OLD_KEY = "sa-balance-v2";
-// Defaults: the SA farm's own herd (50 desi cows at 500 kg, 50 riverine
-// buffaloes at 550 kg, about 8.5 litres a day).
+const CREAM_PER_FAT = 0.63;
+const fatFromCream = (cream: number) => cream / CREAM_PER_FAT;
+const creamFromFat = (fat: number) => Math.round(fat * CREAM_PER_FAT * 100) / 100;
+// Defaults: the SA farm's own herd (50 riverine buffaloes at 550 kg, 50 desi
+// cows at 500 kg, about 8.5 litres a day).
 const START: State = {
-  cow: { n: "50", bw: "500", milk: "8.5", fat: "4.5" },
-  buffalo: { n: "50", bw: "550", milk: "8.5", fat: "6.5" },
+  buffaloes: "50",
+  cows: "50",
+  milk: "8.5",
+  cream: "3.5",
+  bufBw: "550",
+  cowBw: "500",
   rows: ["berseem", "silage", "toori", "chokar", "makai", "sarso-khal", "soybean-meal"].map((id) => ({ id, kg: "", price: "" })),
 };
 
@@ -60,8 +71,21 @@ export function FeedBalancer({ lang, standalone = false }: { lang: Lang; standal
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null") as State | null;
-      if (saved && Array.isArray(saved.rows) && saved.cow && saved.buffalo) setS(saved);
-      else {
+      const v3 = JSON.parse(localStorage.getItem(V3_KEY) || "null") as { cow?: OldHerd; buffalo?: OldHerd; rows?: Line[] } | null;
+      if (saved && Array.isArray(saved.rows) && saved.cream !== undefined) setS(saved);
+      else if (v3 && Array.isArray(v3.rows) && v3.cow && v3.buffalo) {
+        // Bring over the farm from the version with separate cow / buffalo boxes.
+        const main = num(v3.buffalo.n) > 0 ? v3.buffalo : v3.cow;
+        setS({
+          buffaloes: v3.buffalo.n,
+          cows: v3.cow.n,
+          milk: main.milk,
+          cream: String(creamFromFat(num(main.fat))),
+          bufBw: v3.buffalo.bw || START.bufBw,
+          cowBw: v3.cow.bw || START.cowBw,
+          rows: v3.rows,
+        });
+      } else {
         // Keep the ration from the older one-animal version.
         const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null") as { rows?: Line[] } | null;
         if (old && Array.isArray(old.rows)) setS({ ...START, rows: old.rows });
@@ -80,19 +104,21 @@ export function FeedBalancer({ lang, standalone = false }: { lang: Lang; standal
     update({ ...s, rows: s.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
   const priceOf = (r: Line) => (r.price !== "" ? num(r.price) : feedById(r.id)!.price);
 
-  const setHerd = (animal: Animal, patch: Partial<Herd>) => update({ ...s, [animal]: { ...s[animal], ...patch } });
+  const set = (patch: Partial<State>) => update({ ...s, ...patch });
+  const fat = fatFromCream(num(s.cream));
+  const total = num(s.buffaloes) + num(s.cows);
   const herd = useMemo(
     () =>
       herdRequirement(
-        (["cow", "buffalo"] as const).map((animal) => ({
+        (["cow", "buffalo"] as const).map((animal: Animal) => ({
           animal,
-          count: num(s[animal].n),
-          bw: num(s[animal].bw),
-          milk: num(s[animal].milk),
-          fat: num(s[animal].fat),
+          count: num(animal === "cow" ? s.cows : s.buffaloes),
+          bw: num(animal === "cow" ? s.cowBw : s.bufBw),
+          milk: num(s.milk),
+          fat,
         })),
       ),
-    [s.cow, s.buffalo],
+    [s.cows, s.buffaloes, s.cowBw, s.bufBw, s.milk, fat],
   );
   const req = herd.req;
   const animals = herd.count;
@@ -190,9 +216,8 @@ export function FeedBalancer({ lang, standalone = false }: { lang: Lang; standal
 
   const message = [
     `*SA Dairies & Feeds | ${t.msg}*`,
-    ...(["cow", "buffalo"] as const)
-      .filter((k) => num(s[k].n) > 0)
-      .map((k) => `${k === "cow" ? t.cows : t.buffaloes}: ${nf(num(s[k].n), 0)} · ${nf(num(s[k].bw))} kg · ${nf(num(s[k].milk))} L · ${nf(num(s[k].fat))}%`),
+    `${t.total}: ${nf(total, 0)} (${t.buffaloes} ${nf(num(s.buffaloes), 0)} · ${t.cows} ${nf(num(s.cows), 0)})`,
+    `${t.milkEach}: ${nf(num(s.milk))} L · ${t.cream}: ${nf(num(s.cream), 2)} (${t.fat} ${nf(fat, 2)}%)`,
     `${t.need} (${t.perAnimal}): ${t.dmi} ${nf(req.dmi)} kg · ${t.cp} ${nf(req.cpPct)}% · TDN ${nf(req.tdnPct)}%`,
     ...s.rows.filter((r) => num(r.kg)).map((r) => `• ${feedById(r.id)!.name[lang]}: ${nf(num(r.kg))} kg`),
     `${t.cp}: ${nf(a.cpPct)}% · ${t.nel}: ${nf(a.nelS)} / ${nf(req.nelReq)} Mcal`,
@@ -221,19 +246,34 @@ export function FeedBalancer({ lang, standalone = false }: { lang: Lang; standal
           <div className="grid content-start gap-5">
             <StepTitle n={1} text={t.step1} />
             <p className="-mt-2 text-sm text-st-variant ur-tight">{t.lead2}</p>
-            {(["cow", "buffalo"] as const).map((k) => (
-              <fieldset key={k} className="rounded-2xl bg-st-low p-3">
-                <legend className="float-start mb-2 w-full font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">
-                  {k === "cow" ? t.cows : t.buffaloes}
-                </legend>
-                <div className="clear-both grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <Field label={t.count} value={s[k].n} suffix="" onChange={(v) => setHerd(k, { n: v })} />
-                  <Field label={t.bw} value={s[k].bw} suffix="kg" onChange={(v) => setHerd(k, { bw: v })} />
-                  <Field label={t.milk} value={s[k].milk} suffix="L" onChange={(v) => setHerd(k, { milk: v })} />
-                  <Field label={t.fat} value={s[k].fat} suffix="%" onChange={(v) => setHerd(k, { fat: v })} />
+            <div className="grid gap-3 rounded-2xl bg-st-low p-3">
+              <div className="grid grid-cols-3 gap-2.5">
+                <Field label={t.buffaloes} value={s.buffaloes} suffix="" onChange={(v) => set({ buffaloes: v })} />
+                <Field label={t.cows} value={s.cows} suffix="" onChange={(v) => set({ cows: v })} />
+                <div className="min-w-0">
+                  <p className="block truncate text-xs font-semibold text-st-variant ur-tight">{t.total}</p>
+                  <p aria-live="polite" className="latin mt-1 flex h-12 items-center rounded-2xl bg-st-primary-fixed px-3 text-lg font-extrabold text-st-primary">
+                    {nf(total, 0)}
+                  </p>
                 </div>
-              </fieldset>
-            ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label={t.milkEach} value={s.milk} suffix="L" onChange={(v) => set({ milk: v })} />
+                <div className="min-w-0">
+                  <Field label={t.cream} value={s.cream} suffix="" onChange={(v) => set({ cream: v })} />
+                  <p className="mt-1 text-xs text-st-variant ur-tight">
+                    {t.fat}: <span className="latin font-bold text-st-on">{nf(fat, 2)}%</span> <span className="latin">(= {t.cream} ÷ 0.63)</span>
+                  </p>
+                </div>
+              </div>
+              <details className="text-sm">
+                <summary className="cursor-pointer font-semibold text-st-variant ur-tight">{t.changeBw}</summary>
+                <div className="mt-2 grid grid-cols-2 gap-2.5">
+                  <Field label={`${t.bw} · ${t.buffaloes}`} value={s.bufBw} suffix="kg" onChange={(v) => set({ bufBw: v })} />
+                  <Field label={`${t.bw} · ${t.cows}`} value={s.cowBw} suffix="kg" onChange={(v) => set({ cowBw: v })} />
+                </div>
+              </details>
+            </div>
             <div className="rounded-[1.25rem] bg-st-primary p-5 text-white">
               <p className="text-xs font-bold uppercase tracking-[0.04em] text-st-on-primary-c [html[lang=ur]_&]:text-sm [html[lang=ur]_&]:normal-case">
                 {t.need} · <span className="normal-case">{t.perAnimal}</span>
