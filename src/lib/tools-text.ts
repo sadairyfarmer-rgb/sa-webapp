@@ -109,7 +109,7 @@ const ur = {
     perDay: "خشک خوراک روزانہ",
     herdFeed: "باڑے کی کل خوراک",
     herdCost: "باڑے کا روزانہ خرچ",
-    basis: "گائے: 2.5% وزن + 0.1 × دودھ، NRC توانائی۔ بھینس: 2.5% وزن (پاکستانی تجربات)، TDN اور پروٹین Paul et al. 2002 سے۔ یہ اندازے ہیں؛ حتمی راشن کے لیے ماہرِ غذائیت سے مشورہ کریں۔",
+    basis: "گائے: 2.5% وزن + 0.1 × دودھ، NRC توانائی۔ بھینس: سندھ کی کنڈی بھینسوں کا تجربہ 2023 (550 کلو پر 13.65 کلو، یعنی 2.48% وزن)، TDN اور پروٹین Paul et al. 2002 سے۔ یہ اندازے ہیں؛ حتمی راشن کے لیے ماہرِ غذائیت سے مشورہ کریں۔",
   },
   profit: {
     title: "نفع نقصان کا حساب",
@@ -278,7 +278,7 @@ const en: typeof ur = {
     perDay: "dry matter a day",
     herdFeed: "Farm feed (as fed)",
     herdCost: "Farm daily cost",
-    basis: "Cow: 2.5% of weight + 0.1 × milk, NRC energy. Buffalo: 2.5% of weight (Pakistani trials), TDN and protein from Paul et al. 2002. These are estimates; ask a nutritionist for a final ration.",
+    basis: "Cow: 2.5% of weight + 0.1 × milk, NRC energy. Buffalo: Sindh 2023 Kundi trial (13.65 kg at 550 kg, 2.48% of weight), TDN and protein from Paul et al. 2002. These are estimates; ask a nutritionist for a final ration.",
   },
   profit: {
     title: "Profit & cost calculator",
