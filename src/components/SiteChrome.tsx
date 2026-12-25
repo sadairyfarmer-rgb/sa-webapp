@@ -191,9 +191,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
       </p>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
-          <span className="rounded-2xl bg-white px-4 py-3">
-            <Logo full className="h-14" />
-          </span>
+          <Logo full dark className="h-14" />
           <p className="latin text-sm text-white/55">
             © {new Date().getFullYear()} {BUSINESS.name} ·{" "}
             <span className="font-[family-name:var(--font-urdu)]">{t.footer.rights}</span>

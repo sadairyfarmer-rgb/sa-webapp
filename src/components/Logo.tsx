@@ -21,11 +21,13 @@ export function Wave({ className }: { className?: string }) {
 
 // The owner's original logo, cut from public/brand/logo-original.jpg with
 // its background made see-through. `full` adds the line
-// "Quality Feed, Healthy Herds". Set the height with className (e.g. h-10).
-export function Logo({ className = "h-10", full = false, priority = false }: { className?: string; full?: boolean; priority?: boolean }) {
+// "Quality Feed, Healthy Herds". `dark` (with full) is the same logo with white
+// letters for dark backgrounds (public/brand/logo-full-dark.png). Set the
+// height with className (e.g. h-10).
+export function Logo({ className = "h-10", full = false, dark = false, priority = false }: { className?: string; full?: boolean; dark?: boolean; priority?: boolean }) {
   return (
     <Image
-      src={full ? "/brand/logo-full.png" : "/brand/logo.png"}
+      src={full ? (dark ? "/brand/logo-full-dark.png" : "/brand/logo-full.png") : "/brand/logo.png"}
       alt="SA Dairies — Dairies & Feeds"
       width={600}
       height={full ? 236 : 191}
