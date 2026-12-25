@@ -87,7 +87,6 @@ export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string
             <li key={it.key}>
               <Link
                 href={it.href}
-                onClick={() => setHash(it.href.includes("#") ? it.href.slice(it.href.indexOf("#")) : "")}
                 aria-current={it.active ? "page" : undefined}
                 className={`flex h-[4.25rem] flex-col items-center justify-center gap-0.5 px-0.5 text-[10.5px] font-semibold leading-tight transition-colors ${
                   it.active ? "text-cc-green" : "text-cc-muted hover:text-cc-green"
