@@ -49,7 +49,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   const navLink = "whitespace-nowrap rounded-full px-2.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5";
   return (
     <header className="no-print sticky top-0 z-30 bg-cc-cream/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem] xl:max-w-7xl">
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem] xl:max-w-7xl 2xl:max-w-[96rem]">
         <Link href={`/${lang}`} className="shrink-0 rounded-lg" aria-label={BUSINESS.name}>
           <Logo priority className="h-10 md:h-11" />
         </Link>
@@ -80,7 +80,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
         <InstallApp
           lang={lang}
           className="no-print flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-cc-green px-3 text-sm font-semibold text-white hover:bg-cc-green-2"
-          labelClassName="sr-only sm:not-sr-only"
+          labelClassName="sr-only sm:not-sr-only xl:sr-only 2xl:not-sr-only"
         />
         <a
           href={wa}
