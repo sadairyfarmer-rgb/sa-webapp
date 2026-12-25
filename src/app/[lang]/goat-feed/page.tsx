@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
 import { jakarta } from "@/lib/fonts";
@@ -30,6 +31,7 @@ export default async function Page({ params }: Props) {
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <GoatPlanner lang={lang} kids={false} />
         </div>
+        <ResearchLinks lang={lang} tool="goat-feed" />
       </main>
       <SiteFooter lang={lang} />
     </div>

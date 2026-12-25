@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
@@ -42,6 +43,7 @@ export default async function FarmCostPage({ params }: { params: Promise<{ lang:
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <FarmCost lang={lang} />
         </div>
+        <ResearchLinks lang={lang} tool="farm-cost" />
       </main>
       <SiteFooter lang={lang} />
     </div>

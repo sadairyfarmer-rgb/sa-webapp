@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const lang of LANGS) {
       entries.push({
         url: `${SITE_URL}/${lang}${route.path}`,
-        lastModified: now,
+        lastModified: BLOG_POSTS.find((post) => route.path === `/blog/${post.slug}`)?.publishedAt ?? now,
         changeFrequency: route.changeFrequency,
         priority: route.priority,
         alternates: {

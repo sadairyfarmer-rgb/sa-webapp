@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
@@ -44,6 +45,7 @@ export default async function QurbaniFeedPage({ params }: { params: Promise<{ la
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <QurbaniFeed lang={lang} />
         </div>
+        <ResearchLinks lang={lang} tool="qurbani-feed" />
       </main>
       <SiteFooter lang={lang} />
     </div>

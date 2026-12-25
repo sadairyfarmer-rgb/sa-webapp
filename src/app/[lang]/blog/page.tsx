@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
-import { BLOG_POSTS, BLOG_TEXT } from "@/lib/blog";
+import { blogPosts, BLOG_TEXT } from "@/lib/blog";
 import { pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
@@ -41,10 +41,10 @@ export default async function BlogIndexPage({ params }: { params: Promise<{ lang
 
         <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
           <div className="grid gap-5">
-            {BLOG_POSTS.map((post) => (
+            {blogPosts(lang).map((post) => (
               <article
                 key={post.slug}
-                dir="ltr"
+                dir={post.guide && lang === "ur" ? "rtl" : "ltr"}
                 className="lift rounded-[1.5rem] border border-cc-line bg-white p-6 sm:p-8"
               >
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-cc-muted">
@@ -52,13 +52,13 @@ export default async function BlogIndexPage({ params }: { params: Promise<{ lang
                   <span aria-hidden>·</span>
                   <span>{post.readingTime[lang]}</span>
                 </div>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-cc-green sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-extrabold text-cc-green sm:text-3xl" style={post.guide && lang === "ur" ? { lineHeight: 2.1 } : undefined}>
                   <Link href={`/${lang}/blog/${post.slug}`} className="hover:underline underline-offset-4">
                     {post.title}
                   </Link>
                 </h2>
                 <p className="mt-2 text-sm font-medium text-cc-muted">{post.subtitle[lang]}</p>
-                <p className="mt-3 text-base leading-relaxed text-[#25332b]">{post.intro}</p>
+                <p style={post.guide && lang === "ur" ? { lineHeight: 2.35 } : undefined} className="mt-3 text-base leading-relaxed text-[#25332b]">{post.intro}</p>
                 <div className="mt-5">
                   <Link
                     href={`/${lang}/blog/${post.slug}`}

@@ -1,3 +1,4 @@
+import { researchPosts } from "./livestock-guides";
 import type { Lang } from "./site";
 
 export type BlogLink = {
@@ -25,6 +26,7 @@ export type BlogSection = {
 
 export type BlogPost = {
   slug: string;
+  guide?: { tool: string; sources: { name: string; url: string }[] };
   publishedAt: string;
   readingTime: Record<Lang, string>;
   title: string;
@@ -40,8 +42,8 @@ export const BLOG_TEXT: Record<
   { title: string; lead: string; back: string; readMore: string; ctaTitle: string; ctaLead: string; ctaTools: string; ctaFarmCost: string }
 > = {
   ur: {
-    title: "بلاگ اور رہنمائی",
-    lead: "کراچی کے ڈیری فارمرز کے لیے خوراک، منڈی ریٹ اور منافع بڑھانے کے عملی مشورے۔",
+    title: "مویشیوں کی خوراک اور فیڈ بیلنسنگ",
+    lead: "گائے، بھینس، بچھڑے اور بکریوں کا راشن، دودھ، فربہ کاری اور لاگت۔ پاکستانی اور بین الاقوامی تحقیق کے ساتھ عملی مثالیں اور مفت کیلکولیٹر۔",
     back: "تمام بلاگ دیکھیں",
     readMore: "مکمل پڑھیں",
     ctaTitle: "اپنے فارم کا حساب خود لگائیں",
@@ -50,8 +52,8 @@ export const BLOG_TEXT: Record<
     ctaFarmCost: "باڑے کا حساب",
   },
   en: {
-    title: "Dairy Farming Blog",
-    lead: "Practical guides for Karachi dairy farmers on feed costs, daily milk mandi rates, and farm profit.",
+    title: "Cattle and goat feeding guides",
+    lead: "Plan cattle, buffalo and goat rations with Pakistani research, worked examples, feed calculators and milk market guides.",
     back: "All articles",
     readMore: "Read guide",
     ctaTitle: "Calculate Your Farm Numbers",
@@ -61,7 +63,7 @@ export const BLOG_TEXT: Record<
   },
 };
 
-export const BLOG_POSTS: BlogPost[] = [
+const originalPosts: BlogPost[] = [
   {
     slug: "track-feed-costs-with-daily-milk-mandi-rates",
     publishedAt: "2026-12-21",
@@ -330,6 +332,13 @@ export const BLOG_POSTS: BlogPost[] = [
   },
 ];
 
-export function getBlogPost(slug: string) {
-  return BLOG_POSTS.find((p) => p.slug === slug);
+export const BLOG_POSTS = [...researchPosts("ur"), ...originalPosts];
+const englishPosts = [...researchPosts("en"), ...originalPosts];
+
+export function blogPosts(lang: Lang) {
+  return lang === "ur" ? BLOG_POSTS : englishPosts;
+}
+
+export function getBlogPost(slug: string, lang: Lang = "ur") {
+  return blogPosts(lang).find((p) => p.slug === slug);
 }

@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
@@ -45,6 +46,7 @@ export default async function HfFeedBalancingPage({ params }: { params: Promise<
           <FeedBalancer lang={lang} standalone breed="hf" />
           <ToolGuide lang={lang} tool="hf" />
         </div>
+        <ResearchLinks lang={lang} tool="hf-feed-balancing" />
       </main>
       <SiteFooter lang={lang} />
     </div>

@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
@@ -45,6 +46,7 @@ export default async function FeedBalancingPage({ params }: { params: Promise<{ 
           <FeedBalancer lang={lang} standalone />
           <ToolGuide lang={lang} tool="balance" />
         </div>
+        <ResearchLinks lang={lang} tool="feed-balancing" />
       </main>
       <SiteFooter lang={lang} />
     </div>

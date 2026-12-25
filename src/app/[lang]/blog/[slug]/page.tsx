@@ -16,8 +16,9 @@ type Params = Promise<{ lang: string; slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const post = getBlogPost(slug);
-  if (!isLang(lang) || !post) return {};
+  if (!isLang(lang)) return {};
+  const post = getBlogPost(slug, lang);
+  if (!post) return {};
   return {
     title: post.title,
     description: post.description,
@@ -59,14 +60,17 @@ function InlineLink({ link, lang }: { link: BlogLink; lang: string }) {
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { lang, slug } = await params;
-  const post = getBlogPost(slug);
-  if (!isLang(lang) || !post) notFound();
+  if (!isLang(lang)) notFound();
+  const post = getBlogPost(slug, lang);
+  if (!post) notFound();
+  const urdu = !!post.guide && lang === "ur";
   const t = BLOG_TEXT[lang];
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
+    ...(post.guide ? { inLanguage: lang, citation: post.guide.sources.map((source) => source.url) } : {}),
     description: post.description,
     datePublished: post.publishedAt,
     author: { "@type": "Organization", name: "SA Dairies & Feeds", url: SITE_URL },
@@ -95,7 +99,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           ← {t.back}
         </Link>
 
-        <article dir="ltr" className="mt-5 rounded-[1.75rem] border border-cc-line bg-white p-6 sm:p-10">
+        <article dir={urdu ? "rtl" : "ltr"} lang={post.guide ? lang : undefined} className="mt-5 rounded-[1.75rem] border border-cc-line bg-white p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-cc-muted">
             <time dateTime={post.publishedAt}>{post.publishedAt}</time>
             <span aria-hidden>·</span>
@@ -104,20 +108,25 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             <span>SA Dairies &amp; Feeds</span>
           </div>
 
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-cc-green sm:text-4xl">
+          <h1 style={urdu ? { lineHeight: 2, letterSpacing: 0 } : undefined} className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-cc-green sm:text-4xl">
             {post.title}
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#25332b] sm:text-lg">{post.intro}</p>
+          <p style={urdu ? {lineHeight: 2.4} : undefined} className="mt-4 text-base leading-relaxed text-[#25332b] sm:text-lg">{post.intro}</p>
 
+          {post.guide && (
+            <Link href={`/${lang}/${post.guide.tool}`} className="mt-5 inline-block rounded-full bg-cc-green px-5 py-3 font-bold text-white">
+              {urdu ? "اپنے جانور کا حساب لگائیں" : "Open the calculator"}
+            </Link>
+          )}
           <div className="mt-8 space-y-8">
             {post.sections.map((section) => (
               <section key={section.heading}>
-                <h2 className="text-xl font-extrabold text-cc-green sm:text-2xl">{section.heading}</h2>
+                <h2 style={urdu ? {lineHeight: 2.1} : undefined} className="text-xl font-extrabold text-cc-green sm:text-2xl">{section.heading}</h2>
 
                 {section.paragraphs && (
                   <div className="mt-3 space-y-3 text-base leading-relaxed text-[#25332b]">
                     {section.paragraphs.map((p, idx) => (
-                      <p key={idx}>
+                      <p key={idx} style={urdu ? {lineHeight: 2.4} : undefined}>
                         {p.text}
                         {p.link && <InlineLink link={p.link} lang={lang} />}
                         {p.after}
@@ -141,9 +150,22 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             ))}
           </div>
 
-          <p className="mt-8 rounded-2xl border border-cc-line bg-cc-mint/40 p-5 text-base font-medium leading-relaxed text-[#16211b]">
+          <p style={urdu ? {lineHeight: 2.4} : undefined} className="mt-8 rounded-2xl border border-cc-line bg-cc-mint/40 p-5 text-base font-medium leading-relaxed text-[#16211b]">
             {post.conclusion}
           </p>
+          {post.guide && (
+            <section className="mt-7 border-t border-cc-line pt-6">
+              <h2 className="text-xl font-bold text-cc-green">{urdu ? "اصل تحقیق اور ماخذ" : "Research and sources"}</h2>
+              <p className="my-3 text-sm text-cc-muted" style={{ lineHeight: urdu ? 2.3 : 1.65 }}>
+                {urdu ? "اصل محققین کے نتائج کا اردو خلاصہ ایس اے ڈیریز اینڈ فیڈز نے مرتب کیا ہے۔ حساب کی مثالیں وضاحت کے لیے ہیں۔" : "SA Dairies & Feeds summarised the cited work. The farm calculations are illustrative examples."}
+              </p>
+              <ul dir="ltr" className="space-y-3 text-sm leading-relaxed">
+                {post.guide.sources.map((source) => (
+                  <li key={source.url}><InlineLink lang={lang} link={{ label: source.name, href: source.url, external: true }} /></li>
+                ))}
+              </ul>
+            </section>
+          )}
         </article>
 
         <section className="mt-8 rounded-[1.75rem] bg-cc-green p-6 text-white sm:p-8">

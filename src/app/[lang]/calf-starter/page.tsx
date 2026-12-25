@@ -1,3 +1,4 @@
+import { ResearchLinks } from "@/components/ResearchLinks";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
@@ -44,6 +45,7 @@ export default async function CalfStarterPage({ params }: { params: Promise<{ la
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <CalfStarter lang={lang} />
         </div>
+        <ResearchLinks lang={lang} tool="calf-starter" />
       </main>
       <SiteFooter lang={lang} />
     </div>
