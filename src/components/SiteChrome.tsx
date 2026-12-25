@@ -73,9 +73,12 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
           href={`/${other}${path}`}
           hrefLang={other}
           lang={other}
-          className="ms-auto grid h-10 place-items-center rounded-full border border-cc-line bg-white px-4 text-sm font-semibold text-cc-green hover:border-cc-green xl:ms-0"
+          aria-label={t.switchTo}
+          className="ms-auto grid h-10 place-items-center rounded-full border border-cc-line bg-white px-4 text-sm font-semibold text-cc-green hover:border-cc-green max-[359px]:px-3 xl:ms-0"
         >
-          {t.switchTo}
+          {/* Very small phones (under 360px) get a short label so the header fits. */}
+          <span className="max-[359px]:hidden">{t.switchTo}</span>
+          <span className="hidden max-[359px]:inline">{other === "en" ? "EN" : "اردو"}</span>
         </Link>
         <InstallApp
           lang={lang}

@@ -44,7 +44,9 @@ export function MenuButton({
       {open && (
         <>
           <button type="button" aria-label={closeLabel} onClick={() => setOpen(false)} className="fixed inset-0 top-16 z-20 bg-cc-green/30 xl:hidden" />
-          <nav id="site-menu" className="drawer-in absolute inset-x-3 top-full z-30 mt-1 rounded-3xl bg-white p-3 shadow-[0_24px_50px_-20px_rgba(22,59,38,0.5)] xl:hidden">
+          {/* Height capped to the screen (minus the header and the bottom phone bar)
+              and scrolls inside, so every link stays reachable. */}
+          <nav id="site-menu" className="drawer-in absolute inset-x-3 top-full z-30 mt-1 max-h-[calc(100dvh-9.75rem-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-3xl bg-white p-3 shadow-[0_24px_50px_-20px_rgba(22,59,38,0.5)] lg:max-h-[calc(100dvh-5.5rem)] xl:hidden">
             <ul className="grid">
               {links.map((l) => (
                 <li key={l.href}>
