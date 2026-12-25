@@ -8,6 +8,7 @@ import { HOME_TEXT } from "@/lib/home-text";
 import { PhoneIcon, WhatsAppIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { MenuButton } from "./MenuButton";
+import { NavDropdown } from "./NavDropdown";
 import { InstallApp } from "./InstallApp";
 
 // Slim header: logo, language, and either the links (wide screens) or a menu
@@ -38,6 +39,14 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
     { href: `/${lang}/bhains-colony`, label: lang === "ur" ? "بھینس کالونی" : "Bhains Colony" },
     { href: `/${lang}#contact`, label: t.nav.contact },
   ];
+  // Desktop: a short row (direct links + Tools ▾ / More ▾) so the header never
+  // grows wider than the screen. The phone menu keeps the full list above.
+  const L = (href: string) => links.find((l) => l.href === `/${lang}${href}`)!;
+  const direct = [L("/rates"), L("/order"), L("/feed-balancing"), L("/farm-cost")];
+  const directEnd = [L("/bhains-colony"), L("/feed-journey")];
+  const toolsMenu = [L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ur" ? "تمام ٹولز" : "All tools" }];
+  const moreMenu = [L("#products"), L("/lab-report"), L("/blog"), L("#contact")];
+  const navLink = "whitespace-nowrap rounded-full px-2.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5";
   return (
     <header className="no-print sticky top-0 z-30 bg-cc-cream/85 backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem] xl:max-w-7xl">
@@ -45,12 +54,19 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
           <Logo priority className="h-10 md:h-11" />
         </Link>
 
-        <nav className="ms-auto hidden items-center gap-0.5 rounded-full bg-white/70 p-1 text-[14px] xl:flex 2xl:gap-1 2xl:text-[15px]">
-          {links.slice(1).map((l) => (
-            <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5">
+        <nav className="ms-auto hidden min-w-0 items-center gap-0.5 rounded-full bg-white/70 p-1 text-[14px] xl:flex 2xl:gap-1 2xl:text-[15px]">
+          {direct.map((l) => (
+            <Link key={l.href} href={l.href} className={navLink}>
               {l.label}
             </Link>
           ))}
+          <NavDropdown label={TOOLS_TEXT[lang].nav} links={toolsMenu} />
+          {directEnd.map((l) => (
+            <Link key={l.href} href={l.href} className={navLink}>
+              {l.label}
+            </Link>
+          ))}
+          <NavDropdown label={lang === "ur" ? "مزید" : "More"} links={moreMenu} />
         </nav>
 
         <Link
@@ -71,10 +87,11 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t.whatsappCta}
-          className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-cc-green px-4 text-sm font-bold text-white hover:bg-cc-green-2 md:flex"
+          className="hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-cc-green px-4 text-sm font-bold text-white hover:bg-cc-green-2 md:flex xl:px-2.5 2xl:px-4"
         >
           <WhatsAppIcon className="size-5" />
-          {t.whatsappCta}
+          {/* Icon only on laptop widths, where the menu row needs the room. */}
+          <span className="xl:sr-only 2xl:not-sr-only">{t.whatsappCta}</span>
         </a>
         <MenuButton
           links={links}

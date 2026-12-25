@@ -79,6 +79,9 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
+  /* Safety net: nothing (a long menu, a wide table) may push the page sideways.
+     clip, not hidden, so the sticky header keeps working. */
+  overflow-x: clip;
 }
 
 /* Nastaliq needs tall lines or the descenders collide. */
