@@ -49,3 +49,7 @@ WhatsApp *
 
 # Claude notes, memory, skills and launch config: kept on this PC only
 /.claude/
+
+# Source 3D model download (110 MB); the web copy is public/models/zebu-bull.glb
+/zebu_bull*.glb
+/zebu_bull/

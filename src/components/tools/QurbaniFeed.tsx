@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { formatRs, whatsappLink, type Lang } from "@/lib/site";
 import { QURBANI, qurbaniNeed } from "@/lib/young-stock";
 import { useCatalog, useSettings } from "../CatalogProvider";
@@ -17,12 +18,20 @@ type State = { bw: string; target: string; days: string; wandaKg: string; wandaR
 const KEY = "sa-qurbani-v1";
 const START: State = { bw: "", target: "", days: "", wandaKg: "", wandaRate: "", fodderRate: "" };
 const nf = (v: number, d = 1) => v.toLocaleString("en-PK", { maximumFractionDigits: d });
+// The 3D bull loads only in the browser (three.js + a 2 MB model).
+const BullViewer = dynamic(() => import("./BullViewer"), { ssr: false });
+const VIEW_MIN = 150;
+const VIEW_MAX = 600;
+/** from this weight the label says bull (بیل), below it young bull (بچھڑا) */
+const BULL_FROM = 300;
 
 export function QurbaniFeed({ lang }: { lang: Lang }) {
   const t = QURBANI_TEXT[lang];
   const wa = useSettings().whatsapp;
   const { feeds, products } = useCatalog();
   const [s, setS] = useState<State>(START);
+  const [view, setView] = useState<"today" | "eid">("today");
+  const [walking, setWalking] = useState(false);
 
   useEffect(() => {
     try {
@@ -60,6 +69,20 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
   const fodderKg = n ? Math.max(0, n.dmi - wandaKg * wandaDm) / fodderDm : 0;
   const costDay = wandaKg * wandaRate + fodderKg * fodderRate;
 
+  // 3D bull: today's weight, or the Eid target; empty boxes show the examples.
+  const clampKg = (v: number) => Math.min(VIEW_MAX, Math.max(VIEW_MIN, v));
+  const todayKg = clampKg(bw || 250);
+  const eidKg = clampKg(target || Math.max(todayKg, 320));
+  const shownKg = view === "eid" ? eidKg : todayKg;
+  const switchView = (v: "today" | "eid") => {
+    if (v === view) return;
+    setView(v);
+    // Walk while it grows (or shrinks) to the other weight.
+    setWalking(true);
+    window.setTimeout(() => setWalking(false), 1800);
+  };
+  const setShown = (kg: number) => (view === "eid" ? update({ target: String(kg) }) : update({ bw: String(kg) }));
+
   const message = n
     ? [
         `*SA Dairies & Feeds | ${t.msg}*`,
@@ -75,6 +98,57 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
     <section id="qurbani" className="scroll-mt-28">
       <div className="grid gap-6 rounded-[1.5rem] bg-white p-5 shadow-[0_8px_30px_-12px_rgba(17,28,45,0.18)] sm:p-8 lg:grid-cols-[1fr_1fr] lg:gap-10">
         <div className="grid content-start gap-4">
+          <div className="overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-[#f3ead9] to-[#e6dcc6]">
+            <div className="flex items-center justify-between gap-3 px-4 pt-3">
+              <p className="text-sm font-bold text-st-on ur-tight">
+                {shownKg >= BULL_FROM ? t.vBull : t.vYoung} · <span className="latin">{nf(shownKg, 0)} kg</span>
+              </p>
+              <div role="group" aria-label={t.v3d} className="flex rounded-full bg-white/70 p-1 text-sm font-bold">
+                {(["today", "eid"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={view === v}
+                    onClick={() => switchView(v)}
+                    className={`rounded-full px-3 py-1 ur-tight ${view === v ? "bg-st-primary text-white" : "text-st-variant"}`}
+                  >
+                    {v === "today" ? t.vToday : t.vEid}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="h-64 sm:h-80">
+              <BullViewer weight={shownKg} walking={walking} label={`${t.v3d}: ${nf(shownKg, 0)} kg`} />
+            </div>
+            <div className="px-4 pb-3">
+              <label className="flex items-center gap-3 text-xs font-semibold text-st-variant ur-tight">
+                <span className="shrink-0">{t.vDrag}</span>
+                <input
+                  dir="ltr"
+                  type="range"
+                  min={VIEW_MIN}
+                  max={VIEW_MAX}
+                  step={5}
+                  value={shownKg}
+                  onChange={(e) => setShown(Number(e.target.value))}
+                  className="w-full accent-[var(--color-st-primary)]"
+                  aria-valuetext={`${shownKg} kg`}
+                />
+                <span className="latin w-14 shrink-0 text-end text-st-on">{shownKg} kg</span>
+              </label>
+              <p className="mt-1 text-[11px] text-st-variant ur-tight">{t.vTap}</p>
+              <p className="mt-0.5 text-[10px] text-st-outline">
+                {t.vCredit}{" "}
+                <a href="https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4" target="_blank" rel="noopener noreferrer" className="latin underline">
+                  “Zebu Bull” by Mily
+                </a>{" "}
+                <span className="latin">·</span>{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="latin underline">
+                  CC BY 4.0
+                </a>
+              </p>
+            </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <NumberField label={t.bw} value={s.bw} onChange={(v) => update({ bw: v })} placeholder="250" suffix="kg" />
             <NumberField label={t.target} value={s.target} onChange={(v) => update({ target: v })} placeholder="320" suffix="kg" />
