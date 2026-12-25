@@ -4,7 +4,8 @@ import { jakarta } from "@/lib/fonts";
 import { isLang, type Lang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { CalfStarter, CALF_TEXT } from "@/components/tools/CalfStarter";
+import { CalfStarter } from "@/components/tools/CalfStarter";
+import { CALF_TEXT } from "@/lib/young-stock-text";
 import { ToolPageHero, toolPageJsonLd } from "@/components/tools/ToolPage";
 
 // Calf starter calculator (بچھڑے کا سٹارٹر): milk, starter and a starter-mix check.

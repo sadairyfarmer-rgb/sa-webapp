@@ -6,77 +6,12 @@ import { QURBANI, qurbaniNeed } from "@/lib/young-stock";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, num } from "./ui";
+import { QURBANI_TEXT } from "@/lib/young-stock-text";
 
 // Qurbani animal (desi, above 150 kg): daily gain needed to reach the target
 // weight by Eid, dry matter, energy (NRC 2000 beef) and protein, the wanda /
 // fodder split and the cost. Formulas: lib/young-stock.ts.
 
-export const QURBANI_TEXT = {
-  ur: {
-    title: "قربانی کے جانور کی خوراک کا حساب",
-    lead: "دیسی بیل / گائے (150 کلو سے اوپر): آج کا وزن، عید تک کا ہدف اور باقی دن لکھیں۔ روزانہ وزن بڑھوتری، خشک خوراک، توانائی، پروٹین، ونڈا اور چارہ اور خرچہ دیکھیں۔",
-    bw: "آج کا وزن",
-    target: "عید پر ہدف وزن",
-    days: "عید تک باقی دن",
-    wandaKg: "ونڈا روزانہ",
-    wandaRate: "ونڈا ریٹ (روپے فی کلو)",
-    fodderRate: "سبز چارہ ریٹ (روپے فی کلو)",
-    fill: "آج کا وزن، ہدف وزن اور باقی دن لکھیں۔",
-    light: `یہ ٹول ${QURBANI.minWeight} کلو سے بڑے جانور کے لیے ہے۔`,
-    noGain: "ہدف وزن آج کے وزن سے زیادہ ہونا چاہیے۔",
-    gain: "روزانہ وزن بڑھوتری درکار",
-    gainWarn: `دیسی جانور عموماً روزانہ 0.5 سے ${QURBANI.gainWarn} کلو بڑھتا ہے۔ ہدف کم کریں یا زیادہ دن رکھیں۔`,
-    need: "روزانہ ضرورت",
-    dm: "خشک خوراک (وزن کا 2.5%)",
-    nem: "توانائی: جسم برقرار رکھنے کے لیے (NEm)",
-    neg: "توانائی: وزن بڑھانے کے لیے (NEg)",
-    tdn: "راشن میں TDN",
-    me: "راشن میں ME",
-    meDay: "کل ME روزانہ",
-    cp: "پروٹین",
-    tooHigh: "اتنی خشک خوراک میں اتنی بڑھوتری ممکن نہیں، راشن کتنا بھی بھرپور ہو۔ ہدف کم کریں یا دن بڑھائیں۔",
-    feed: "روزانہ خوراک (جیسی دی جائے)",
-    wandaRange: "ونڈا (وزن کا 1–1.5%)",
-    fodder: "سبز چارہ / توڑی (باقی خشک خوراک)",
-    perDay: "روزانہ خرچہ",
-    toEid: "عید تک کل خرچہ",
-    rules: "اصول: خشک خوراک وزن کا 2.5%؛ توانائی NRC 2000 (NEm = 0.077 × SBW^0.75، NEg = 0.0635 × SBW^0.75 × (0.96 × بڑھوتری)^1.097، SBW = 0.96 × وزن)؛ پروٹین 250 کلو سے کم پر 14%، اوپر 12%۔",
-    msg: "قربانی کا جانور",
-    share: "واٹس ایپ پر بھیجیں",
-  },
-  en: {
-    title: "Qurbani animal feed calculator",
-    lead: "Desi bull or cow above 150 kg: enter today's weight, the target weight for Eid and the days left. See the daily gain needed, dry matter, energy, protein, wanda and fodder, and the cost.",
-    bw: "Weight today",
-    target: "Target weight at Eid",
-    days: "Days left till Eid",
-    wandaKg: "Wanda a day",
-    wandaRate: "Wanda rate (Rs per kg)",
-    fodderRate: "Green fodder rate (Rs per kg)",
-    fill: "Enter today's weight, target weight and days left.",
-    light: `This tool is for animals above ${QURBANI.minWeight} kg.`,
-    noGain: "The target weight must be more than today's weight.",
-    gain: "Daily gain needed",
-    gainWarn: `Desi animals usually gain 0.5–${QURBANI.gainWarn} kg a day. Lower the target or allow more days.`,
-    need: "Daily need",
-    dm: "Dry matter (2.5% of weight)",
-    nem: "Energy for upkeep (NEm)",
-    neg: "Energy for gain (NEg)",
-    tdn: "Ration TDN",
-    me: "Ration ME",
-    meDay: "Total ME a day",
-    cp: "Protein",
-    tooHigh: "This gain is not possible on this much dry matter, however rich the ration. Lower the target or allow more days.",
-    feed: "Daily feed (as fed)",
-    wandaRange: "Wanda (1–1.5% of weight)",
-    fodder: "Green fodder / toori (rest of the dry matter)",
-    perDay: "Cost a day",
-    toEid: "Total cost till Eid",
-    rules: "Rules: dry matter 2.5% of weight; energy NRC 2000 (NEm = 0.077 × SBW^0.75, NEg = 0.0635 × SBW^0.75 × (0.96 × gain)^1.097, SBW = 0.96 × weight); protein 14% below 250 kg, 12% from 250 kg.",
-    msg: "Qurbani animal",
-    share: "Send on WhatsApp",
-  },
-};
 
 type State = { bw: string; target: string; days: string; wandaKg: string; wandaRate: string; fodderRate: string };
 const KEY = "sa-qurbani-v1";

@@ -6,77 +6,12 @@ import { CALF, calfPlan } from "@/lib/young-stock";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, num } from "./ui";
+import { CALF_TEXT } from "@/lib/young-stock-text";
 
 // Calf starter: how much milk and starter a calf needs by age (owner-agreed
 // rules in lib/young-stock.ts), and a check of a home-made starter mix
 // against CP 18–20%, TDN 75–80%, NDF 15–25%, fat 3–5%.
 
-export const CALF_TEXT = {
-  ur: {
-    title: "کٹے / بچھڑے کا سٹارٹر کیلکولیٹر",
-    lead: "بچھڑے یا کٹے کی عمر اور وزن لکھیں: روزانہ دودھ، سٹارٹر اور پانی کتنا دینا ہے، اور اپنا سٹارٹر مکسچر جانچیں۔",
-    week: "عمر (ہفتے)",
-    bw: "وزن",
-    fill: "عمر اور وزن لکھیں۔",
-    daily: "روزانہ خوراک",
-    milk: "دودھ",
-    starter: "سٹارٹر (خشک)",
-    water: "پانی",
-    waterText: "صاف پانی ہر وقت (تیسرے دن سے)",
-    fodder: "چارہ",
-    fodderText: "اچھا چارہ (برسیم / خشک گھاس) جتنا کھائے",
-    weanTitle: "دودھ چھڑانا",
-    weanText: `جب بچھڑا لگاتار 3 دن روزانہ ${CALF.weanKg} کلو سٹارٹر کھائے تو دودھ بند کریں (تقریباً ${CALF.weanWeek} ہفتے پر)۔`,
-    weaned: "دودھ چھڑانے کے بعد: سٹارٹر وزن کا 2%، ساتھ اچھا چارہ۔",
-    tooOld: "یہ ٹول 4 ماہ (17 ہفتے) تک کے لیے ہے۔ بڑے جانور کے لیے فیڈ بیلنسنگ استعمال کریں۔",
-    rules: "اصول: دودھ وزن کا 10% روزانہ (8 ہفتے تک)؛ سٹارٹر ہفتہ 1–2: 0.1 کلو، 3–4: 0.3، 5–6: 0.6، 7–8: 1.0 کلو۔",
-    mixTitle: "سٹارٹر مکسچر کی جانچ",
-    mixLead: "100 کلو سٹارٹر میں ہر چیز کتنے کلو ہے، لکھیں۔ نتیجہ لیب رپورٹ کی طرح آئے گا۔",
-    add: "چیز شامل کریں",
-    pick: "چنیں…",
-    remove: "ہٹائیں",
-    total: "کل",
-    target: "ہدف",
-    ok: "ٹھیک",
-    low: "کم",
-    high: "زیادہ",
-    noVal: "قیمتیں موجود نہیں:",
-    msg: "بچھڑے کا سٹارٹر",
-    share: "واٹس ایپ پر بھیجیں",
-  },
-  en: {
-    title: "Calf starter calculator",
-    lead: "Enter the calf's age and weight: how much milk, starter and water it needs each day, and check your own starter mix.",
-    week: "Age (weeks)",
-    bw: "Body weight",
-    fill: "Enter age and weight.",
-    daily: "Daily feeding",
-    milk: "Milk",
-    starter: "Starter (dry)",
-    water: "Water",
-    waterText: "Clean water at all times (from day 3)",
-    fodder: "Fodder",
-    fodderText: "Good fodder (berseem / hay), as much as it eats",
-    weanTitle: "Weaning",
-    weanText: `Stop milk when the calf eats ${CALF.weanKg} kg of starter a day for 3 days in a row (about week ${CALF.weanWeek}).`,
-    weaned: "After weaning: starter at 2% of body weight, plus good fodder.",
-    tooOld: "This tool covers calves up to 4 months (17 weeks). For older animals use Feed balancing.",
-    rules: "Rules: milk 10% of body weight a day (to week 8); starter weeks 1–2: 0.1 kg, 3–4: 0.3, 5–6: 0.6, 7–8: 1.0 kg.",
-    mixTitle: "Check a starter mix",
-    mixLead: "Enter how many kg of each item go into 100 kg of starter. The result reads like a lab report.",
-    add: "Add an item",
-    pick: "Choose…",
-    remove: "Remove",
-    total: "Total",
-    target: "Target",
-    ok: "OK",
-    low: "Low",
-    high: "High",
-    noVal: "No values for:",
-    msg: "Calf starter",
-    share: "Send on WhatsApp",
-  },
-};
 
 type MixLine = { id: string; kg: string };
 type State = { week: string; bw: string; mix: MixLine[] };

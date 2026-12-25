@@ -4,7 +4,8 @@ import { jakarta } from "@/lib/fonts";
 import { isLang, type Lang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { QurbaniFeed, QURBANI_TEXT } from "@/components/tools/QurbaniFeed";
+import { QurbaniFeed } from "@/components/tools/QurbaniFeed";
+import { QURBANI_TEXT } from "@/lib/young-stock-text";
 import { ToolPageHero, toolPageJsonLd } from "@/components/tools/ToolPage";
 
 // Qurbani animal feed calculator (قربانی کا جانور): desi, above 150 kg, NRC 2000 beef energy.
