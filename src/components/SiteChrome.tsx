@@ -44,7 +44,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   const L = (href: string) => links.find((l) => l.href === `/${lang}${href}`)!;
   const direct = [L("/rates"), L("/order"), L("/feed-balancing"), L("/farm-cost")];
   const directEnd = [L("/bhains-colony"), L("/feed-journey")];
-  const toolsMenu = [L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ur" ? "تمام ٹولز" : "All tools" }];
+  const toolsMenu = [L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/goat-kids"), L("/goat-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ur" ? "تمام ٹولز" : "All tools" }];
   const moreMenu = [L("#products"), L("/lab-report"), L("/blog"), L("#contact")];
   const navLink = "whitespace-nowrap rounded-full px-2.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5";
   return (
