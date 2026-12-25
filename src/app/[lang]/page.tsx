@@ -12,7 +12,7 @@ import { PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 import { HeroVideo } from "@/components/HeroVideo";
 import { VideoStage } from "@/components/VideoStage";
 
-const WHY_ICONS = ["🌾", "💰", "💬", "🚚"];
+const WHY_ICONS = ["🌾", "💰", "🧮", "🚚"];
 
 // Home page, 2026 redesign (CowCare / Milko look): a rounded farm hero with
 // the bori dropping in, why-us cards, best-selling feeds, videos, how to
@@ -97,6 +97,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 </span>
                 <h3 className="mt-2 text-[0.95rem] font-bold text-cc-green [html[lang=ur]_&]:leading-[1.9]">{w.t}</h3>
                 <p className="text-xs text-cc-muted ur-tight sm:text-sm">{w.d}</p>
+                {i === 2 && (
+                  <div className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
+                    {[
+                      { href: `/${lang}/feed-balancing`, label: t.why.balance.pk },
+                      { href: `/${lang}/hf-feed-balancing`, label: t.why.balance.hf },
+                    ].map((b) => (
+                      <Link
+                        key={b.href}
+                        href={b.href}
+                        className="flex min-h-9 items-center justify-center rounded-full bg-cc-green px-3 py-1.5 text-center text-xs font-bold leading-tight text-white hover:bg-cc-green-2 [html[lang=ur]_&]:leading-[1.6]"
+                      >
+                        {b.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

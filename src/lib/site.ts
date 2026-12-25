@@ -192,9 +192,11 @@ const ur = {
     items: [
       { t: "معیاری اجزاء", d: "ہر بوری میں متوازن اور جانچی ہوئی ترکیب۔" },
       { t: "مناسب قیمت", d: "مارکیٹ ریٹ کے مطابق شفاف قیمتیں، کوئی چھپی ہوئی لاگت نہیں۔" },
-      { t: "واٹس ایپ آرڈر", d: "گھر بیٹھے آرڈر کریں، تصدیق فوراً ملے گی۔" },
+      { t: "مفت فیڈ بیلنسنگ", d: "اپنے جانوروں کا روزانہ راشن اور سستا ترین فارمولا دیکھیں۔" },
       { t: "بروقت ترسیل", d: "تیز اور قابلِ بھروسہ ڈلیوری۔" },
     ],
+    // Buttons on the feed balancing card (item 3).
+    balance: { pk: "پاکستانی گائے بھینس", hf: "ایچ ایف گائے" },
   },
   videos: {
     title: "فارم سے، آپ کے لیے",
@@ -288,9 +290,11 @@ const en: typeof ur = {
     items: [
       { t: "Quality ingredients", d: "A balanced, tested mix in every bag." },
       { t: "Fair prices", d: "Transparent prices in line with the market, no hidden costs." },
-      { t: "WhatsApp ordering", d: "Order from home and get a quick confirmation." },
+      { t: "Free feed balancing", d: "See your animals' daily ration and the cheapest formula." },
       { t: "On-time delivery", d: "Fast, dependable delivery." },
     ],
+    // Buttons on the feed balancing card (item 3).
+    balance: { pk: "Pakistani cows & buffaloes", hf: "HF cows" },
   },
   videos: {
     title: "From the farm, for you",
