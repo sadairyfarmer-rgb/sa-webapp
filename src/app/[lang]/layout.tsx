@@ -6,6 +6,7 @@ import { getCatalog } from "@/lib/catalog";
 import { DEFAULT_OG_IMAGE, SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { MobileToolbar } from "@/components/MobileToolbar";
+import { AppNotify } from "@/components/AppNotify";
 import "../globals.css";
 
 // Poppins: the clean geometric sans of the 2026 redesign (CowCare / Milko look).
@@ -108,6 +109,7 @@ export default async function LangLayout({
         )}
         <CatalogProvider value={catalog}>{children}</CatalogProvider>
         <MobileToolbar lang={lang} whatsapp={catalog.settings.whatsapp} />
+        <AppNotify lang={lang} />
       </body>
     </html>
   );

@@ -10,7 +10,7 @@
  *
  * Bump VERSION to drop every old copy on the next visit.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `sa-pages-${VERSION}`;
 const STATIC = `sa-static-${VERSION}`;
 const IMAGES = `sa-images-${VERSION}`;
@@ -105,4 +105,43 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(staleWhileRevalidate(request, IMAGES));
   }
   // Everything else (RSC data for page changes, manifest, fonts…) goes straight to the network.
+});
+
+/* ---------- Notifications sent from the admin page (web push) ---------- */
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "SA Dairies & Feeds";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/ur" },
+      tag: data.tag || undefined,
+    }),
+  );
+});
+
+// Tapping the notification opens its link in the app (or focuses an open window).
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "/ur", self.location.origin);
+  if (target.origin !== self.location.origin) target.href = `${self.location.origin}/ur`;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if ("focus" in w && new URL(w.url).origin === target.origin) {
+          w.navigate(target.href).catch(() => undefined);
+          return w.focus();
+        }
+      }
+      return self.clients.openWindow(target.href);
+    }),
+  );
 });
