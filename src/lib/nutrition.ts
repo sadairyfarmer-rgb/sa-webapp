@@ -315,10 +315,27 @@ export function simplex(c: number[], rows: Constraint[]): number[] | null {
 }
 
 /** Cheapest mix that meets the requirement. Returns { id: kg as fed } or null. */
+// Energy may go at most this far over the need. 1.08 is where the result
+// marks energy "High"; if no ration fits, the looser caps are tried in turn,
+// so the finder still answers (Infinity = the old no-cap behaviour).
+export const ENERGY_CAPS = [1.08, 1.15, Infinity];
+
 export function leastCost(
   cands: Row[],
   req: Requirement,
   { maxShare = 0.3, forageMax = 0.6 } = {},
+): Record<string, number> | null {
+  for (const cap of ENERGY_CAPS) {
+    const sol = leastCostCapped(cands, req, { maxShare, forageMax, energyMax: cap });
+    if (sol) return sol;
+  }
+  return null;
+}
+
+function leastCostCapped(
+  cands: Row[],
+  req: Requirement,
+  { maxShare, forageMax, energyMax }: { maxShare: number; forageMax: number; energyMax: number },
 ): Record<string, number> | null {
   const k = cands.filter((x) => x.dm > 0 && x.tdn > 0 && x.price > 0);
   if (!k.length) return null;
@@ -326,6 +343,7 @@ export function leastCost(
   const rows: Constraint[] = [
     { a: k.map(() => 1), op: "=", b: D },
     { a: k.map((x) => nel(x.tdn)), op: ">=", b: req.nelReq },
+    ...(Number.isFinite(energyMax) ? [{ a: k.map((x) => nel(x.tdn)), op: "<=" as const, b: req.nelReq * energyMax }] : []),
     { a: k.map((x) => x.cp / 100), op: ">=", b: req.cpKg },
     { a: k.map((x) => x.ndf / 100), op: ">=", b: req.ndfMin },
     { a: k.map((x) => (x.forage ? 1 : 0)), op: ">=", b: req.forageMin },
