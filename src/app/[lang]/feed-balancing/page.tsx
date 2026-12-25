@@ -6,14 +6,16 @@ import { pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FeedBalancer } from "@/components/tools/FeedBalancer";
+import { ToolGuide } from "@/components/ToolGuide";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const t = TOOLS_TEXT[lang].balance;
+  const seo = TOOL_SEO[lang].balance;
   return {
-    title: t.title,
-    description: t.lead2,
+    title: seo.title,
+    description: seo.desc,
     alternates: pageAlternates(lang, "/feed-balancing"),
   };
 }
@@ -26,6 +28,7 @@ export default async function FeedBalancingPage({ params }: { params: Promise<{ 
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "balance", true)) }} />
       <SiteHeader lang={lang} path="/feed-balancing" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">
@@ -40,6 +43,7 @@ export default async function FeedBalancingPage({ params }: { params: Promise<{ 
         </div>
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <FeedBalancer lang={lang} standalone />
+          <ToolGuide lang={lang} tool="balance" />
         </div>
       </main>
       <SiteFooter lang={lang} />

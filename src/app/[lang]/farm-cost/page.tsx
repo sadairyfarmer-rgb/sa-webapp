@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FarmCost } from "@/components/tools/FarmCost";
@@ -11,8 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: FARM_TEXT[lang].title,
-    description: FARM_TEXT[lang].lead,
+    title: TOOL_SEO[lang].farm.title,
+    description: TOOL_SEO[lang].farm.desc,
     alternates: pageAlternates(lang, "/farm-cost"),
   };
 }
@@ -25,6 +26,7 @@ export default async function FarmCostPage({ params }: { params: Promise<{ lang:
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "farm")) }} />
       <SiteHeader lang={lang} path="/farm-cost" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { BillMaker } from "@/components/tools/BillMaker";
@@ -11,8 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: TOOLS_TEXT[lang].bill.title,
-    description: TOOLS_TEXT[lang].bill.lead,
+    title: TOOL_SEO[lang].bill.title,
+    description: TOOL_SEO[lang].bill.desc,
     alternates: pageAlternates(lang, "/bill"),
   };
 }
@@ -25,6 +26,7 @@ export default async function BillPage({ params }: { params: Promise<{ lang: str
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "bill")) }} />
       <SiteHeader lang={lang} path="/bill" />
       <main>
         <div className="no-print px-3 pt-1.5 sm:px-6">

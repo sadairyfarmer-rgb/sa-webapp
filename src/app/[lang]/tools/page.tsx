@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
-import { SEO_TEXT, pageAlternates } from "@/lib/seo";
+import { pageAlternates } from "@/lib/seo";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProfitCalculator } from "@/components/tools/ProfitCalculator";
@@ -19,8 +20,8 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: SEO_TEXT[lang].toolsTitle,
-    description: SEO_TEXT[lang].toolsDesc,
+    title: TOOL_SEO[lang].tools.title,
+    description: TOOL_SEO[lang].tools.desc,
     alternates: pageAlternates(lang, "/tools"),
   };
 }
@@ -38,6 +39,7 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "tools")) }} />
       <SiteHeader lang={lang} path="/tools" />
       <div className={`stitch ${jakarta.variable} bg-st-surface`}>
         <div className="no-print bg-st-primary text-white">

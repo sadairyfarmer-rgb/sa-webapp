@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
-import { JOURNEY_TEXT } from "@/lib/feed-journey-text";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { KarachiJourneyLoader } from "@/components/feed-journey/KarachiJourneyLoader";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: JOURNEY_TEXT[lang].title,
-    description: JOURNEY_TEXT[lang].lead,
+    title: TOOL_SEO[lang].journey.title,
+    description: TOOL_SEO[lang].journey.desc,
     alternates: pageAlternates(lang, "/feed-journey"),
   };
 }
@@ -23,6 +23,7 @@ export default async function FeedJourneyPage({ params }: { params: Promise<{ la
   if (!isLang(lang)) notFound();
   return (
     <main data-immersive className="h-[100dvh] w-full overflow-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "journey")) }} />
       <KarachiJourneyLoader lang={lang} />
     </main>
   );

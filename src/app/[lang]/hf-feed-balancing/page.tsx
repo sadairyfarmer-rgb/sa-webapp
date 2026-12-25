@@ -6,14 +6,16 @@ import { pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FeedBalancer } from "@/components/tools/FeedBalancer";
+import { ToolGuide } from "@/components/ToolGuide";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const t = TOOLS_TEXT[lang].balance;
+  const seo = TOOL_SEO[lang].hf;
   return {
-    title: t.hfTitle,
-    description: t.hfLead,
+    title: seo.title,
+    description: seo.desc,
     alternates: pageAlternates(lang, "/hf-feed-balancing"),
   };
 }
@@ -26,6 +28,7 @@ export default async function HfFeedBalancingPage({ params }: { params: Promise<
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "hf", true)) }} />
       <SiteHeader lang={lang} path="/hf-feed-balancing" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">
@@ -40,6 +43,7 @@ export default async function HfFeedBalancingPage({ params }: { params: Promise<
         </div>
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <FeedBalancer lang={lang} standalone breed="hf" />
+          <ToolGuide lang={lang} tool="hf" />
         </div>
       </main>
       <SiteFooter lang={lang} />

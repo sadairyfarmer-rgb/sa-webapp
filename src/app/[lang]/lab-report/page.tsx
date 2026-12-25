@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type Lang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
+import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { getSaLabReport } from "@/lib/abtrader";
 import { getSettings } from "@/lib/catalog";
 import { NUTRIENTS, meKcal } from "@/lib/nutrients";
@@ -50,8 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
-    title: `${TEXT[lang].title} · ${TEXT[lang].product}`,
-    description: TEXT[lang].lead,
+    title: TOOL_SEO[lang].lab.title,
+    description: TOOL_SEO[lang].lab.desc,
     alternates: pageAlternates(lang, "/lab-report"),
   };
 }
@@ -82,6 +83,7 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(lang, "lab")) }} />
       <SiteHeader lang={lang} path="/lab-report" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">
