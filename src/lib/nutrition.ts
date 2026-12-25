@@ -46,18 +46,88 @@ export type Requirement = {
   nelReq: number;
   cpPct: number;
   cpKg: number;
+  /** TDN % of dry matter the ration should reach */
+  tdnPct: number;
+  /** ME, kcal per kg of dry matter */
+  meKcal: number;
   ndfMin: number;
   forageMin: number;
 };
 
-export function requirement({ bw, milk, fat }: { bw: number; milk: number; fat: number }): Requirement {
-  bw = bw || 550;
+/** Fixed ration limits, % of dry matter, the same for cows and buffaloes. */
+export const LIMITS = { ndfMin: 28, adfMin: 19, fatMax: 6 };
+
+export type Animal = "cow" | "buffalo";
+export type Group = { animal: Animal; count: number; bw: number; milk: number; fat: number };
+
+/** TDN % from NEL Mcal per kg DM (inverse of nel()). */
+const tdnFromNel = (nelPerKg: number) => (nelPerKg + 0.12) / 0.0245;
+/** ME kcal per kg DM from TDN %: DE = 0.04409 × TDN Mcal, ME = 0.82 × DE. */
+const meFromTdn = (tdn: number) => tdn * 0.04409 * 0.82 * 1000;
+
+/**
+ * Daily need of one animal.
+ * Cow (desi / crossbred): DMI = 2.5% BW + 0.1 × milk (max 4% BW), which gives
+ * 2.7% BW at 500 kg and 12 L, as in Sahiwal trials (Faisalabad 2008);
+ * NRC energy (0.08 × BW^0.75 + milk × (0.3512 + 0.0962 × fat)) and CP by milk.
+ * Buffalo (riverine): DMI = 2.5% BW, matching Pakistani Nili-Ravi / Kundi trials
+ * (13.5–14.3 kg at about 8 L); TDN and CP in kg from Paul, Mandal & Pathak 2002
+ * (J Dairy Res 69:173): 35.3 g TDN and 5.43 g CP per kg BW^0.75, plus 406 g TDN
+ * and 90.3 g CP per kg of 6% fat-corrected milk; CP at least 12% of DM.
+ */
+export function requirementFor({ animal, bw, milk, fat }: Omit<Group, "count">): Requirement {
+  const buffalo = animal === "buffalo";
+  bw = bw || (buffalo ? 550 : 500);
   milk = milk || 0;
-  fat = fat || 4;
-  const dmi = Math.min(0.04 * bw, 0.025 * bw + 0.1 * milk);
-  const nelReq = 0.08 * Math.pow(bw, 0.75) + milk * (0.3512 + 0.0962 * fat);
-  const cpPct = milk <= 10 ? 13 : milk <= 20 ? 15 : milk <= 30 ? 16.5 : 17.5;
-  return { dmi, nelReq, cpPct, cpKg: (cpPct / 100) * dmi, ndfMin: 0.28 * dmi, forageMin: 0.4 * dmi };
+  fat = fat || (buffalo ? 7 : 4.5);
+  const w = Math.pow(bw, 0.75);
+  let dmi: number, nelReq: number, cpPct: number, tdnPct: number;
+  if (buffalo) {
+    dmi = 0.025 * bw;
+    const fcm6 = (milk * (0.4 + 0.15 * fat)) / 1.3;
+    const tdnKg = 0.0353 * w + 0.406 * fcm6;
+    const cpKg = 0.00543 * w + 0.0903 * fcm6;
+    tdnPct = (tdnKg / dmi) * 100;
+    cpPct = Math.max(12, (cpKg / dmi) * 100);
+    nelReq = dmi * nel(tdnPct);
+  } else {
+    dmi = Math.min(0.04 * bw, 0.025 * bw + 0.1 * milk);
+    nelReq = 0.08 * w + milk * (0.3512 + 0.0962 * fat);
+    cpPct = milk <= 10 ? 13 : milk <= 20 ? 15 : milk <= 30 ? 16.5 : 17.5;
+    tdnPct = tdnFromNel(nelReq / dmi);
+  }
+  return {
+    dmi, nelReq, cpPct, tdnPct,
+    cpKg: (cpPct / 100) * dmi,
+    meKcal: meFromTdn(tdnPct),
+    ndfMin: (LIMITS.ndfMin / 100) * dmi,
+    forageMin: 0.4 * dmi,
+  };
+}
+
+/** Need of the average animal in a herd of cows and buffaloes, plus herd totals. */
+export function herdRequirement(groups: Group[]) {
+  const live = groups.filter((g) => g.count > 0);
+  const each = groups.map((g) => ({ ...g, req: requirementFor(g) }));
+  const n = live.reduce((t, g) => t + g.count, 0);
+  if (!n) {
+    const req = requirementFor(groups[0] ?? { animal: "cow" as const, bw: 500, milk: 0, fat: 4.5 });
+    return { req, each, count: 0, milk: 0 };
+  }
+  const avg = (f: (r: Requirement, g: Group) => number) =>
+    each.filter((g) => g.count > 0).reduce((t, g) => t + f(g.req, g) * g.count, 0) / n;
+  const dmi = avg((r) => r.dmi);
+  const nelReq = avg((r) => r.nelReq);
+  const cpKg = avg((r) => r.cpKg);
+  const tdnPct = (avg((r) => (r.tdnPct / 100) * r.dmi) / dmi) * 100;
+  const req: Requirement = {
+    dmi, nelReq, cpKg, tdnPct,
+    cpPct: (cpKg / dmi) * 100,
+    meKcal: meFromTdn(tdnPct),
+    ndfMin: (LIMITS.ndfMin / 100) * dmi,
+    forageMin: 0.4 * dmi,
+  };
+  return { req, each, count: n, milk: avg((_, g) => g.milk) };
 }
 
 export type Row = { id: string; kg: number; dm: number; cp: number; tdn: number; ndf: number; price: number; forage?: boolean };

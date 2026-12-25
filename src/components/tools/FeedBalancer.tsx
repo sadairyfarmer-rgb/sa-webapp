@@ -3,15 +3,17 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { whatsappLink, type Lang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
-import { analyze, leastCost, requirement, type Row } from "@/lib/nutrition";
+import { analyze, herdRequirement, leastCost, LIMITS, type Animal, type Row } from "@/lib/nutrition";
 import { FEED_GROUPS } from "@/lib/abtrader";
 import { NUTRIENTS, meKcal, type NutrientKey } from "@/lib/nutrients";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
 import { inputClass, num } from "./ui";
 
-// Feed balancing, ported from abtrader.pk/balancing: daily need from body
-// weight, milk and fat; a ration of forages and concentrates checked against
+// Feed balancing, ported from abtrader.pk/balancing: daily need of the
+// farm's average animal, from the number of cows and buffaloes and each
+// one's weight, milk and fat (own formula per animal, see nutrition.ts);
+// a ration of forages and concentrates checked against
 // it; and a least-cost finder over the ingredients the farmer has added.
 // Ingredients, rates and lab values come live from abtrader.pk; ready
 // formulas from the admin page (Supabase).
@@ -19,13 +21,16 @@ import { inputClass, num } from "./ui";
 // price / values "" = use the catalogue's; anything typed overrides it.
 type Val = "dm" | "cp" | "tdn" | "ndf" | "cf" | "fat" | "adf";
 type Line = { id: string; kg: string; price: string } & Partial<Record<Val, string>>;
-type State = { bw: string; milk: string; fat: string; rows: Line[] };
+type Herd = { n: string; bw: string; milk: string; fat: string };
+type State = { cow: Herd; buffalo: Herd; rows: Line[] };
 
-const KEY = "sa-balance-v2";
+const KEY = "sa-balance-v3";
+const OLD_KEY = "sa-balance-v2";
+// Defaults: the SA farm's own herd (50 desi cows at 500 kg, 50 riverine
+// buffaloes at 550 kg, about 8.5 litres a day).
 const START: State = {
-  bw: "550",
-  milk: "20",
-  fat: "4",
+  cow: { n: "50", bw: "500", milk: "8.5", fat: "4.5" },
+  buffalo: { n: "50", bw: "550", milk: "8.5", fat: "6.5" },
   rows: ["berseem", "silage", "toori", "chokar", "makai", "sarso-khal", "soybean-meal"].map((id) => ({ id, kg: "", price: "" })),
 };
 
@@ -33,9 +38,10 @@ const nf = (v: number, d = 1) => v.toLocaleString("en-PK", { maximumFractionDigi
 const rs = (v: number) => `Rs ${Math.round(v).toLocaleString("en-PK")}`;
 
 type Status = "ok" | "low" | "high";
-// "near": should sit close to the need; "min": should at least reach it.
-const status = (have: number, need: number, kind: "near" | "min"): Status => {
+// "near": should sit close to the need; "min": should at least reach it; "max": should stay under it.
+const status = (have: number, need: number, kind: "near" | "min" | "max"): Status => {
   const r = need ? have / need : 1;
+  if (kind === "max") return r > 1 ? "high" : "ok";
   return kind === "near" ? (r < 0.95 ? "low" : r > 1.08 ? "high" : "ok") : r < 0.97 ? "low" : "ok";
 };
 
@@ -54,7 +60,12 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null") as State | null;
-      if (saved && Array.isArray(saved.rows)) setS(saved);
+      if (saved && Array.isArray(saved.rows) && saved.cow && saved.buffalo) setS(saved);
+      else {
+        // Keep the ration from the older one-animal version.
+        const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null") as { rows?: Line[] } | null;
+        if (old && Array.isArray(old.rows)) setS({ ...START, rows: old.rows });
+      }
     } catch {}
   }, []);
   // Drop rows whose feed was removed or is an SA product still waiting for its lab report.
@@ -69,7 +80,22 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     update({ ...s, rows: s.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
   const priceOf = (r: Line) => (r.price !== "" ? num(r.price) : feedById(r.id)!.price);
 
-  const req = useMemo(() => requirement({ bw: num(s.bw), milk: num(s.milk), fat: num(s.fat) }), [s.bw, s.milk, s.fat]);
+  const setHerd = (animal: Animal, patch: Partial<Herd>) => update({ ...s, [animal]: { ...s[animal], ...patch } });
+  const herd = useMemo(
+    () =>
+      herdRequirement(
+        (["cow", "buffalo"] as const).map((animal) => ({
+          animal,
+          count: num(s[animal].n),
+          bw: num(s[animal].bw),
+          milk: num(s[animal].milk),
+          fat: num(s[animal].fat),
+        })),
+      ),
+    [s.cow, s.buffalo],
+  );
+  const req = herd.req;
+  const animals = herd.count;
   // A typed value wins; undefined = nobody knows it (CF and fat exist only where there is a lab report).
   const valOpt = (r: Line, k: Val) => (r[k] !== undefined && r[k] !== "" ? num(r[k]) : feedById(r.id)![k]);
   const valOf = (r: Line, k: Val) => valOpt(r, k) ?? 0;
@@ -78,7 +104,15 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     return { id: r.id, kg: num(r.kg), dm: valOf(r, "dm"), cp: valOf(r, "cp"), tdn: valOf(r, "tdn"), ndf: valOf(r, "ndf"), price: priceOf(r), forage: f.forage };
   };
   const a = analyze(s.rows.map(full), req);
-  const milk = num(s.milk);
+  const milk = herd.milk;
+  // Ration ADF / fat % of dry matter; null when a fed item has no value for it.
+  const fed = s.rows.filter((r) => num(r.kg) > 0);
+  const rationPct = (k: Val) =>
+    !a.dmKg || fed.some((r) => valOpt(r, k) === undefined)
+      ? null
+      : (fed.reduce((t, r) => t + (num(r.kg) * valOf(r, "dm") * valOf(r, k)) / 100, 0) / 100 / a.dmKg) * 100;
+  const adfPct = rationPct("adf");
+  const fatPct = rationPct("fat");
 
   // Wanda report: the concentrate mix alone, weighted by dry matter (like the
   // protein check), so it reads like a lab report and compares with SA Pala.
@@ -119,10 +153,9 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
   const loadFormula = (id: string) => {
     const f = formulas.find((x) => x.id === id);
     if (!f) return;
+    // A ready formula fills the ration only; the farmer's own herd stays.
     update({
-      bw: String(f.bw),
-      milk: String(f.milk),
-      fat: String(f.fat),
+      ...s,
       rows: f.rows.filter((r) => feedById(r.id)).map((r) => ({ id: r.id, kg: String(r.kg), price: "" })),
     });
     setNote(null);
@@ -141,7 +174,9 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
     { label: t.dmi, have: a.dmKg, need: req.dmi, unit: "kg", st: status(a.dmKg, req.dmi, "near") },
     { label: t.nel, have: a.nelS, need: req.nelReq, unit: "Mcal", st: status(a.nelS, req.nelReq, "near") },
     { label: t.cp, have: a.cpPct, need: req.cpPct, unit: "%", st: status(a.cpPct, req.cpPct, "min") },
-    { label: t.ndf, have: a.ndfPct, need: 28, unit: "%", st: status(a.ndfPct, 28, "min") },
+    { label: t.ndf, have: a.ndfPct, need: LIMITS.ndfMin, unit: "%", st: status(a.ndfPct, LIMITS.ndfMin, "min") },
+    ...(adfPct === null ? [] : [{ label: t.adf, have: adfPct, need: LIMITS.adfMin, unit: "%", st: status(adfPct, LIMITS.adfMin, "min") }]),
+    ...(fatPct === null ? [] : [{ label: t.fatLim, have: fatPct, need: LIMITS.fatMax, unit: "%", st: status(fatPct, LIMITS.fatMax, "max") }]),
   ];
   const stText = { ok: t.ok, low: t.low, high: t.high };
   const stTone = {
@@ -152,10 +187,14 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
 
   const message = [
     `*SA Dairies & Feeds | ${t.msg}*`,
-    `${t.bw}: ${nf(num(s.bw))} kg · ${t.milk}: ${nf(milk)} · ${t.fat}: ${nf(num(s.fat))}%`,
+    ...(["cow", "buffalo"] as const)
+      .filter((k) => num(s[k].n) > 0)
+      .map((k) => `${k === "cow" ? t.cows : t.buffaloes}: ${nf(num(s[k].n), 0)} · ${nf(num(s[k].bw))} kg · ${nf(num(s[k].milk))} L · ${nf(num(s[k].fat))}%`),
+    `${t.need} (${t.perAnimal}): ${t.dmi} ${nf(req.dmi)} kg · ${t.cp} ${nf(req.cpPct)}% · TDN ${nf(req.tdnPct)}%`,
     ...s.rows.filter((r) => num(r.kg)).map((r) => `• ${feedById(r.id)!.name[lang]}: ${nf(num(r.kg))} kg`),
     `${t.cp}: ${nf(a.cpPct)}% · ${t.nel}: ${nf(a.nelS)} / ${nf(req.nelReq)} Mcal`,
     `${t.cost}: ${rs(a.cost)}`,
+    ...(animals > 1 ? [`${t.herdCost} (${nf(animals, 0)} ${t.animals}): ${rs(a.cost * animals)}`] : []),
     ...(wKg ? [`${t.wanda}: ${wTiles.filter((x) => x.v !== null).map((x) => `${x.k} ${nf(x.v!, x.k === "ME" ? 0 : 2)}${x.k === "ME" ? " kcal/kg" : "%"}`).join(" · ")}`] : []),
   ].join("\n");
 
@@ -173,29 +212,62 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
           {/* 1 — animal and daily need */}
           <div className="grid content-start gap-5">
             <StepTitle n={1} text={t.step1} />
-            <div className="grid grid-cols-3 gap-3">
-              <Field label={t.bw} value={s.bw} suffix="kg" onChange={(v) => update({ ...s, bw: v })} />
-              <Field label={t.milk} value={s.milk} suffix="L" onChange={(v) => update({ ...s, milk: v })} />
-              <Field label={t.fat} value={s.fat} suffix="%" onChange={(v) => update({ ...s, fat: v })} />
-            </div>
+            <p className="-mt-2 text-sm text-st-variant ur-tight">{t.lead2}</p>
+            {(["cow", "buffalo"] as const).map((k) => (
+              <fieldset key={k} className="rounded-2xl bg-st-low p-3">
+                <legend className="float-start mb-2 w-full font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">
+                  {k === "cow" ? t.cows : t.buffaloes}
+                </legend>
+                <div className="clear-both grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <Field label={t.count} value={s[k].n} suffix="" onChange={(v) => setHerd(k, { n: v })} />
+                  <Field label={t.bw} value={s[k].bw} suffix="kg" onChange={(v) => setHerd(k, { bw: v })} />
+                  <Field label={t.milk} value={s[k].milk} suffix="L" onChange={(v) => setHerd(k, { milk: v })} />
+                  <Field label={t.fat} value={s[k].fat} suffix="%" onChange={(v) => setHerd(k, { fat: v })} />
+                </div>
+              </fieldset>
+            ))}
             <div className="rounded-[1.25rem] bg-st-primary p-5 text-white">
               <p className="text-xs font-bold uppercase tracking-[0.04em] text-st-on-primary-c [html[lang=ur]_&]:text-sm [html[lang=ur]_&]:normal-case">
-                {t.need}
+                {t.need} · <span className="normal-case">{t.perAnimal}</span>
               </p>
-              <dl className="mt-3 grid grid-cols-3 gap-2">
+              <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {[
-                  { l: t.dmi, v: nf(req.dmi), u: "kg" },
-                  { l: t.nel, v: nf(req.nelReq), u: "Mcal" },
-                  { l: t.cp, v: nf(req.cpPct), u: "%" },
+                  { k: "DM", l: t.dmi, v: nf(req.dmi), u: "kg" },
+                  { k: "CP", l: t.cp, v: nf(req.cpPct), u: "%" },
+                  { k: "TDN", l: short(t.tdn), v: nf(req.tdnPct), u: "%" },
+                  { k: "ME", l: short(t.me), v: nf(req.meKcal, 0), u: "kcal/kg" },
+                  { k: "Fat", l: t.fatLim, v: `≤${LIMITS.fatMax}`, u: "%" },
+                  { k: "NDF", l: short(t.ndf), v: `≥${LIMITS.ndfMin}`, u: "%" },
                 ].map((m) => (
-                  <div key={m.l} className="flex flex-col-reverse rounded-xl bg-st-primary-c px-3 py-3">
-                    <dt className="mt-1 text-xs text-st-on-primary-c ur-tight">
-                      {m.l} <span className="latin text-[11px] text-st-primary-fixed-dim">({m.u})</span>
-                    </dt>
-                    <dd className="latin text-[1.6rem] font-extrabold leading-none tracking-[-0.03em]">{m.v}</dd>
-                  </div>
+                  <Tile key={m.k} {...m} />
                 ))}
               </dl>
+              <details className="mt-3 border-t border-white/15 pt-3">
+                <summary className="cursor-pointer text-sm font-semibold text-st-on-primary-c ur-tight">{t.tech}</summary>
+                <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <Tile k="ADF" l={short(t.adf)} v={`≥${LIMITS.adfMin}`} u="%" />
+                  <Tile k="CF" l={t.cfNote} v="—" u="%" />
+                </dl>
+                <p className="mt-2 text-[11px] leading-relaxed text-st-on-primary-c ur-tight">{t.basis}</p>
+              </details>
+              {animals > 0 && (
+                <div className="mt-3 grid gap-1 border-t border-white/15 pt-3 text-sm text-st-on-primary-c ur-tight">
+                  {herd.each
+                    .filter((g) => g.count > 0)
+                    .map((g) => (
+                      <p key={g.animal}>
+                        {g.animal === "cow" ? t.cows : t.buffaloes}:{" "}
+                        <span className="latin font-bold text-white">
+                          {nf(g.req.dmi)} kg · CP {nf(g.req.cpPct)}% · TDN {nf(g.req.tdnPct)}%
+                        </span>
+                      </p>
+                    ))}
+                  <p>
+                    {t.herd} ({nf(animals, 0)} {t.animals}):{" "}
+                    <span className="latin font-bold text-white">{nf(req.dmi * animals, 0)} kg</span> {t.perDay}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -372,10 +444,19 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
                 <dl className="grid grid-cols-2 gap-3">
                   <Metric label={t.asFed} value={`${nf(a.asFed)} kg`} />
                   {milk > 0 && <Metric label={t.perLitre} value={rs(a.cost / milk)} />}
+                  {animals > 1 && <Metric label={`${t.herdFeed} · ${nf(animals, 0)} ${t.animals}`} value={`${nf(a.asFed * animals, 0)} kg`} />}
                 </dl>
-                <div className="flex items-center justify-between gap-3 rounded-[1.25rem] bg-st-primary p-5 text-white">
-                  <span className="text-sm text-st-on-primary-c ur-tight">{t.cost}</span>
-                  <span className="latin text-[1.75rem] font-extrabold leading-none tracking-[-0.03em]">{rs(a.cost)}</span>
+                <div className="rounded-[1.25rem] bg-st-primary p-5 text-white">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm text-st-on-primary-c ur-tight">{t.cost}</span>
+                    <span className="latin text-[1.75rem] font-extrabold leading-none tracking-[-0.03em]">{rs(a.cost)}</span>
+                  </div>
+                  {animals > 1 && (
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/15 pt-3">
+                      <span className="text-sm text-st-on-primary-c ur-tight">{t.herdCost}</span>
+                      <span className="latin text-xl font-extrabold">{rs(a.cost * animals)}</span>
+                    </div>
+                  )}
                 </div>
                 <a
                   href={whatsappLink(message, wa)}
@@ -430,6 +511,23 @@ export function FeedBalancer({ lang }: { lang: Lang }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// "TDN · Total Digestible Nutrients" -> "Total Digestible Nutrients"
+const short = (label: string) => label.split(" · ").pop() ?? label;
+
+function Tile({ k, l, v, u }: { k: string; l: string; v: string; u: string }) {
+  return (
+    <div className="flex flex-col-reverse rounded-xl bg-st-primary-c px-3 py-3">
+      <dt className="mt-1 text-[11px] leading-snug text-st-on-primary-c ur-tight">
+        <span className="latin font-bold text-white">{k}</span> {l}
+      </dt>
+      <dd className="latin text-[1.45rem] font-extrabold leading-none tracking-[-0.03em]">
+        {v}
+        <span className="ms-1 text-xs font-semibold text-st-primary-fixed-dim">{u}</span>
+      </dd>
+    </div>
   );
 }
 
