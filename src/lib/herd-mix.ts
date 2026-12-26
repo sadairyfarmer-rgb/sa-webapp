@@ -7,7 +7,7 @@ export type Line = {
 };
 export type Targets={amount:number;batch:boolean;cp:number;tdn:number;ndf:number;rough:number};
 type Metric="cp"|"tdn"|"ndf"|"adf"|"cf"|"fat";
-const fraction=(r:Line,k:Metric)=>(r[k]??0)/(r.wet?100:r.dm)*r.dm/100;
+const fraction=(r:Line,k:Metric)=>(r[k]??0)/100*(r.wet?1:r.dm/100);
 export function mix(rows:Line[]){
   const sum=(f:(r:Line)=>number)=>rows.reduce((s,r)=>s+r.kg*f(r),0);
   const kg=sum(()=>1),dm=sum(r=>r.dm/100);
