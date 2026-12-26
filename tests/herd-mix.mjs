@@ -19,4 +19,10 @@ for(const k of ['cp','tdn','ndf'])assert.ok(m[k]>=a[k]-.001);
 assert.ok(m.forage>=a.rough-.001);assert.equal(formulate(rows,{...a,cp:90},closest),null);
 assert.ok(m.cost>0);
 }
-console.log("Herd calculator checks passed")
+const four = feed.slice(0,4).map((r,i)=>({...r,kg:[10,1,5,2][i]}));
+const combined=mix(four);
+near(combined.dm,3+.9+.75+1.8);
+near(combined.cpKg,.24+.0315+.15+.288);
+near(combined.cost,230+40+30+190);
+near(combined.forage,100*4.65/6.45);
+console.log("Herd calculator checks passed");

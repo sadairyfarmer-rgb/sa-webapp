@@ -45,7 +45,7 @@ const START: State = {
   cream: "3.5",
   bufBw: "550",
   cowBw: "500",
-  rows: ["berseem", "silage", "toori", "chokar", "makai", "sarso-khal", "soybean-meal"].map((id) => ({ id, kg: "", price: "" })),
+  rows: ["berseem", "dairy-feed", "silage", "toori", "chokar", "makai", "sarso-khal", "soybean-meal"].map((id) => ({ id, kg: "", price: "" })),
 };
 
 const HF_START: HfState = {
@@ -440,7 +440,7 @@ export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lan
                 return (
                   <li key={r.id} className="rounded-2xl bg-st-low p-3">
                     <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">{f.name[lang]}</span>
+                      <span className="min-w-0 flex-1 truncate font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">{f.id==="berseem"?(lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
                       {f.forage && (
                         <span className="rounded-full bg-st-primary-fixed px-2 py-0.5 text-[11px] font-bold text-st-primary">{t.farm}</span>
                       )}
@@ -520,7 +520,7 @@ export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lan
             <ul className="grid gap-2 sm:grid-cols-2">
               {soon.map((f) => (
                 <li key={f.id} className="flex items-center justify-between gap-2 rounded-2xl border border-dashed border-st-outline-v px-3 py-2.5">
-                  <span className="font-bold text-st-on">{f.name[lang]}</span>
+                  <span className="font-bold text-st-on">{f.id==="berseem"?(lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
                   <span className="rounded-full bg-st-secondary-fixed px-2 py-0.5 text-[11px] font-bold text-st-secondary">{t.soon}</span>
                 </li>
               ))}

@@ -24,7 +24,9 @@ function samples(batch:boolean,ur:boolean){
   }
   return [
     ...(batch?[]:[feed("مکئی سائلج","Maize silage",10,30,8,68,48,27,22,3,23,65,true),
-      feed("بھوسہ","Wheat straw",1,90,3.5,42,78,50,40,1.5,40,22,true)]),
+      feed("توڑی (بھوسہ)","Wheat straw (toori)",1,90,3.5,42,78,50,40,1.5,40,22,true),
+      {...feed("سبز چارہ (برسیم)","Green fodder (berseem)",0,15,20,62,40,0,0,0,6,65,true),adf:null,cf:null,fat:null},
+      {...feed("ونڈا","Wanda (concentrate)",0,90,16,72,30,0,0,0,95,40),adf:null,cf:null,fat:null}]),
     feed("مکئی دانہ","Maize grain",batch?20:2,89,9,88,11,4,2,4,75,batch?65:40),
     feed("چوکر","Wheat bran",batch?12:1,89,16,70,42,13,11,4,85,batch?45:30),
     feed("سویا کھل","Soybean meal",batch?8:0.7,90,46,82,13,9,6,2,155,batch?30:20),
@@ -51,7 +53,13 @@ export function HerdPlanner({kind,lang,title}:{kind:Kind;lang:Lang;title:string}
   const [v,setV]=useState(init);
   const [breed,setBreed]=useState(0),[first,setFirst]=useState(false);
   const [stage,setStage]=useState(1),[status,setStatus]=useState(0);
-  const [rows,setRows]=useState(()=>samples(batch,ur));
+  const [rows,setRows]=useState(()=>samples(batch,ur).map((line,i)=>{
+    if(batch||i>3)return line;
+    const item=feeds.find(f=>f.id===["silage","toori","berseem","dairy-feed"][i]);
+    if(!item||item.soon||!item.dm||!item.cp||!item.tdn||!item.ndf)return line;
+    return {...line,dm:item.dm,cp:item.cp,tdn:item.tdn,ndf:item.ndf,
+      adf:item.adf??null,cf:item.cf??null,fat:item.fat??null,price:item.price||line.price};
+  }));
   const [undo,setUndo]=useState<Line[]|null>(null);
   const [message,setMessage]=useState("");
   const [pick,setPick]=useState("");

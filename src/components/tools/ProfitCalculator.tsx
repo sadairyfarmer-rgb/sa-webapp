@@ -13,7 +13,7 @@ import { inputClass, num } from "./ui";
 const KEY = "sa-profit-v1";
 const DAYS = 30;
 type State = Record<
-  "animals" | "milk" | "rate" | "conc" | "bag" | "green" | "greenRate" | "straw" | "strawRate" | "labour" | "vet" | "power" | "other",
+  "animals" | "milk" | "rate" | "conc" | "bag" | "green" | "greenRate" | "straw" | "strawRate" | "silage" | "silageRate" | "labour" | "vet" | "power" | "other",
   string
 >;
 
@@ -34,6 +34,8 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
     bag: String(bagPrice),
     green: "",
     greenRate: price("berseem"),
+    silage: "",
+    silageRate: price("silage"),
     straw: "",
     strawRate: price("toori"),
     labour: "",
@@ -62,8 +64,10 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
   const income = litres * num(s.rate);
   const feedCost = n * num(s.conc) * (num(s.bag) / 40) * DAYS;
   const fodderCost = n * (num(s.green) * num(s.greenRate) + num(s.straw) * num(s.strawRate)) * DAYS;
+  const silageCost = n * num(s.silage) * num(s.silageRate) * DAYS;
+  const silageLabel = lang==="ur"?"سائلج":"Silage";
   const otherCost = num(s.labour) + num(s.vet) + num(s.power) + num(s.other);
-  const total = feedCost + fodderCost + otherCost;
+  const total = feedCost + fodderCost + silageCost + otherCost;
   const profit = income - total;
   const ready = income > 0 || total > 0;
   const up = profit >= 0;
@@ -72,6 +76,7 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
     `*SA Dairies & Feeds | ${t.msg}*`,
     `${t.animals}: ${n} · ${t.milk}: ${num(s.milk)} · ${t.rate}: ${num(s.rate)}`,
     `${t.income}: ${rs(income)}`,
+    num(s.silage) ? `${silageLabel} · ${num(s.silage)} kg × ${n} × ${DAYS} × Rs ${num(s.silageRate)} = ${rs(silageCost)}` : "",
     `${t.totalCost}: ${rs(total)}`,
     `${up ? t.profit : t.loss}: ${rs(profit)}`,
     litres ? `${t.perLitre}: ${rs(total / litres)}` : "",
@@ -83,6 +88,7 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
     { l: t.income, v: income, tone: "text-st-primary-c" },
     { l: t.feedCost, v: -feedCost },
     { l: t.fodderCost, v: -fodderCost },
+    { l: silageLabel, v: -silageCost },
     { l: t.otherCost, v: -otherCost },
   ];
 
@@ -110,6 +116,8 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
               <F label={t.greenRate} value={s.greenRate} onChange={set("greenRate")} suffix="Rs" />
               <F label={t.straw} value={s.straw} onChange={set("straw")} suffix="kg" />
               <F label={t.strawRate} value={s.strawRate} onChange={set("strawRate")} suffix="Rs" />
+              <F label={lang==="ur"?"سائلج (کلو)":"Silage (kg)"} value={s.silage} onChange={set("silage")} suffix="kg" />
+              <F label={lang==="ur"?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} onChange={set("silageRate")} suffix="Rs" />
             </Group>
             <Group title={t.monthly}>
               <F label={t.labour} value={s.labour} onChange={set("labour")} suffix="Rs" />

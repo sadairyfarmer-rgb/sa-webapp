@@ -14,9 +14,9 @@ import { QURBANI_TEXT } from "@/lib/young-stock-text";
 // fodder split and the cost. Formulas: lib/young-stock.ts.
 
 
-type State = { bw: string; target: string; days: string; wandaKg: string; wandaRate: string; fodderRate: string };
+type State = { bw: string; target: string; days: string; wandaKg: string; wandaRate: string; fodderRate: string; green:string; straw:string; silage:string; strawRate:string; silageRate:string };
 const KEY = "sa-qurbani-v1";
-const START: State = { bw: "", target: "", days: "", wandaKg: "", wandaRate: "", fodderRate: "" };
+const START: State = { bw: "", target: "", days: "", wandaKg: "", wandaRate: "", fodderRate: "", green:"", straw:"", silage:"", strawRate:"", silageRate:"" };
 const nf = (v: number, d = 1) => v.toLocaleString("en-PK", { maximumFractionDigits: d });
 // The 3D animal loads only in the browser (three.js + a 2–5 MB model).
 const AnimalViewer = dynamic(() => import("./AnimalViewer"), { ssr: false });
@@ -74,8 +74,20 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
   const wandaKg = s.wandaKg !== "" ? num(s.wandaKg) : Math.round(midWanda * 10) / 10;
   const wandaRate = s.wandaRate !== "" ? num(s.wandaRate) : defWandaRate;
   const fodderRate = s.fodderRate !== "" ? num(s.fodderRate) : defFodderRate;
-  const fodderKg = n ? Math.max(0, n.dmi - wandaKg * wandaDm) / fodderDm : 0;
-  const costDay = wandaKg * wandaRate + fodderKg * fodderRate;
+  const straw = feeds.find(f=>f.id==="toori");
+  const silage = feeds.find(f=>f.id==="silage");
+  const strawKg = num(s.straw), silageKg = num(s.silage);
+  const strawRate = s.strawRate==="" ? (straw?.price??0) : num(s.strawRate);
+  const silageRate = s.silageRate==="" ? (silage?.price??0) : num(s.silageRate);
+  const fixedDm = wandaKg*wandaDm + strawKg*(straw?.dm||90)/100 + silageKg*(silage?.dm||30)/100;
+  const autoGreen = n ? Math.max(0,n.dmi-fixedDm)/fodderDm : 0;
+  const fodderKg = s.green==="" ? autoGreen : num(s.green);
+  const actualDm = fixedDm + fodderKg*fodderDm;
+  const delta = actualDm - (n?.dmi??0);
+  const costDay = wandaKg*wandaRate + fodderKg*fodderRate + strawKg*strawRate + silageKg*silageRate;
+  const ur=lang==="ur";
+  const labels = ur ? ["سبز چارہ","توڑی (بھوسہ)","سائلج","راشن کا خشک مادہ","ہدف سے زائد","ہدف سے کم"] :
+    ["Green fodder","Wheat straw (toori)","Silage","Actual ration DM","Above DM target","Below DM target"];
 
   // 3D bull: today's weight, or the Eid target; empty boxes show the examples.
   const clampKg = (v: number) => Math.min(VIEW_MAX, Math.max(VIEW_MIN, v));
@@ -100,7 +112,9 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
         `${t.bw}: ${nf(bw)} kg → ${t.target}: ${nf(target)} kg · ${nf(days, 0)} ${lang === "ur" ? "دن" : "days"}`,
         `${t.gain}: ${nf(n.gain, 2)} kg`,
         `${t.dm}: ${nf(n.dmi)} kg · ${t.cp}: ${n.cpPct}% · ${n.tdn === null ? "" : `TDN ${nf(n.tdn)}% · ME ${nf(n.meKcal!, 0)} kcal/kg`}`,
-        `${t.wandaKg}: ${nf(wandaKg)} kg · ${t.fodder}: ${nf(fodderKg)} kg`,
+        `${t.wandaKg}: ${nf(wandaKg)} kg · ${labels[0]}: ${nf(fodderKg,2)} kg`,
+        `${labels[1]}: ${nf(strawKg,2)} kg · ${labels[2]}: ${nf(silageKg,2)} kg`,
+        `${labels[3]}: ${nf(actualDm,2)} kg`,
         `${t.perDay}: ${formatRs(Math.round(costDay))} · ${t.toEid}: ${formatRs(Math.round(costDay * days))}`,
       ].join("\n")
     : "";
@@ -178,11 +192,17 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
             <NumberField label={t.target} value={s.target} onChange={(v) => update({ target: v })} placeholder="320" suffix="kg" />
             <NumberField label={t.days} value={s.days} onChange={(v) => update({ days: v })} placeholder="90" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <NumberField label={t.wandaKg} value={s.wandaKg !== "" ? s.wandaKg : wandaKg ? String(wandaKg) : ""} onChange={(v) => update({ wandaKg: v })} suffix="kg" />
             <NumberField label={t.wandaRate} value={s.wandaRate !== "" ? s.wandaRate : defWandaRate ? String(Math.round(defWandaRate * 100) / 100) : ""} onChange={(v) => update({ wandaRate: v })} suffix="Rs" />
+            <NumberField label={labels[0]} value={s.green} placeholder={String(+autoGreen.toFixed(2))} onChange={green=>update({green})} suffix="kg" />
             <NumberField label={t.fodderRate} value={s.fodderRate !== "" ? s.fodderRate : defFodderRate ? String(defFodderRate) : ""} onChange={(v) => update({ fodderRate: v })} suffix="Rs" />
+            <NumberField label={labels[1]} value={s.straw} placeholder="0" onChange={straw=>update({straw})} suffix="kg" />
+            <NumberField label={ur?"توڑی (روپے فی کلو)":"Straw (Rs/kg)"} value={s.strawRate} placeholder={String(strawRate)} onChange={strawRate=>update({strawRate})} suffix="Rs" />
+            <NumberField label={labels[2]} value={s.silage} placeholder="0" onChange={silage=>update({silage})} suffix="kg" />
+            <NumberField label={ur?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} placeholder={String(silageRate)} onChange={silageRate=>update({silageRate})} suffix="Rs" />
           </div>
+          <p className="text-sm leading-loose text-st-variant">{ur?"سبز چارہ خالی چھوڑیں تو باقی خشک مادے سے مقدار خود نکلے گی۔ سبز چارہ استعمال نہیں کرتے تو 0 لکھیں۔":"Leave green fodder blank to fill the remaining dry matter. Enter 0 for none."}</p>
           <p className="text-xs text-st-variant ur-tight">{t.rules}</p>
         </div>
 
@@ -227,7 +247,11 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
                     <dl className="mt-2">
                       <ResultRow label={t.wandaRange} value={`${nf(n.wandaKg[0])}–${nf(n.wandaKg[1])} kg`} />
                       <ResultRow label={t.wandaKg} value={`${nf(wandaKg)} kg`} />
-                      <ResultRow label={t.fodder} value={`${nf(fodderKg)} kg`} />
+                      <ResultRow label={labels[0]} value={`${nf(fodderKg,2)} kg`} />
+                      <ResultRow label={labels[1]} value={`${nf(strawKg,2)} kg`} />
+                      <ResultRow label={labels[2]} value={`${nf(silageKg,2)} kg`} />
+                      <ResultRow label={labels[3]} value={`${nf(actualDm,2)} kg`} />
+                      {Math.abs(delta)>.005 && <ResultRow label={labels[delta>0?4:5]} value={`${nf(Math.abs(delta),2)} kg`} strong />}
                       <ResultRow label={t.perDay} value={formatRs(Math.round(costDay))} />
                       <ResultRow label={t.toEid} value={formatRs(Math.round(costDay * days))} strong />
                     </dl>
