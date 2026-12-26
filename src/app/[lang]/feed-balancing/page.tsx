@@ -5,6 +5,7 @@ import { jakarta } from "@/lib/fonts";
 import { isLang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
 import { TOOLS_TEXT } from "@/lib/tools-text";
+import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { FeedBalancer } from "@/components/tools/FeedBalancer";
 import { ToolGuide } from "@/components/ToolGuide";
@@ -44,6 +45,7 @@ export default async function FeedBalancingPage({ params }: { params: Promise<{ 
         </div>
         <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-14 sm:px-6`}>
           <FeedBalancer lang={lang} standalone />
+          <ShopLink lang={lang} />
           <ToolGuide lang={lang} tool="balance" />
         </div>
         <ResearchLinks lang={lang} tool="feed-balancing" />

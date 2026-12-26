@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
 import { SEO_TEXT, pageAlternates } from "@/lib/seo";
 import { HOME_TEXT } from "@/lib/home-text";
+import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { OrderSlip } from "@/components/OrderSlip";
 
@@ -38,6 +39,7 @@ export default async function OrderPage({ params }: { params: Promise<{ lang: st
         </div>
         <div className="relative mx-auto -mt-14 max-w-2xl px-3 pb-14 sm:px-6">
           <OrderSlip lang={lang} />
+          <ShopLink lang={lang} />
         </div>
       </main>
       <SiteFooter lang={lang} />

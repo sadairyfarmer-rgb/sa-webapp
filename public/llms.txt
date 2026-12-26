@@ -20,6 +20,10 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 
 Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.com/ur/rates. Rates can change daily; customers confirm on WhatsApp before ordering.
 
+## Feed and farm shop
+- [Urdu catalogue](https://sadairies.com/ur/shop) | [English catalogue](https://sadairies.com/en/shop)
+- Compare 45 items in Bhains Colony, Karachi. Cash rates are dated references from [AB Trader](https://abtrader.pk/rates). Cite the date and sale unit shown on the page. Missing prices require a quote. SA Dairies confirms final prices, stock and delivery via WhatsApp. The shop is separate from the SA product rate list.
+
 ## Free Dairy Farming Tools
 - **Feed balancing calculator (https://sadairies.com/en/feed-balancing, Urdu: https://sadairies.com/ur/feed-balancing):** Enter the number of buffaloes and cows, milk per animal and cream; shows the daily need of the farm's average animal (DM, CP, TDN, ME, NDF, ADF, fat), checks a ration with donut and pie charts and finds the cheapest ration. Buffalo dry matter rises with milk: 13.65 kg at 550 kg and 7.7 litres (2023 Sindh Kundi buffalo trial) plus 0.688 kg per extra kg of 6% fat-corrected milk, buffalo TDN and protein from Paul, Mandal & Pathak 2002 (protein at least 12%); desi cow dry matter 2.5% of body weight + 0.1 × milk, NRC energy, protein 13–17.5% by milk.
 - **HF cow feed balancing (https://sadairies.com/en/hf-feed-balancing, Urdu: https://sadairies.com/ur/hf-feed-balancing):** Ration calculator for Holstein Friesian cows. Dry matter from the NASEM 2021 equation (de Souza et al. 2019) using body weight, milk fat and protein, body condition, first calver and days since calving; energy NRC 2001; protein 15–18% by milk. Example: a 600 kg HF cow giving 25 litres needs about 20 kg dry matter at day 70.

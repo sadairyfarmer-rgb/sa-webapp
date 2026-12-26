@@ -8,6 +8,7 @@ import {directory,hub,isNew,route} from "@/lib/livestock";
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
+  { path: "/shop", priority: 0.9, changeFrequency: "weekly" },
   { path: "/rates", priority: 0.9, changeFrequency: "daily" },
   { path: "/order", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools", priority: 0.9, changeFrequency: "weekly" },

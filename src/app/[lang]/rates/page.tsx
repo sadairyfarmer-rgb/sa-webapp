@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
+import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PrintButton } from "@/components/PrintButton";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -49,6 +50,7 @@ export default async function RatesPage({ params }: { params: Promise<{ lang: st
       </div>
       <Ticker lang={lang} />
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 sm:px-6">
+        <ShopLink lang={lang} />
         <table className="mt-6 w-full border-collapse text-start">
           <thead>
             <tr className="border-b-2 border-ink text-sm text-muted">

@@ -22,6 +22,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   const links = [
     { href: `/${lang}`, label: h.menu.home },
     { href: `/${lang}#products`, label: t.nav.products },
+    { href: `/${lang}/shop`, label: lang === "ur" ? "دکان" : "Shop" },
     { href: `/${lang}/order`, label: h.menu.order },
     { href: `/${lang}/rates`, label: t.nav.rates },
     { href: `/${lang}/livestock-calculators`, label: lang==="ur"?"بڑے جانوروں کے 11 کیلکولیٹر":"11 cattle calculators" },
@@ -43,10 +44,10 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   // Desktop: a short row (direct links + Tools ▾ / More ▾) so the header never
   // grows wider than the screen. The phone menu keeps the full list above.
   const L = (href: string) => links.find((l) => l.href === `/${lang}${href}`)!;
-  const direct = [L("/rates"), L("/order"), L("/feed-balancing"), L("/farm-cost")];
-  const directEnd = [L("/bhains-colony"), L("/feed-journey")];
+  const direct = [L("/shop"), L("/rates"), L("/order"), L("/feed-balancing"), L("/farm-cost")];
+  const directEnd = [L("/bhains-colony")];
   const toolsMenu = [L("/livestock-calculators"), L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/goat-kids"), L("/goat-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ur" ? "تمام ٹولز" : "All tools" }];
-  const moreMenu = [L("#products"), L("/lab-report"), L("/blog"), L("#contact")];
+  const moreMenu = [L("#products"), L("/feed-journey"), L("/lab-report"), L("/blog"), L("#contact")];
   const navLink = "whitespace-nowrap rounded-full px-2.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5";
   return (
     <header className="no-print sticky top-0 z-30 bg-cc-cream/85 backdrop-blur-md">

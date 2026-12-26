@@ -55,7 +55,7 @@ export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string
   // The product order bar already has WhatsApp; on the feed journey the button would cover the step controls.
   const onProduct = path.includes("/products/") || path.endsWith("/feed-journey");
   // The 3D feed journey is a full-screen page with its own controls at the bottom.
-  if (path.endsWith("/feed-journey")) return null;
+  if (path.endsWith("/feed-journey") || path.endsWith("/shop")) return null;
   const items = [
     { key: "home", href: `/${lang}`, label: t.home, active: path === `/${lang}` },
     { key: "balance", href: `/${lang}/feed-balancing`, label: t.balance, active: path === `/${lang}/feed-balancing` },

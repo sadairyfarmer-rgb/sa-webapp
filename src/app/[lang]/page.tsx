@@ -7,6 +7,7 @@ import { getCatalog } from "@/lib/catalog";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import { ProductCards } from "@/components/ProductCards";
 import { BoriDrop } from "@/components/BoriDrop";
+import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 import { HeroVideo } from "@/components/HeroVideo";
@@ -142,6 +143,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </div>
             <div className="mt-5">
               <ProductCards lang={lang} />
+              <ShopLink lang={lang} />
             </div>
           </div>
         </section>
