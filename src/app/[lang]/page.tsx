@@ -7,7 +7,8 @@ import { getCatalog } from "@/lib/catalog";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import { ProductCards } from "@/components/ProductCards";
 import { BoriDrop } from "@/components/BoriDrop";
-import { ShopLink } from "@/components/ShopLink";
+import { ArrowRight, Store } from "lucide-react";
+import { stock } from "@/lib/feed-shop";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 import { HeroVideo } from "@/components/HeroVideo";
@@ -46,6 +47,20 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <SiteHeader lang={lang} />
 
       <main>
+        <div className="no-print px-3 pb-2 pt-1.5 sm:px-6">
+          <Link
+            href={`/${lang}/shop`}
+            className="group mx-auto flex min-h-16 max-w-6xl items-center justify-center gap-3 rounded-2xl bg-cc-yellow px-3 py-2 text-center font-bold text-cc-green transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-5 sm:text-xl"
+          >
+            <Store aria-hidden size={24} className="shrink-0" />
+            <span className="leading-loose">
+              {lang === "ur" ? `تمام ${stock.length} آئٹمز کے ریٹ دیکھیں اور آرڈر دیں`
+                : lang === "ar" ? `تصفّح أسعار الأصناف الـ${stock.length} واطلب الآن`
+                : `View prices and order all ${stock.length} items`}
+            </span>
+            <ArrowRight aria-hidden size={22} className="shrink-0 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          </Link>
+        </div>
         {/* HERO */}
         <section className="px-3 pt-1.5 sm:px-6">
           <div className="card-in relative isolate mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] text-white lg:rounded-[2.25rem]">
@@ -143,7 +158,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </div>
             <div className="mt-5">
               <ProductCards lang={lang} />
-              <ShopLink lang={lang} />
             </div>
           </div>
         </section>
