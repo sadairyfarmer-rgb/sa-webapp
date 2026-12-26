@@ -1,3 +1,5 @@
+import { directory, route } from "@/lib/livestock";
+import { searchCopy } from "@/lib/calculator-search";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -63,6 +65,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   if (!isLang(lang)) notFound();
   const post = getBlogPost(slug, lang);
   if (!post) notFound();
+  const calculators = directory.filter(([id])=>searchCopy[id].blogs.includes(slug));
   const urdu = !!post.guide && lang === "ur";
   const t = BLOG_TEXT[lang];
 
@@ -167,6 +170,10 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             </section>
           )}
         </article>
+        {calculators.length>0 && <nav dir={lang==="ur"?"rtl":"ltr"} className="mt-6 grid gap-3 rounded-3xl bg-cc-mint p-6 text-cc-green">
+          <h2 className="text-xl font-bold leading-loose">{lang==="ur"?"اپنے جانور کا حساب لگائیں":"Calculate with your own figures"}</h2>
+          {calculators.map(([id])=><Link key={id} href={`/${lang}${route(id)}`} className="font-bold leading-loose underline underline-offset-4">{searchCopy[id][lang].title}</Link>)}
+        </nav>}
 
         <section className="mt-8 rounded-[1.75rem] bg-cc-green p-6 text-white sm:p-8">
           <h2 className="text-2xl font-bold sm:text-3xl">{t.ctaTitle}</h2>

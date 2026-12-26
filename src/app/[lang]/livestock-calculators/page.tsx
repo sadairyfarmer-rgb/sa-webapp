@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Beef, Scale, Sprout, Milk, Factory, ArrowUpRight } from "lucide-react";
@@ -10,9 +11,14 @@ import { ToolPageHero } from "@/components/tools/ToolPage";
 type Props = { params: Promise<{ lang: string }> };
 const titles = { ur: "بڑے جانوروں کے 11 کیلکولیٹر", en: "11 cattle & buffalo calculators" };
 
+const descriptions = {
+  ur:"قربانی، بچھڑے، ہیفر، دودھ والی گائے اور بھینس کے لیے خوراک منتخب کریں۔ ونڈا، توڑی، سائلج اور سبز چارے کا بجٹ پاکستانی روپے میں دیکھیں۔",
+  en:"Choose from 11 cattle and buffalo calculators for Pakistan. Plan calf growth, dairy rations, Qurbani feed and wanda costs in rupees."
+};
+
 export async function generateMetadata({params}:Props){
   const {lang}=await params;
-  if(isLang(lang)) return {title:titles[lang], alternates:pageAlternates(lang,hub)};
+  if(isLang(lang)) return {title:titles[lang], description:descriptions[lang], alternates:pageAlternates(lang,hub)};
 }
 
 export default async function Livestock({params}:Props){
@@ -20,9 +26,13 @@ export default async function Livestock({params}:Props){
   if(!isLang(lang)) notFound();
   const ur=lang==="ur";
   return <div className="bg-cc-cream text-cc-green">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
+      "@context":"https://schema.org","@type":"ItemList",name:titles[lang],numberOfItems:directory.length,
+      itemListElement:directory.map(([id,u,e],i)=>({"@type":"ListItem",position:i+1,name:ur?u:e,url:`${SITE_URL}/${lang}${route(id)}`}))
+    })}}/>
     <SiteHeader lang={lang} path={hub}/>
     <main>
-      <ToolPageHero title={titles[lang]} lead={ur?"جانور اور مقصد منتخب کریں۔ خوراک، وزن اور خرچ کا حساب ایک جگہ کریں۔":"Choose an animal or task to plan feed, growth and cost."}/>
+      <ToolPageHero title={titles[lang]} lead={descriptions[lang]}/>
       <div className="relative mx-auto -mt-14 max-w-6xl px-5 pb-16 sm:px-10">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {directory.map(([id,u,e,s,d],i)=>{

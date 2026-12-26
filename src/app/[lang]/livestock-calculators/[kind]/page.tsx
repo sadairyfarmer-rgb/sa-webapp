@@ -5,9 +5,10 @@ import { directory, hub, route, isNew } from "@/lib/livestock";
 import { pageAlternates } from "@/lib/seo";
 import { jakarta } from "@/lib/fonts";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
-import { ToolPageHero } from "@/components/tools/ToolPage";
+import { ToolPageHero, toolPageJsonLd } from "@/components/tools/ToolPage";
 import { HerdPlanner } from "@/components/tools/HerdPlanner";
-import { ResearchLinks } from "@/components/ResearchLinks";
+import { searchCopy } from "@/lib/calculator-search";
+import { CalculatorExample } from "@/components/CalculatorExample";
 
 type Props = { params: Promise<{ lang:string; kind:string }> };
 export const dynamicParams=false;
@@ -18,16 +19,19 @@ async function readPage({params}:Props){
   const {lang,kind}=await params;
   const item=directory.find(([id])=>id===kind&&isNew(id));
   if(!isLang(lang)||!item) notFound();
-  const [id,ur,en,u,e,tool]=item;
-  return {lang,id,tool,path:route(id),title:lang==="ur"?ur:en,lead:lang==="ur"?u:e};
+  const [id]=item;
+  const {title,desc:lead}=searchCopy[id][lang];
+  return {lang,id,path:route(id),title,lead};
 }
 export async function generateMetadata(props:Props){
   const {lang,path,title,lead}=await readPage(props);
-  return {title:title+(lang==="ur"?" کیلکولیٹر":" calculator"),description:lead,alternates:pageAlternates(lang,path)};
+  return {title,description:lead,alternates:pageAlternates(lang,path)};
 }
 export default async function Page(props:Props){
-  const {lang,id,tool,path,title,lead}=await readPage(props);
+  const {lang,id,path,title,lead}=await readPage(props);
+  const jsonLd=toolPageJsonLd({lang,path,name:title,desc:lead,crumb:title});
   return <div className="bg-cc-cream">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
     <SiteHeader lang={lang} path={path}/>
     <main>
       <ToolPageHero title={title} lead={lead}/>
@@ -37,7 +41,7 @@ export default async function Page(props:Props){
           <HerdPlanner key={id} kind={id} lang={lang} title={title}/>
         </div>
       </div>
-      <ResearchLinks lang={lang} tool={tool}/>
+      <CalculatorExample lang={lang} id={id}/>
     </main>
     <SiteFooter lang={lang}/>
   </div>;
