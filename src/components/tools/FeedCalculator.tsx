@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { PRODUCTS, formatRs, whatsappLink, type PublicLang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, Segmented, ToolFrame, num } from "./ui";
@@ -9,7 +9,7 @@ import { useCatalog, useSettings } from "../CatalogProvider";
 
 const BAG_KG = 40;
 
-export function FeedCalculator({ lang }: { lang: Lang }) {
+export function FeedCalculator({ lang }: { lang: PublicLang }) {
   const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang];
   const bagProducts = useCatalog().products.filter((p) => p.kind === "bag");

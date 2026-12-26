@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { guides } from "@/lib/livestock-guides";
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 
-export function ResearchLinks({ lang, tool }: { lang: Lang; tool: string }) {
+export function ResearchLinks({ lang, tool }: { lang: PublicLang; tool: string }) {
   const related = guides.filter((guide) => guide.tool === tool);
   if (!related.length) return null;
   return (
     <aside className="no-print mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-      <h2 className="mb-4 text-xl font-bold text-cc-green">{lang === "ur" ? "اس حساب کو سمجھیں" : "How to use these figures"}</h2>
+      <h2 className="mb-4 text-xl font-bold text-cc-green">{lang === "ar" ? "طريقة استخدام الأرقام" : lang === "ur" ? "اس حساب کو سمجھیں" : "How to use these figures"}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {related.map((g) => (
           <Link key={g.slug} href={`/${lang}/blog/${g.slug}`}

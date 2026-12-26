@@ -1,10 +1,12 @@
 // Single source of truth for business facts, products and UI text.
 // Phase 2 moves products and rates into Supabase so the owner can edit them.
 
-export const LANGS = ["ur", "en"] as const;
-export type Lang = (typeof LANGS)[number];
+export const LANGS = ["ur", "en", "ar"] as const;
+export type Lang = "ur" | "en";
+export type AdminLang = Lang;
+export type PublicLang = (typeof LANGS)[number];
 
-export function isLang(value: string): value is Lang {
+export function isLang(value: string): value is PublicLang {
   return (LANGS as readonly string[]).includes(value);
 }
 
@@ -13,20 +15,20 @@ export const BUSINESS = {
   phoneDisplay: "0321-3751175",
   phoneTel: "+923213751175",
   whatsapp: "923213751175",
-  city: { ur: "کراچی", en: "Karachi" },
+  city: { ur: "کراچی", ar: "كراتشي", en: "Karachi" },
 };
 
 export const PRODUCT_KINDS = ["bag", "mat", "other"] as const;
 export type ProductKind = (typeof PRODUCT_KINDS)[number];
-export type ProductSpec = { label: { ur: string; en: string }; value: string };
+export type ProductSpec = { label: Record<AdminLang, string> & { ar?: string }; value: string };
 
 export type Product = {
   id: string;
   price: number; // PKR per unit
-  unit: { ur: string; en: string };
-  name: { ur: string; en: string };
-  purpose: { ur: string; en: string };
-  description: { ur: string; en: string };
+  unit: Record<PublicLang, string>;
+  name: Record<PublicLang, string>;
+  purpose: Record<PublicLang, string>;
+  description: Record<PublicLang, string>;
   specs: ProductSpec[];
   kind: ProductKind;
   /** kg per unit, for the per-kg price (bags only) */
@@ -45,14 +47,15 @@ export const PRODUCTS: Product[] = [
   {
     id: "dairy-feed",
     price: 3700,
-    unit: { ur: "بوری", en: "bag" },
-    name: { ur: "ایس اے ڈیری فیڈ", en: "SA Dairy Feed" },
-    purpose: { ur: "دودھ میں اضافہ", en: "More milk" },
+    unit: { ur: "بوری", ar: "كيس", en: "bag" },
+    name: { ur: "ایس اے ڈیری فیڈ", ar: "علف إس إيه للأبقار الحلوب", en: "SA Dairy Feed" },
+    purpose: { ur: "دودھ میں اضافہ", ar: "إنتاج الحليب", en: "More milk" },
     description: {
       ur: "دودھ کی مقدار بڑھانے کے لیے تیار کردہ متوازن خوراک، روزانہ استعمال کے لیے موزوں۔",
+      ar: "علف متوازن للاستخدام اليومي لدعم إنتاج الحليب.",
       en: "A balanced feed made to raise milk yield, suitable for daily use.",
     },
-    specs: [{ label: { ur: "وزن", en: "Weight" }, value: "40 kg" }],
+    specs: [{ label: { ur: "وزن", ar: "الوزن", en: "Weight" }, value: "40 kg" }],
     kind: "bag",
     kg: 40,
     photo: "/products/dairy-feed-cutout.webp",
@@ -61,14 +64,15 @@ export const PRODUCTS: Product[] = [
   {
     id: "fatty-fat",
     price: 3600,
-    unit: { ur: "بوری", en: "bag" },
-    name: { ur: "فیٹی فیٹ", en: "Fatty Fat" },
-    purpose: { ur: "وزن / گوشت میں اضافہ", en: "Weight and meat gain" },
+    unit: { ur: "بوری", ar: "كيس", en: "bag" },
+    name: { ur: "فیٹی فیٹ", ar: "فيتي فات", en: "Fatty Fat" },
+    purpose: { ur: "وزن / گوشت میں اضافہ", ar: "التسمين وزيادة الوزن", en: "Weight and meat gain" },
     description: {
       ur: "مویشیوں کا وزن اور گوشت بڑھانے کے لیے خصوصی فیڈ سپلیمنٹ۔",
+      ar: "مكمل علفي مخصص لتسمين الماشية وزيادة الوزن.",
       en: "A special feed supplement to build weight and meat on your animals.",
     },
-    specs: [{ label: { ur: "وزن", en: "Weight" }, value: "40 kg" }],
+    specs: [{ label: { ur: "وزن", ar: "الوزن", en: "Weight" }, value: "40 kg" }],
     kind: "bag",
     kg: 40,
     photo: "/products/fatty-fat-cutout.webp",
@@ -76,18 +80,19 @@ export const PRODUCTS: Product[] = [
   {
     id: "cow-mat",
     price: 4800,
-    unit: { ur: "عدد", en: "piece" },
-    name: { ur: "کاؤ میٹ", en: "Cow Mat" },
-    purpose: { ur: "فارم کا فرش", en: "Barn flooring" },
+    unit: { ur: "عدد", ar: "قطعة", en: "piece" },
+    name: { ur: "کاؤ میٹ", ar: "حصيرة الأبقار", en: "Cow Mat" },
+    purpose: { ur: "فارم کا فرش", ar: "أرضية الحظيرة", en: "Barn flooring" },
     description: {
       ur: "فارم کے فرش کے لیے مضبوط اور دیرپا ربڑ میٹ، جانوروں کے آرام کے لیے بہترین۔",
+      ar: "حصيرة مطاطية قوية ومتينة لراحة الحيوانات في الحظيرة.",
       en: "A strong, long-lasting rubber mat for the barn floor, made for animal comfort.",
     },
     specs: [
-      { label: { ur: "موٹائی", en: "Thickness" }, value: "44–46 mm" },
-      { label: { ur: "سائز", en: "Size" }, value: "6.5 × 4 ft" },
-      { label: { ur: "وزن برداشت", en: "Carries" }, value: "800 kg" },
-      { label: { ur: "میٹ کا وزن", en: "Mat weight" }, value: "13–15 kg" },
+      { label: { ur: "موٹائی", ar: "السماكة", en: "Thickness" }, value: "44–46 mm" },
+      { label: { ur: "سائز", ar: "المقاس", en: "Size" }, value: "6.5 × 4 ft" },
+      { label: { ur: "وزن برداشت", ar: "الحمولة", en: "Carries" }, value: "800 kg" },
+      { label: { ur: "میٹ کا وزن", ar: "وزن الحصيرة", en: "Mat weight" }, value: "13–15 kg" },
     ],
     kind: "mat",
   },
@@ -103,22 +108,22 @@ export type Settings = {
   phoneDisplay: string; // as shown, e.g. 0321-3751175
   phoneTel: string; // for tel: links, e.g. +923213751175
   whatsapp: string; // for wa.me links, e.g. 923213751175
-  tickerTitle: { ur: string; en: string };
-  tickerText: { ur: string; en: string };
-  address: { ur: string; en: string };
-  hours: { ur: string; en: string };
-  notice: { on: boolean; text: { ur: string; en: string } };
+  tickerTitle: Record<PublicLang, string>;
+  tickerText: Record<PublicLang, string>;
+  address: Record<PublicLang, string>;
+  hours: Record<PublicLang, string>;
+  notice: { on: boolean; text: Record<PublicLang, string> };
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   phoneDisplay: BUSINESS.phoneDisplay,
   phoneTel: BUSINESS.phoneTel,
   whatsapp: BUSINESS.whatsapp,
-  tickerTitle: { ur: "", en: "" },
-  tickerText: { ur: "", en: "" },
-  address: { ur: "", en: "" },
-  hours: { ur: "", en: "" },
-  notice: { on: false, text: { ur: "", en: "" } },
+  tickerTitle: { ur: "", ar: "", en: "" },
+  tickerText: { ur: "", ar: "", en: "" },
+  address: { ur: "", ar: "", en: "" },
+  hours: { ur: "", ar: "", en: "" },
+  notice: { on: false, text: { ur: "", ar: "", en: "" } },
 };
 
 /** Pakistani number as typed (0321-3751175, +92 321 3751175, 923213751175)
@@ -233,6 +238,104 @@ const ur = {
   footer: { rights: "جملہ حقوق محفوظ ہیں" },
 };
 
+const ar: typeof ur = {
+  switchTo: "اللغة",
+  nav: { products: "المنتجات", rates: "الأسعار", contact: "اتصل بنا" },
+  whatsappCta: "راسلنا عبر واتساب",
+  hero: {
+    title: "شريكك في مزارع الألبان",
+    tagline: "أعلاف عالية الجودة وقطعان سليمة",
+    lead: "نقدم لمزارع الألبان أعلافًا لإنتاج الحليب والتسمين وحصائر متينة للأبقار. اطلب مباشرة عبر واتساب.",
+    call: "اتصل بنا",
+  },
+  slip: {
+    title: "طلبك",
+    qty: "الكمية",
+    less: "تقليل",
+    more: "زيادة",
+    total: "المجموع التقديري",
+    empty: "حدد الكمية لبدء الطلب",
+    name: "اسمك",
+    area: "المنطقة أو العنوان",
+    send: "إرسال الطلب عبر واتساب",
+    note: "نؤكد سعر اليوم وموعد التوصيل عبر واتساب. لا يتم الدفع على الموقع.",
+    msgHello: "السلام عليكم، أود طلب الأصناف التالية",
+    msgTotal: "المجموع التقديري",
+    msgName: "الاسم",
+    msgArea: "المنطقة",
+  },
+  products: {
+    title: "منتجاتنا",
+    lead: "لإنتاج الحليب وزيادة الوزن والعناية بمزرعتك.",
+    purpose: "الغرض",
+    per: "لكل",
+    details: "عرض التفاصيل",
+  },
+  product: {
+    all: "كل المنتجات",
+    todayRate: "سعر اليوم",
+    perKg: "للكيلوغرام",
+    total: "المجموع",
+    order: "اطلب الآن",
+    ring: "اطلب عبر واتساب",
+    others: "منتجات أخرى",
+    poster: "ملصق علف إس إيه",
+  },
+  steps: {
+    title: "طريقة الطلب",
+    items: [
+      "اختر الأصناف وحدد الكميات",
+      "أرسل الطلب عبر واتساب",
+      "نؤكد السعر ونوصّل إلى مزرعتك",
+    ],
+  },
+  why: {
+    title: "لماذا يثق بنا المربّون؟",
+    lead: "نعرف احتياجات مزارع الألبان اليومية.",
+    items: [
+      { t: "مكونات عالية الجودة", d: "خليط متوازن ومختبر في كل كيس." },
+      { t: "أسعار عادلة", d: "أسعار واضحة تتماشى مع السوق دون تكاليف خفية." },
+      { t: "موازنة مجانية للعليقة", d: "اعرف احتياجات حيواناتك اليومية والتركيبة الأقل تكلفة." },
+      { t: "التوصيل في الموعد", d: "توصيل سريع وموثوق." },
+    ],
+    // Buttons on the feed balancing card (item 3).
+    balance: { pk: "أبقار وجاموس باكستاني", hf: "أبقار هولشتاين" },
+  },
+  videos: {
+    title: "من المزرعة إليك",
+    lead: "تعرّف إلى أعلافنا ومصنعنا والمزارع التي تستخدم منتجاتنا.",
+    play: "تشغيل الفيديو",
+    clips: ["موعد التغذية", "في مصنع الأعلاف", "قصة علف إس إيه", "شهادة مربٍّ", "من المزرعة إلى المصنع"],
+  },
+  order: {
+    cta: "اطلب عبر واتساب",
+    msg: "السلام عليكم، أود طلب",
+  },
+  toolsBand: {
+    title: "احسب بنفسك",
+    lead: "حاسبات مجانية للعلف والحصائر ودخل الحليب والفواتير في مكان واحد.",
+    open: "افتح الأدوات",
+  },
+  contact: {
+    title: "تواصل معنا",
+    lead: "اسأل عن الأسعار أو اطلب أو استشرنا عبر واتساب أو الهاتف.",
+    phone: "الهاتف وواتساب",
+    city: "المدينة",
+  },
+  rates: {
+    title: "قائمة الأسعار",
+    lead: "قد تتغير الأسعار يوميًا. يرجى تأكيدها بالهاتف أو واتساب قبل الطلب.",
+    item: "الصنف",
+    unit: "الوحدة",
+    price: "السعر",
+    share: "مشاركة عبر واتساب",
+    print: "طباعة",
+    order: "اطلب الآن",
+    shareText: "إس إيه للألبان والأعلاف — قائمة الأسعار",
+  },
+  footer: { rights: "جميع الحقوق محفوظة" },
+};
+
 const en: typeof ur = {
   switchTo: "اردو",
   nav: { products: "Products", rates: "Rate list", contact: "Contact" },
@@ -331,9 +434,9 @@ const en: typeof ur = {
   footer: { rights: "All rights reserved" },
 };
 
-export const DICT: Record<Lang, typeof ur> = { ur, en };
+export const DICT: Record<PublicLang, typeof ur> = { ur, en, ar };
 export type Dict = typeof ur;
 
-export function dirOf(lang: Lang) {
-  return lang === "ur" ? "rtl" : "ltr";
+export function dirOf(lang: PublicLang) {
+  return lang === "en" ? "ltr" : "rtl";
 }

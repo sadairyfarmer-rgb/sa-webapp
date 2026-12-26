@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DICT, formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { DICT, formatRs, whatsappLink, type PublicLang } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { getCatalog } from "@/lib/catalog";
 import { ProductArt } from "./ProductArt";
@@ -8,7 +8,7 @@ import { WhatsAppIcon } from "./Icons";
 
 // Best-selling feeds: white cards on the oat-beige band, with the bag, the
 // rate, what the feed helps with, and two buttons.
-export async function ProductCards({ lang }: { lang: Lang }) {
+export async function ProductCards({ lang }: { lang: PublicLang }) {
   const t = DICT[lang];
   const h = HOME_TEXT[lang];
   const { products, settings } = await getCatalog();

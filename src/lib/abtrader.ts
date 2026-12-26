@@ -4,6 +4,7 @@
 // values win over the item's own values. If abtrader.pk cannot be reached,
 // the snapshot in abtrader-snapshot.ts is used, so the tools never break.
 
+import { arabicFeed } from "./feed-shop";
 import type { Feed } from "./nutrition";
 import { ABT_ITEMS, ABT_REPORTS } from "./abtrader-snapshot";
 
@@ -43,13 +44,13 @@ const SA_ID: Record<string, string> = { "sa-feed": "dairy-feed" };
 
 // Picker groups, in this order. "sa" = this company's own products.
 export const FEED_GROUPS = [
-  { id: "sa", ur: "ایس اے کی مصنوعات", en: "SA products" },
-  { id: "farm", ur: "اپنا چارہ", en: "Farm forage" },
-  { id: "pala", ur: "پالا اور فیڈ", en: "Pala & feed" },
-  { id: "grains", ur: "دانے اور خام مال", en: "Grains & raw materials" },
-  { id: "byproducts", ur: "چوکر اور چورے", en: "By-products & choras" },
-  { id: "protein", ur: "پروٹین میل اور کھل", en: "Protein meals & oil cakes" },
-  { id: "additives", ur: "سپلیمنٹ اور ایڈیٹوز", en: "Supplements & additives" },
+  { id: "sa", ur: "ایس اے کی مصنوعات", ar: "منتجات إس إيه", en: "SA products" },
+  { id: "farm", ur: "اپنا چارہ", ar: "أعلاف المزرعة", en: "Farm forage" },
+  { id: "pala", ur: "پالا اور فیڈ", ar: "العلف المركز", en: "Pala & feed" },
+  { id: "grains", ur: "دانے اور خام مال", ar: "الحبوب والمواد الخام", en: "Grains & raw materials" },
+  { id: "byproducts", ur: "چوکر اور چورے", ar: "النخالة والمنتجات الثانوية", en: "By-products & choras" },
+  { id: "protein", ur: "پروٹین میل اور کھل", ar: "الكسب ومصادر البروتين", en: "Protein meals & oil cakes" },
+  { id: "additives", ur: "سپلیمنٹ اور ایڈیٹوز", ar: "المكملات والإضافات", en: "Supplements & additives" },
 ] as const;
 
 const n = (v: unknown) => {
@@ -70,7 +71,7 @@ export function abtFeeds(items: AbtItem[], reports: AbtReport[]): Feed[] {
       return {
         id,
         cat: SA_ID[i.id] ? "sa" : i.cat,
-        name: { ur: i.ur || i.en, en: i.en || i.ur },
+        name: { ur: i.ur || i.en, ar: arabicFeed(i.id, i.en || i.ur), en: i.en || i.ur },
         dm: pick("dm"),
         cp: pick("cp"),
         tdn: pick("tdn"),
@@ -106,15 +107,15 @@ export async function getAbtrader(): Promise<{ items: AbtItem[]; reports: AbtRep
 
 // Farm forages (not sold in the shop): abtrader.pk's own defaults.
 export const FORAGES: Feed[] = [
-  { id: "berseem", cat: "farm", forage: true, name: { ur: "برسیم (ہرا)", en: "Berseem (green)" }, dm: 15, cp: 20, tdn: 62, ndf: 40, price: 6 },
-  { id: "silage", cat: "farm", forage: true, name: { ur: "مکئی کا سائیلج", en: "Maize silage" }, dm: 30, cp: 8, tdn: 68, ndf: 48, price: 9 },
-  { id: "jawar", cat: "farm", forage: true, name: { ur: "ہری مکئی / جوار", en: "Green maize / jowar" }, dm: 22, cp: 9, tdn: 60, ndf: 55, price: 6 },
-  { id: "toori", cat: "farm", forage: true, name: { ur: "توڑی (بھوسہ)", en: "Wheat straw (toori)" }, dm: 90, cp: 3.5, tdn: 42, ndf: 78, price: 30 },
+  { id: "berseem", cat: "farm", forage: true, name: { ur: "برسیم (ہرا)", ar: "برسيم أخضر", en: "Berseem (green)" }, dm: 15, cp: 20, tdn: 62, ndf: 40, price: 6 },
+  { id: "silage", cat: "farm", forage: true, name: { ur: "مکئی کا سائیلج", ar: "سيلاج الذرة", en: "Maize silage" }, dm: 30, cp: 8, tdn: 68, ndf: 48, price: 9 },
+  { id: "jawar", cat: "farm", forage: true, name: { ur: "ہری مکئی / جوار", ar: "ذرة خضراء أو سورغم", en: "Green maize / jowar" }, dm: 22, cp: 9, tdn: 60, ndf: 55, price: 6 },
+  { id: "toori", cat: "farm", forage: true, name: { ur: "توڑی (بھوسہ)", ar: "تبن القمح", en: "Wheat straw (toori)" }, dm: 90, cp: 3.5, tdn: 42, ndf: 78, price: 30 },
 ];
 
 // SA products not in the abtrader shop yet: shown, but waiting for a lab report.
 const SA_SOON: Feed[] = [
-  { id: "fatty-fat", cat: "sa", soon: true, name: { ur: "فیٹی فیٹ", en: "Fatty Fat" }, dm: 0, cp: 0, tdn: 0, ndf: 0, price: 90 },
+  { id: "fatty-fat", cat: "sa", soon: true, name: { ur: "فیٹی فیٹ", ar: "فيتي فات", en: "Fatty Fat" }, dm: 0, cp: 0, tdn: 0, ndf: 0, price: 90 },
 ];
 
 /** The whole balancing list: forages, abtrader items, then SA items still waiting. */

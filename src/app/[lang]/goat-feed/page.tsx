@@ -10,6 +10,7 @@ import { GoatPlanner } from "@/components/tools/GoatPlanner";
 const path = "/goat-feed";
 const copy = {
   ur: { title: "بکروں اور بکریوں کا راشن", lead: "فربہ کاری، دودھ کی آمدنی اور حمل کی غذائی ضرورت کا حساب کریں۔" },
+  ar: { title: "تخطيط تغذية الماعز", lead: "احسب زيادة الوزن وعائد الحليب واحتياجات التغذية في أواخر الحمل." },
   en: { title: "Goat feed planner", lead: "Plan weight gain, milk returns and late pregnancy nutrition." },
 };
 type Props = { params: Promise<{ lang: string }> };

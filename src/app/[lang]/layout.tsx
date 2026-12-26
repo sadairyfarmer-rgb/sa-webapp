@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Poppins, Noto_Nastaliq_Urdu } from "next/font/google";
+import { Poppins, Noto_Nastaliq_Urdu, Noto_Sans_Arabic } from "next/font/google";
 import { LANGS, dirOf, isLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { DEFAULT_OG_IMAGE, SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
@@ -21,6 +21,13 @@ const nastaliq = Noto_Nastaliq_Urdu({
   subsets: ["arabic"],
   variable: "--font-nastaliq",
   display: "swap",
+});
+
+const arabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  variable: "--font-arabic",
+  display: "swap",
+  preload: false,
 });
 
 export const dynamicParams = false;
@@ -55,8 +62,8 @@ export async function generateMetadata({
       title,
       description: seo.homeDesc,
       url: `/${lang}`,
-      locale: lang === "ur" ? "ur_PK" : "en_PK",
-      alternateLocale: lang === "ur" ? ["en_PK"] : ["ur_PK"],
+      locale: lang === "ar" ? "ar_AR" : lang === "ur" ? "ur_PK" : "en_PK",
+      alternateLocale: lang === "ar" ? ["ur_PK", "en_PK"] : [lang === "ur" ? "en_PK" : "ur_PK", "ar_AR"],
       images: [{ url: DEFAULT_OG_IMAGE, alt: "SA Dairies & Feeds" }],
     },
     twitter: {
@@ -99,7 +106,7 @@ export default async function LangLayout({
     <html
       lang={lang}
       dir={dirOf(lang)}
-      className={`${poppins.variable} ${nastaliq.variable}`}
+      className={`${poppins.variable} ${nastaliq.variable} ${arabic.variable}`}
     >
       <body className="min-h-dvh bg-paper pb-[calc(4.25rem+env(safe-area-inset-bottom))] antialiased lg:pb-0 print:pb-0">
         {catalog.settings.notice.on && catalog.settings.notice.text[lang] && (
@@ -109,7 +116,7 @@ export default async function LangLayout({
         )}
         <CatalogProvider value={catalog}>{children}</CatalogProvider>
         <MobileToolbar lang={lang} whatsapp={catalog.settings.whatsapp} />
-        <AppNotify lang={lang} />
+        {lang !== "ar" && <AppNotify lang={lang} />}
       </body>
     </html>
   );

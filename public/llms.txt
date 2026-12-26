@@ -1,8 +1,14 @@
 # SA Dairies & Feeds (ایس اے ڈیریز اینڈ فیڈز)
 
-> Dairy feed maker and supplier in Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi, Pakistan, with free bilingual (Urdu & English) dairy farming tools.
+> Dairy feed maker and supplier in Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi, Pakistan, with free trilingual (Urdu, English and Arabic) dairy farming tools.
 
 Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redirect here)
+
+## العربية
+- [الصفحة الرئيسية](https://sadairies.com/ar)
+- [أسعار الأعلاف والطلب](https://sadairies.com/ar/shop)
+- [الحاسبات](https://sadairies.com/ar/tools)
+- [المقالات](https://sadairies.com/ar/blog)
 
 ## Business Summary
 - **Name:** SA Dairies & Feeds (listed on Google Maps as "S.A Dairies & Feed's", feed manufacturer)

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { Lang } from '@/lib/site';
+import type { PublicLang } from '@/lib/site';
 import { FeedJourneyHUD } from '../FeedJourneyHUD';
 import { KarachiFeedCanvas } from '../KarachiFeedCanvas';
 import { OrderFeedModal } from '../OrderFeedModal';
@@ -21,7 +21,7 @@ import {
 // step), so the whole site is visible on a small screen.
 const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
-export default function KarachiJourney({ lang }: { lang: Lang }) {
+export default function KarachiJourney({ lang }: { lang: PublicLang }) {
   const [phone] = useState<boolean>(isPhone);
   const [timeline, setTimeline] = useState<number>(() => stepIndexToTimeline(0));
   // Paused until the visitor presses play.
@@ -113,7 +113,7 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
             <div className="max-w-md space-y-3">
               <h1 className="font-display text-xl font-bold text-white">SA Dairies &amp; Feeds · Karachi 3D Journey</h1>
               <p className="text-sm text-stone-300">
-                {language === 'ur'
+                {language === "ar" ? "العرض ثلاثي الأبعاد غير متاح. استخدم الأزرار لمتابعة مراحل تصنيع العلف." : language === 'ur'
                   ? 'اس براؤزر میں 3D نہیں چل سکا۔ نیچے کے بٹنوں سے ہر مرحلہ دیکھیں۔'
                   : '3D graphics are not available in this browser. Use the step controls below to see each stage of the feed journey.'}
               </p>
@@ -148,7 +148,7 @@ export default function KarachiJourney({ lang }: { lang: Lang }) {
         onScrub={handleScrub}
         onToggleOverview={handleToggleOverview}
         onSelectAtmosphere={setAtmosphere}
-        onToggleLanguage={() => setLanguage((l) => (l === 'en' ? 'ur' : 'en'))}
+        onToggleLanguage={() => setLanguage((l) => (l === 'en' ? 'ur' : l === 'ur' ? 'ar' : 'en'))}
         onToggleDock={() => setDockCollapsed((c) => !c)}
         onOpenOrder={() => setOrderOpen(true)}
         homeHref={`/${lang}`}

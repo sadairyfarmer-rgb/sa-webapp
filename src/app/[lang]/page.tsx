@@ -90,10 +90,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section className="bg-cc-mint px-5 py-6 text-cc-green">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
             <Link href={`/${lang}/livestock-calculators`} className="group">
-              <h2 className="text-xl font-bold leading-loose group-hover:underline">{lang==="ur"?"بڑے جانوروں کے 11 کیلکولیٹر کھولیں":"Explore 11 cattle calculators"}</h2>
-              <p className="text-sm leading-loose">{lang==="ur"?"قربانی، بچھڑے، ہیفر، دودھ والی گائے، بھینس اور ونڈا فارمولیشن":"Fattening, calves, heifers, dairy cows, buffalo and feed formulation"}</p>
+              <h2 className="text-xl font-bold leading-loose group-hover:underline">{lang === "ar" ? "استعرض 11 حاسبة للماشية" : lang==="ur"?"بڑے جانوروں کے 11 کیلکولیٹر کھولیں":"Explore 11 cattle calculators"}</h2>
+              <p className="text-sm leading-loose">{lang === "ar" ? "التسمين والعجول والعجلات والأبقار الحلوب والجاموس وتركيب الأعلاف" : lang==="ur"?"قربانی، بچھڑے، ہیفر، دودھ والی گائے، بھینس اور ونڈا فارمولیشن":"Fattening, calves, heifers, dairy cows, buffalo and feed formulation"}</p>
             </Link>
-            <Link href={`/${lang}/blog`} className="rounded-full bg-cc-green px-5 py-3 font-bold text-white">{lang==="ur"?"تحقیقی مضامین پڑھیں":"Read feeding guides"}</Link>
+            <Link href={`/${lang}/blog`} className="rounded-full bg-cc-green px-5 py-3 font-bold text-white">{lang === "ar" ? "اقرأ أدلة التغذية" : lang==="ur"?"تحقیقی مضامین پڑھیں":"Read feeding guides"}</Link>
           </div>
         </section>
 

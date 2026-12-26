@@ -44,7 +44,7 @@ export default async function BlogIndexPage({ params }: { params: Promise<{ lang
             {blogPosts(lang).map((post) => (
               <article
                 key={post.slug}
-                dir={post.guide && lang === "ur" ? "rtl" : "ltr"}
+                dir={lang === "ar" || (post.guide && lang === "ur") ? "rtl" : "ltr"}
                 className="lift rounded-[1.5rem] border border-cc-line bg-white p-6 sm:p-8"
               >
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-cc-muted">
@@ -52,13 +52,13 @@ export default async function BlogIndexPage({ params }: { params: Promise<{ lang
                   <span aria-hidden>·</span>
                   <span>{post.readingTime[lang]}</span>
                 </div>
-                <h2 className="mt-2 text-2xl font-extrabold text-cc-green sm:text-3xl" style={post.guide && lang === "ur" ? { lineHeight: 2.1 } : undefined}>
+                <h2 className="mt-2 text-2xl font-extrabold text-cc-green sm:text-3xl" style={lang === "ar" || (post.guide && lang === "ur") ? { lineHeight: 2.1 } : undefined}>
                   <Link href={`/${lang}/blog/${post.slug}`} className="hover:underline underline-offset-4">
                     {post.title}
                   </Link>
                 </h2>
                 <p className="mt-2 text-sm font-medium text-cc-muted">{post.subtitle[lang]}</p>
-                <p style={post.guide && lang === "ur" ? { lineHeight: 2.35 } : undefined} className="mt-3 text-base leading-relaxed text-[#25332b]">{post.intro}</p>
+                <p style={lang === "ar" || (post.guide && lang === "ur") ? { lineHeight: 2.35 } : undefined} className="mt-3 text-base leading-relaxed text-[#25332b]">{post.intro}</p>
                 <div className="mt-5">
                   <Link
                     href={`/${lang}/blog/${post.slug}`}

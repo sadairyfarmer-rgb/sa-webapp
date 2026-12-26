@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLang, whatsappLink, type Lang } from "@/lib/site";
+import { isLang, whatsappLink, type PublicLang } from "@/lib/site";
 import { pageAlternates } from "@/lib/seo";
 import { TOOL_SEO, toolJsonLd } from "@/lib/tool-seo";
 import { getSaLabReport } from "@/lib/abtrader";
@@ -10,7 +10,7 @@ import { NUTRIENTS, meKcal } from "@/lib/nutrients";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
 
-const TEXT: Record<Lang, Record<string, string>> = {
+const TEXT: Record<PublicLang, Record<string, string>> = {
   ur: {
     title: "لیب رپورٹ",
     lead: "ایس اے پالا (ایس اے ڈیری فیڈ) کی لیبارٹری جانچ — وہ چیزیں جو فارمر دیکھتے ہیں۔",
@@ -27,6 +27,23 @@ const TEXT: Record<Lang, Record<string, string>> = {
     ask: "رپورٹ کی کاپی واٹس ایپ پر منگوائیں",
     msg: "السلام علیکم، مجھے ایس اے پالا کی لیب رپورٹ کی کاپی چاہیے۔",
     balance: "فیڈ بیلنسنگ میں آزمائیں",
+  },
+  ar: {
+    title: "تقرير المختبر",
+    lead: "نتائج تحليل علف إس إيه بالا للأبقار الحلوب والمؤشرات المهمة للمربّي.",
+    product: "إس إيه بالا",
+    lab: "المختبر",
+    date: "التاريخ",
+    dm: "المادة الجافة",
+    cp: "البروتين",
+    cf: "الألياف",
+    tdn: "مجموع العناصر الغذائية المهضومة",
+    me: "الطاقة",
+    fat: "الدهون",
+    none: "التقرير غير متاح حاليًا.",
+    ask: "اطلب نسخة عبر واتساب",
+    msg: "السلام عليكم، أرجو إرسال نسخة من تقرير تحليل علف إس إيه بالا.",
+    balance: "استخدم القيم في موازنة العليقة",
   },
   en: {
     title: "Lab report",

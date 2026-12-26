@@ -1,12 +1,12 @@
-import type { Lang } from "./site";
+import type { PublicLang } from "./site";
 
-export type ShopLang = Lang | "ar";
+
 
 // A dated cash list, separate from SA's admin prices and the per-kg calculator data.
 // Update the date and rates together. A missing quote must never become a free item.
 export const RATE_SOURCE = "https://abtrader.pk/rates";
 export const RATE_DATE = "2026-12-21";
-export const rateDate = (lang: ShopLang) => new Intl.DateTimeFormat(lang === "ur" ? "ur-PK" : lang === "ar" ? "ar-EG" : "en-GB", {
+export const rateDate = (lang: PublicLang) => new Intl.DateTimeFormat(lang === "ur" ? "ur-PK" : lang === "ar" ? "ar-EG" : "en-GB", {
   day: "numeric", month: "long", year: "numeric", numberingSystem: "latn", timeZone: "Asia/Karachi",
 }).format(new Date(RATE_DATE));
 
@@ -89,14 +89,18 @@ export const stock: ShopItem[] = [
   item("mats", "cow-mat", "ربڑ کاؤ میٹ", "Rubber cow mat", "حصيرة مطاطية للأبقار", "dairy mats میٹ", 5200, "piece"),
 ];
 
-export function unitLabel({ unit }: ShopItem, lang: ShopLang) {
+export function arabicFeed(id: string, fallback: string) {
+  return stock.find(p => p.id === id)?.ar ?? fallback;
+}
+
+export function unitLabel({ unit }: ShopItem, lang: PublicLang) {
   if (lang === "ar") return unit === "kg" ? "كجم" : unit === "piece" ? "قطعة" : `كيس (${unit} كجم)`;
   if (unit === "kg") return lang === "ur" ? "کلو" : "kg";
   if (unit === "piece") return lang === "ur" ? "عدد" : "piece";
   return lang === "ur" ? `بوری (${unit} کلو)` : `bag (${unit} kg)`;
 }
 
-export const money = (amount: number, lang: ShopLang) => {
+export const money = (amount: number, lang: PublicLang) => {
   const value = amount.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return lang === "ar" ? `${value} روبية` : lang === "ur" ? `${value} روپے` : `Rs ${value}`;
 };

@@ -1,4 +1,4 @@
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 import { SITE_URL } from "@/lib/seo";
 
 // Shared pieces for a tool's own page: the green hero and the structured
@@ -20,7 +20,7 @@ export function ToolPageHero({ title, lead }: { title: string; lead: string }) {
   );
 }
 
-export function toolPageJsonLd({ lang, path, name, desc, crumb }: { lang: Lang; path: string; name: string; desc: string; crumb: string }) {
+export function toolPageJsonLd({ lang, path, name, desc, crumb }: { lang: PublicLang; path: string; name: string; desc: string; crumb: string }) {
   const url = `${SITE_URL}/${lang}${path}`;
   return {
     "@context": "https://schema.org",
@@ -31,7 +31,7 @@ export function toolPageJsonLd({ lang, path, name, desc, crumb }: { lang: Lang; 
         name,
         description: desc,
         url,
-        inLanguage: lang === "ur" ? "ur-PK" : "en-PK",
+        inLanguage: lang === "ar" ? "ar" : lang === "ur" ? "ur-PK" : "en-PK",
         isAccessibleForFree: true,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Any (web browser)",
@@ -41,7 +41,7 @@ export function toolPageJsonLd({ lang, path, name, desc, crumb }: { lang: Lang; 
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: lang === "ur" ? "ہوم" : "Home", item: `${SITE_URL}/${lang}` },
+          { "@type": "ListItem", position: 1, name: lang === "ar" ? "الرئيسية" : lang === "ur" ? "ہوم" : "Home", item: `${SITE_URL}/${lang}` },
           { "@type": "ListItem", position: 2, name: crumb, item: url },
         ],
       },

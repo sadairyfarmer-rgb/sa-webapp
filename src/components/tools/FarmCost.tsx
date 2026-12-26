@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
-import { whatsappLink, type Lang } from "@/lib/site";
+import { whatsappLink, type PublicLang } from "@/lib/site";
 import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { FEED_GROUPS } from "@/lib/abtrader";
 import { useCatalog, useSettings } from "../CatalogProvider";
@@ -70,7 +70,7 @@ const clean = (v: string, whole = false) => {
   return (b.length ? `${a}.${b.join("")}` : a).slice(0, 10);
 };
 
-export function FarmCost({ lang }: { lang: Lang }) {
+export function FarmCost({ lang }: { lang: PublicLang }) {
   const wa = useSettings().whatsapp;
   const t = FARM_TEXT[lang];
   const { feeds } = useCatalog();
@@ -646,8 +646,8 @@ function AddSelect({
   label: string;
   pick: string;
   own: string;
-  lang: Lang;
-  options: { id: string; cat?: string; name: Record<Lang, string> }[];
+  lang: PublicLang;
+  options: { id: string; cat?: string; name: Record<PublicLang, string> }[];
   onPick: (id: string) => void;
 }) {
   const id = useId();

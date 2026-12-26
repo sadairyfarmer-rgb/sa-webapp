@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { Lang } from '@/lib/site';
+import type { PublicLang } from '@/lib/site';
 
 // three.js needs the browser (WebGL, window), so the scene is never rendered
 // on the server. A plain dark screen shows while it loads.
@@ -12,6 +12,6 @@ const KarachiJourney = dynamic(() => import('./KarachiJourney'), {
   ),
 });
 
-export function KarachiJourneyLoader({ lang }: { lang: Lang }) {
+export function KarachiJourneyLoader({ lang }: { lang: PublicLang }) {
   return <KarachiJourney lang={lang} />;
 }

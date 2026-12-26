@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 export default async function AdminPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!isLang(lang)) notFound();
+  if (!isLang(lang) || lang === "ar") notFound();
   return (
     <>
       <SiteHeader lang={lang} path="/admin" />

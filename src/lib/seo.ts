@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { Lang, Product, Settings } from "./site";
+import type { PublicLang, Product, Settings } from "./site";
 import { ADDRESS, GOOGLE_MAPS, GOOGLE_NAME, POSTAL_ADDRESS } from "./business";
 
 // The main domain. bhainscolony.com and cattlecolony.com redirect here (set in
@@ -14,12 +14,13 @@ const absoluteUrl = (src: string) => (/^https?:\/\//i.test(src) ? src : `${SITE_
 
 export const DEFAULT_OG_IMAGE = "/brand/poster-dairy-feed.webp";
 
-export function pageAlternates(lang: Lang, path = ""): Metadata["alternates"] {
+export function pageAlternates(lang: PublicLang, path = ""): Metadata["alternates"] {
   const clean = path ? (path.startsWith("/") ? path : `/${path}`) : "";
   return {
     canonical: `/${lang}${clean}`,
     languages: {
       ur: `/ur${clean}`,
+      ar: `/ar${clean}`,
       en: `/en${clean}`,
       "x-default": `/ur${clean}`,
     },
@@ -28,7 +29,7 @@ export function pageAlternates(lang: Lang, path = ""): Metadata["alternates"] {
 
 // Search titles and descriptions with the local names people search for
 // (Bhains Colony / Cattle Colony, Karachi). The page headings stay as they are.
-export const SEO_TEXT: Record<Lang, { homeTitle: string; homeDesc: string; keywords: string[]; ratesTitle: string; ratesDesc: string; orderTitle: string; orderDesc: string; toolsTitle: string; toolsDesc: string; productTail: string }> = {
+export const SEO_TEXT: Record<PublicLang, { homeTitle: string; homeDesc: string; keywords: string[]; ratesTitle: string; ratesDesc: string; orderTitle: string; orderDesc: string; toolsTitle: string; toolsDesc: string; productTail: string }> = {
   ur: {
     homeTitle: "ایس اے ڈیریز اینڈ فیڈز — بھینس کالونی کراچی میں ڈیری فیڈ",
     homeDesc:
@@ -52,6 +53,30 @@ export const SEO_TEXT: Record<Lang, { homeTitle: string; homeDesc: string; keywo
     toolsTitle: "ڈیری فارم ٹولز: فیڈ بیلنسنگ اور نفع نقصان",
     toolsDesc: "گائے اور بھینس کے لیے مفت فیڈ بیلنسنگ، نفع نقصان، فیڈ اور کاؤ میٹ کا حساب اور بل میکر، اردو اور انگریزی میں۔",
     productTail: "بھینس کالونی کراچی سے، کراچی بھر میں ڈیلیوری۔",
+  },
+  ar: {
+    homeTitle: "إس إيه للألبان والأعلاف في بهينس كولوني، كراتشي",
+    homeDesc:
+      "تعرّف إلى أسعار علف إس إيه وفيتي فات وحصائر الأبقار المطاطية في بهينس كولوني بكراتشي. اطلب عبر واتساب مع التوصيل إلى جميع أنحاء كراتشي.",
+    keywords: [
+      "إس إيه للألبان والأعلاف",
+      "أعلاف بهينس كولوني",
+      "كاتل كولوني كراتشي",
+      "علف الأبقار الحلوب في كراتشي",
+      "أعلاف الماشية في كراتشي",
+      "سعر العلف المركز في كراتشي",
+      "أعلاف الجاموس في باكستان",
+      "حصائر الأبقار في كراتشي",
+      "فيتي فات",
+      "موازنة علائق الألبان",
+    ],
+    ratesTitle: "أسعار الأعلاف اليوم في بهينس كولوني بكراتشي",
+    ratesDesc: "أسعار أعلاف إس إيه وفيتي فات وحصائر الأبقار في كراتشي. قد تتغير الأسعار يوميًا. أكّدها عبر واتساب قبل الطلب.",
+    orderTitle: "طلب أعلاف الأبقار والتوصيل في كراتشي",
+    orderDesc: "حدّد الكمية وأدخل اسمك والمنطقة وأرسل طلبك عبر واتساب. نوصّل إلى الحظائر في بهينس كولوني وسائر كراتشي.",
+    toolsTitle: "أدوات مزارع الألبان وموازنة العليقة وحساب الربح",
+    toolsDesc: "حاسبات مجانية لموازنة علائق الأبقار والجاموس وتقدير الربح وكمية العلف وحصائر الحظائر وإعداد الفواتير بالأردية والإنجليزية والعربية.",
+    productTail: "من بهينس كولوني مع التوصيل إلى جميع أنحاء كراتشي.",
   },
   en: {
     homeTitle: "SA Dairies & Feeds — Dairy feed in Bhains Colony, Karachi",
@@ -80,8 +105,16 @@ export const SEO_TEXT: Record<Lang, { homeTitle: string; homeDesc: string; keywo
 };
 
 /** Local questions, shown on the Bhains Colony page and given to Google and AI search. */
-export function localFaq(lang: Lang, settings: Settings): { q: string; a: string }[] {
+export function localFaq(lang: PublicLang, settings: Settings): { q: string; a: string }[] {
   const phone = settings.phoneDisplay;
+  if (lang === "ar") return [
+    { q: "أين تقع إس إيه للألبان والأعلاف؟", a: ADDRESS.ar + ". ابحث في خرائط Google عن " + GOOGLE_NAME + "." },
+    { q: "هل يمكن التوصيل داخل كراتشي؟", a: "نوصّل إلى بهينس كولوني وسائر أنحاء كراتشي. أرسل المنطقة والكمية عبر واتساب على " + phone + "." },
+    { q: "ما سعر العلف اليوم؟", a: "تجد الأسعار في قائمة الأسعار. قد تتغير يوميًا، لذا يرجى تأكيدها معنا قبل الطلب." },
+    { q: "ما المنتجات التي توفرونها؟", a: "نقدم علف إس إيه للأبقار والجاموس الحلوب وفيتي فات للتسمين بأكياس 40 كجم، وحصائر مطاطية لأرضية الحظيرة." },
+    { q: "كيف أطلب العلف؟", a: "استخدم صفحة الطلب أو تواصل عبر الهاتف أو واتساب على " + phone + "." },
+    { q: "هل أدوات المزرعة مجانية؟", a: "نعم. تتوفر حاسبات العليقة والمصاريف والأرباح والأعلاف والحصائر وإعداد الفواتير مجانًا." },
+  ];
   return lang === "ur"
     ? [
         {
@@ -138,7 +171,7 @@ export function localFaq(lang: Lang, settings: Settings): { q: string; a: string
 }
 
 /** The LocalBusiness record, shared by the home page and the Bhains Colony page. */
-export function localBusinessJsonLd(lang: Lang, settings: Settings) {
+export function localBusinessJsonLd(lang: PublicLang, settings: Settings) {
   return {
     "@type": "LocalBusiness",
     "@id": `${SITE_URL}/#localbusiness`,
@@ -167,7 +200,7 @@ export function localBusinessJsonLd(lang: Lang, settings: Settings) {
   };
 }
 
-export function faqJsonLd(lang: Lang, settings: Settings, path = "") {
+export function faqJsonLd(lang: PublicLang, settings: Settings, path = "") {
   return {
     "@type": "FAQPage",
     "@id": `${SITE_URL}/${lang}${path}#faq`,
@@ -179,7 +212,7 @@ export function faqJsonLd(lang: Lang, settings: Settings, path = "") {
   };
 }
 
-export function buildOrganizationJsonLd(lang: Lang, settings: Settings) {
+export function buildOrganizationJsonLd(lang: PublicLang, settings: Settings) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -199,7 +232,7 @@ export function buildOrganizationJsonLd(lang: Lang, settings: Settings) {
             telephone: settings.phoneTel,
             contactType: "sales",
             areaServed: "PK",
-            availableLanguage: ["Urdu", "English"],
+            availableLanguage: ["Urdu", "English", "Arabic"],
           },
         ],
       },
@@ -209,7 +242,7 @@ export function buildOrganizationJsonLd(lang: Lang, settings: Settings) {
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: "SA Dairies & Feeds",
-        inLanguage: ["ur-PK", "en-PK"],
+        inLanguage: ["ur-PK", "en-PK", "ar"],
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
       faqJsonLd(lang, settings),
@@ -217,7 +250,7 @@ export function buildOrganizationJsonLd(lang: Lang, settings: Settings) {
   };
 }
 
-export function buildProductJsonLd(lang: Lang, product: Product) {
+export function buildProductJsonLd(lang: PublicLang, product: Product) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",

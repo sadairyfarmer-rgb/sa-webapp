@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { formatRs, whatsappLink, type PublicLang } from "@/lib/site";
 import { QURBANI, qurbaniNeed } from "@/lib/young-stock";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { WhatsAppIcon } from "../Icons";
@@ -32,7 +32,7 @@ const VIEW_MAX = 600;
 /** from this weight the label says bull (بیل), below it young bull (بچھڑا) */
 const BULL_FROM = 300;
 
-export function QurbaniFeed({ lang }: { lang: Lang }) {
+export function QurbaniFeed({ lang }: { lang: PublicLang }) {
   const t = QURBANI_TEXT[lang];
   const wa = useSettings().whatsapp;
   const { feeds, products } = useCatalog();
@@ -86,7 +86,7 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
   const delta = actualDm - (n?.dmi??0);
   const costDay = wandaKg*wandaRate + fodderKg*fodderRate + strawKg*strawRate + silageKg*silageRate;
   const ur=lang==="ur";
-  const labels = ur ? ["سبز چارہ","توڑی (بھوسہ)","سائلج","راشن کا خشک مادہ","ہدف سے زائد","ہدف سے کم"] :
+  const labels = lang === "ar" ? ["علف أخضر","تبن القمح","سيلاج","المادة الجافة الفعلية","أعلى من الهدف","أقل من الهدف"] : ur ? ["سبز چارہ","توڑی (بھوسہ)","سائلج","راشن کا خشک مادہ","ہدف سے زائد","ہدف سے کم"] :
     ["Green fodder","Wheat straw (toori)","Silage","Actual ration DM","Above DM target","Below DM target"];
 
   // 3D bull: today's weight, or the Eid target; empty boxes show the examples.
@@ -109,7 +109,7 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
   const message = n
     ? [
         `*SA Dairies & Feeds | ${t.msg}*`,
-        `${t.bw}: ${nf(bw)} kg → ${t.target}: ${nf(target)} kg · ${nf(days, 0)} ${lang === "ur" ? "دن" : "days"}`,
+        `${t.bw}: ${nf(bw)} kg → ${t.target}: ${nf(target)} kg · ${nf(days, 0)} ${lang === "ar" ? "أيام" : lang === "ur" ? "دن" : "days"}`,
         `${t.gain}: ${nf(n.gain, 2)} kg`,
         `${t.dm}: ${nf(n.dmi)} kg · ${t.cp}: ${n.cpPct}% · ${n.tdn === null ? "" : `TDN ${nf(n.tdn)}% · ME ${nf(n.meKcal!, 0)} kcal/kg`}`,
         `${t.wandaKg}: ${nf(wandaKg)} kg · ${labels[0]}: ${nf(fodderKg,2)} kg`,
@@ -198,11 +198,11 @@ export function QurbaniFeed({ lang }: { lang: Lang }) {
             <NumberField label={labels[0]} value={s.green} placeholder={String(+autoGreen.toFixed(2))} onChange={green=>update({green})} suffix="kg" />
             <NumberField label={t.fodderRate} value={s.fodderRate !== "" ? s.fodderRate : defFodderRate ? String(defFodderRate) : ""} onChange={(v) => update({ fodderRate: v })} suffix="Rs" />
             <NumberField label={labels[1]} value={s.straw} placeholder="0" onChange={straw=>update({straw})} suffix="kg" />
-            <NumberField label={ur?"توڑی (روپے فی کلو)":"Straw (Rs/kg)"} value={s.strawRate} placeholder={String(strawRate)} onChange={strawRate=>update({strawRate})} suffix="Rs" />
+            <NumberField label={lang === "ar" ? "سعر كيلو التبن" : ur?"توڑی (روپے فی کلو)":"Straw (Rs/kg)"} value={s.strawRate} placeholder={String(strawRate)} onChange={strawRate=>update({strawRate})} suffix="Rs" />
             <NumberField label={labels[2]} value={s.silage} placeholder="0" onChange={silage=>update({silage})} suffix="kg" />
-            <NumberField label={ur?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} placeholder={String(silageRate)} onChange={silageRate=>update({silageRate})} suffix="Rs" />
+            <NumberField label={lang === "ar" ? "سعر كيلو السيلاج" : ur?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} placeholder={String(silageRate)} onChange={silageRate=>update({silageRate})} suffix="Rs" />
           </div>
-          <p className="text-sm leading-loose text-st-variant">{ur?"سبز چارہ خالی چھوڑیں تو باقی خشک مادے سے مقدار خود نکلے گی۔ سبز چارہ استعمال نہیں کرتے تو 0 لکھیں۔":"Leave green fodder blank to fill the remaining dry matter. Enter 0 for none."}</p>
+          <p className="text-sm leading-loose text-st-variant">{lang === "ar" ? "اترك العلف الأخضر فارغًا لإكمال المادة الجافة أو أدخل صفرًا للاستبعاد." : ur?"سبز چارہ خالی چھوڑیں تو باقی خشک مادے سے مقدار خود نکلے گی۔ سبز چارہ استعمال نہیں کرتے تو 0 لکھیں۔":"Leave green fodder blank to fill the remaining dry matter. Enter 0 for none."}</p>
           <p className="text-xs text-st-variant ur-tight">{t.rules}</p>
         </div>
 

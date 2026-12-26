@@ -1,4 +1,4 @@
-import type { Lang } from "./site";
+import type { PublicLang } from "./site";
 
 // Where the business is, from the Google Maps listing "S.A Dairies & Feed's"
 // (Feed manufacturer, Bhains Colony / Cattle Colony, Bin Qasim Town) and the
@@ -8,8 +8,9 @@ import type { Lang } from "./site";
 export const GOOGLE_MAPS = "https://maps.google.com/?cid=6220242626501124285";
 export const GOOGLE_NAME = "S.A Dairies & Feed's";
 
-export const ADDRESS: Record<Lang, string> = {
+export const ADDRESS: Record<PublicLang, string> = {
   ur: "پلاٹ 125، روڈ 7، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن، کراچی",
+  ar: "قطعة 125، طريق 7، بهينس كولوني (كاتل كولوني)، بلدة بن قاسم، كراتشي",
   en: "Plot 125, Road 7, Bhains Colony (Cattle Colony), Bin Qasim Town, Karachi",
 };
 
@@ -25,5 +26,6 @@ export const POSTAL_ADDRESS = {
 /** Local names people search with, in both languages. */
 export const LOCAL_NAMES = {
   ur: ["بھینس کالونی", "کیٹل کالونی", "بن قاسم ٹاؤن", "کراچی"],
+  ar: ["بهينس كولوني", "كاتل كولوني", "بلدة بن قاسم", "كراتشي"],
   en: ["Bhains Colony", "Cattle Colony", "Bin Qasim Town", "Karachi"],
 } as const;

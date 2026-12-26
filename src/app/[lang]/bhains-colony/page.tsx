@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatRs, isLang, whatsappLink, type Lang } from "@/lib/site";
+import { formatRs, isLang, whatsappLink, type PublicLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { ADDRESS, GOOGLE_MAPS, GOOGLE_NAME } from "@/lib/business";
 import { SITE_URL, faqJsonLd, localBusinessJsonLd, localFaq, pageAlternates } from "@/lib/seo";
@@ -12,7 +12,7 @@ import { PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 // Colony", "Cattle Colony Karachi wanda". Address, map, today's rates,
 // delivery and local questions, in Urdu and English.
 
-const TEXT: Record<Lang, {
+const TEXT: Record<PublicLang, {
   title: string;
   metaTitle: string;
   metaDesc: string;
@@ -58,6 +58,32 @@ const TEXT: Record<Lang, {
     call: "کال کریں",
     waText: "السلام علیکم، میں بھینس کالونی کے صفحے سے رابطہ کر رہا ہوں۔ فیڈ کا ریٹ اور ڈیلیوری بتا دیں۔",
     home: "ہوم",
+  },
+  ar: {
+    title: "أعلاف الأبقار في بهينس كولوني وكاتل كولوني",
+    metaTitle: "أعلاف الماشية والعلف المركز وحصائر الأبقار في بهينس كولوني، كراتشي",
+    metaDesc:
+      "أسعار أعلاف إس إيه وفيتي فات وحصائر الأبقار في بهينس كولوني بكراتشي. تعرّف إلى موقعنا على الخريطة وخيارات التوصيل.",
+    lead: "تعرف إلى منتجاتنا وأسعارنا وعنواننا وخدمة التوصيل في قلب منطقة إنتاج الألبان في كراتشي.",
+    aboutH: "إس إيه للألبان والأعلاف في بهينس كولوني",
+    about: [
+      "تقع بهينس كولوني، المعروفة أيضًا باسم كاتل كولوني، في بلدة بن قاسم بكراتشي. تنتج مزارعها حصة كبيرة من حليب المدينة، وهنا نصنع أعلافنا.",
+      "ننتج علف إس إيه للأبقار والجاموس الحلوب وعلف فيتي فات للتسمين في أكياس سعة 40 كجم. ونوفر حصائر مطاطية لراحة الحيوانات في الحظيرة.",
+    ],
+    whereH: "عنواننا",
+    directions: "الاتجاهات على خرائط Google",
+    mapTitle: "موقع إس إيه للألبان والأعلاف على الخريطة",
+    ratesH: "أسعار اليوم",
+    ratesNote: "قد تتغير الأسعار يوميًا. يرجى تأكيدها بالهاتف أو عبر واتساب قبل الطلب.",
+    allRates: "قائمة الأسعار الكاملة",
+    deliveryH: "التوصيل",
+    delivery:
+      "نوصّل الأعلاف إلى الحظائر في بهينس كولوني وسائر أنحاء كراتشي. أرسل لنا عبر واتساب المنطقة وعنوان الحظيرة وعدد الأكياس لنؤكد السعر وموعد التوصيل.",
+    faqH: "أسئلة شائعة",
+    order: "اطلب عبر واتساب",
+    call: "اتصل بنا",
+    waText: "السلام عليكم، أتواصل معكم من صفحة بهينس كولوني. أرجو تزويدي بسعر العلف وتفاصيل التوصيل.",
+    home: "الرئيسية",
   },
   en: {
     title: "Dairy feed in Bhains Colony and Cattle Colony",

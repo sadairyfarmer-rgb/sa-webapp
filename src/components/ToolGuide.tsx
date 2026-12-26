@@ -1,9 +1,9 @@
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 import { TOOL_GUIDE, TOOL_SOURCES } from "@/lib/tool-seo";
 
 // Plain "How it works", FAQ and sources under a feed balancing tool: text
 // search engines and AI answers can read and quote.
-export function ToolGuide({ lang, tool }: { lang: Lang; tool: "balance" | "hf" }) {
+export function ToolGuide({ lang, tool }: { lang: PublicLang; tool: "balance" | "hf" }) {
   const g = TOOL_GUIDE[lang][tool];
   return (
     <section className="mt-6 grid gap-6 rounded-[1.5rem] bg-white p-5 shadow-[0_8px_30px_-12px_rgba(17,28,45,0.18)] sm:p-8 lg:grid-cols-2 lg:gap-10">

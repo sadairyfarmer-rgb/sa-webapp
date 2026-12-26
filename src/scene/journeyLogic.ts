@@ -1,4 +1,4 @@
-export type Language = 'en' | 'ur';
+export type Language = 'en' | 'ur' | 'ar';
 export type AtmosphereMode = 'noon' | 'golden' | 'monsoon' | 'dust' | 'night';
 export type LandmarkId = 'godown' | 'lab' | 'mill' | 'bags' | 'barra';
 
@@ -72,6 +72,7 @@ export interface JourneyStep {
   tStart: number;
   tEnd: number;
   tMid: number;
+  ar: JourneyStep["en"];
   en: {
     stepLabel: string;
     landmark: string;
@@ -105,6 +106,15 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     tStart: 0.0,
     tEnd: 0.2,
     tMid: 0.1,
+    ar: {
+      stepLabel: "المرحلة 1 من 5",
+      landmark: "المستودع",
+      title: "وصول المواد الخام",
+      description:
+        "تصل المواد النظيفة والجافة بشاحنة بيدفورد إلى القطعة 125 في طريق 7 ببهينس كولوني، ونزنها ونخزّنها منفصلة.",
+      detailLabel: "الميزان والاستلام",
+      detailValue: "وزن المواد وتخزينها منفصلة",
+    },
     en: {
       stepLabel: 'Step 1 of 5',
       landmark: 'Godown',
@@ -133,6 +143,15 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     tStart: 0.2,
     tEnd: 0.4,
     tMid: 0.3,
+    ar: {
+      stepLabel: "المرحلة 2 من 5",
+      landmark: "المختبر",
+      title: "التحليل المخبري",
+      description:
+        "قبل اعتماد الدفعة للإنتاج يفحص مختبر الجودة عينة منها لقياس البروتين الخام والرطوبة والأفلاتوكسين.",
+      detailLabel: "اعتماد مختبر الجودة",
+      detailValue: "فحص كل دفعة قبل استخدامها",
+    },
     en: {
       stepLabel: 'Step 2 of 5',
       landmark: 'Lab',
@@ -161,6 +180,15 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     tStart: 0.4,
     tEnd: 0.6,
     tMid: 0.5,
+    ar: {
+      stepLabel: "المرحلة 3 من 5",
+      landmark: "المصنع",
+      title: "صنع العلف",
+      description:
+        "تنقل النواقل الحلزونية المواد المعتمدة من صومعتين مجلفنتين لطحنها ومزجها في علف إس إيه المتوازن للأبقار الحلوب.",
+      detailLabel: "المطحنة والصوامع",
+      detailValue: "علف متوازن خضع للفحص",
+    },
     en: {
       stepLabel: 'Step 3 of 5',
       landmark: 'Mill',
@@ -189,6 +217,15 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     tStart: 0.6,
     tEnd: 0.8,
     tMid: 0.7,
+    ar: {
+      stepLabel: "المرحلة 4 من 5",
+      landmark: "الأكياس",
+      title: "التعبئة في أكياس 40 كجم",
+      description:
+        "ينتقل العلف عبر السير إلى أكياس منسوجة ذات جوانب خضراء سعة 40 كجم، ثم تُغلق بالخياطة وتُرص على منصات للشحن.",
+      detailLabel: "كيس إس إيه 40 كجم",
+      detailValue: "كيس منسوج 40 كجم · 0321-3751175",
+    },
     en: {
       stepLabel: 'Step 4 of 5',
       landmark: 'Bags',
@@ -217,6 +254,15 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     tStart: 0.8,
     tEnd: 1.0,
     tMid: 0.9,
+    ar: {
+      stepLabel: "المرحلة 5 من 5",
+      landmark: "حظيرتك",
+      title: "التوصيل إلى حظيرتك",
+      description:
+        "ننقل العلف من طريق 7 في بهينس كولوني إلى حظيرتك في كراتشي لدعم صحة وإنتاجية جاموس نيلي رافي وكوندي.",
+      detailLabel: "التوصيل إلى مزارع كراتشي",
+      detailValue: "قطعة 125، طريق 7، بهينس كولوني · 0321-3751175",
+    },
     en: {
       stepLabel: 'Step 5 of 5',
       landmark: 'Your barra',

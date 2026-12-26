@@ -1,5 +1,5 @@
 import { researchPosts } from "./livestock-guides";
-import type { Lang } from "./site";
+import type { PublicLang } from "./site";
 
 export type BlogLink = {
   label: string;
@@ -28,9 +28,9 @@ export type BlogPost = {
   slug: string;
   guide?: { tool: string; sources: { name: string; url: string }[] };
   publishedAt: string;
-  readingTime: Record<Lang, string>;
+  readingTime: Record<PublicLang, string>;
   title: string;
-  subtitle: Record<Lang, string>;
+  subtitle: Record<PublicLang, string>;
   description: string;
   intro: string;
   sections: BlogSection[];
@@ -38,7 +38,7 @@ export type BlogPost = {
 };
 
 export const BLOG_TEXT: Record<
-  Lang,
+  PublicLang,
   { title: string; lead: string; back: string; readMore: string; ctaTitle: string; ctaLead: string; ctaTools: string; ctaFarmCost: string }
 > = {
   ur: {
@@ -50,6 +50,16 @@ export const BLOG_TEXT: Record<
     ctaLead: "ایس اے ڈیریز کے مفت ٹولز سے فیڈ بیلنسنگ، کاؤ میٹ اور باڑے کا روزانہ خرچ چیک کریں۔",
     ctaTools: "فیڈ بیلنسنگ اور ٹولز",
     ctaFarmCost: "باڑے کا حساب",
+  },
+  ar: {
+    title: "دليل تغذية الماشية والماعز",
+    lead: "خطط لتغذية الأبقار والجاموس والماعز بالاستعانة بأبحاث باكستانية وأمثلة عملية وحاسبات الأعلاف وأدلة سوق الحليب.",
+    back: "كل المقالات",
+    readMore: "اقرأ الدليل",
+    ctaTitle: "احسب أرقام مزرعتك",
+    ctaLead: "استخدم أدوات إس إيه المجانية لموازنة العليقة وتقدير العائد من حصائر الأبقار ومتابعة التكاليف اليومية.",
+    ctaTools: "أدوات التغذية",
+    ctaFarmCost: "تكاليف المزرعة",
   },
   en: {
     title: "Cattle and goat feeding guides",
@@ -67,10 +77,11 @@ const originalPosts: BlogPost[] = [
   {
     slug: "track-feed-costs-with-daily-milk-mandi-rates",
     publishedAt: "2026-12-21",
-    readingTime: { ur: "4 منٹ", en: "4 min read" },
+    readingTime: { ur: "4 منٹ", ar: "4 دقائق", en: "4 min read" },
     title: "How Karachi Dairy Farmers Can Track Feed Costs Alongside Daily Milk Mandi Rates",
     subtitle: {
       ur: "انگلش اور رومن اردو میں ڈیری فارمرز کے لیے مکمل عملی گائیڈ",
+      ar: "دليل عملي لأصحاب مزارع الألبان في باكستان",
       en: "A practical guide in English & Roman Urdu for Pakistani dairy farm owners",
     },
     description:
@@ -162,10 +173,11 @@ const originalPosts: BlogPost[] = [
   {
     slug: "karachi-milk-mandi-rate-daily-guide",
     publishedAt: "2026-12-26",
-    readingTime: { ur: "4 منٹ", en: "4 min read" },
+    readingTime: { ur: "4 منٹ", ar: "4 دقائق", en: "4 min read" },
     title: "Karachi Milk Mandi Rate Today: How to Check Subah-Shaam Rates and Work Out Your Profit",
     subtitle: {
       ur: "روزانہ کا منڈی ریٹ، فی لیٹر لاگت اور منافع: رومن اردو اور انگلش میں آسان گائیڈ",
+      ar: "سعر السوق اليومي وتكلفة اللتر والأرباح",
       en: "Daily mandi rate, cost per litre and profit: a simple guide in Roman Urdu & English",
     },
     description:
@@ -225,10 +237,11 @@ const originalPosts: BlogPost[] = [
   {
     slug: "qurbani-janwar-eid-tak-tayar-karein",
     publishedAt: "2026-12-26",
-    readingTime: { ur: "5 منٹ", en: "5 min read" },
+    readingTime: { ur: "5 منٹ", ar: "5 دقائق", en: "5 min read" },
     title: "How to Prepare a Qurbani Animal for Eid: Feed, Daily Weight Gain and Cost",
     subtitle: {
       ur: "دیسی بیل اور گائے (150 کلو سے اوپر): روزانہ بڑھوتری، خوراک اور خرچہ",
+      ar: "الأبقار والثيران المحلية التي يزيد وزنها عن 150 كجم وتكلفة نموها اليومي",
       en: "Desi bulls and cows above 150 kg: daily gain, feed and cost",
     },
     description:
@@ -281,10 +294,11 @@ const originalPosts: BlogPost[] = [
   {
     slug: "bachhre-ki-parwarish-doodh-starter-weaning",
     publishedAt: "2026-12-26",
-    readingTime: { ur: "4 منٹ", en: "4 min read" },
+    readingTime: { ur: "4 منٹ", ar: "4 دقائق", en: "4 min read" },
     title: "Calf Rearing: How Much Milk and Starter, and When to Wean",
     subtitle: {
       ur: "بچھڑے اور کٹے کی پرورش: دودھ، سٹارٹر، پانی اور دودھ چھڑانا",
+      ar: "تغذية العجول بالحليب والعلف البادئ والماء والفطام",
       en: "Raising calves: milk, starter, water and weaning",
     },
     description:
@@ -335,10 +349,36 @@ const originalPosts: BlogPost[] = [
 export const BLOG_POSTS = [...researchPosts("ur"), ...originalPosts];
 const englishPosts = [...researchPosts("en"), ...originalPosts];
 
-export function blogPosts(lang: Lang) {
-  return lang === "ur" ? BLOG_POSTS : englishPosts;
+const arabicPosts: BlogPost[] = [...researchPosts("ar"), ...[
+  ["تكلفة الأعلاف وسعر الحليب في كراتشي","راقب ما تنفقه على القطيع وما تتقاضاه فعلياً عن كل حلبة.",
+   "تكلفة الرأس","اضرب كمية كل مكوّن في سعر وحدته. اجمع التكاليف ثم اقسمها على عدد الحيوانات التي تناولت العليقة. أضف تكلفة النقل والهدر مرة واحدة.",
+   "إيراد الحلبتين","احسب إيراد الصباح والمساء كلّاً بسعره، ثم اطرح تكلفة الأعلاف. المبلغ المتبقي يسبق خصم الأجور والإيجار وبقية النفقات.",
+   "مراجعة العليقة","عند مقارنة أكياس العلف بوزن 40 كغ، راجع تركيب العليقة وتكلفتها لكل كيلوغرام. تابع نظافة الأرضية وحالة فرش الأبقار وسجّل أي تغير في الإنتاج.",
+   "قارن الهامش على مدار أسبوع لتفصل أثر تغيّر سعر السوق عن أثر تغيّر الإنتاج.","tools"],
+  ["أسعار الحليب الصباحية والمسائية في كراتشي","كيف تعرف إن كان سعر المشتري يغطي تكلفة الحليب في مزرعتك؟",
+   "سعر السوق","راجع تاريخ النشرة ووقت الحلبة ووحدة البيع. دوّن السعر المتفق عليه مع المشتري بعد الخصومات، فقد يختلف عن السعر المعلن.",
+   "تكلفة الوحدة","اجمع تكلفة العلف والعمالة والإيجار والعلاج والكهرباء للفترة نفسها واقسمها على كمية الحليب المبيعة. وحّد وحدات الوزن أو الحجم قبل المقارنة.",
+   "حساب الهامش","إذا بعت 100 لتراً بسعر 200 روبية للتر وبلغت تكلفته 180 روبية، فالهامش 2000 روبية. هذا مثال حسابي فقط.",
+   "طابق سجل الحلب مع فاتورة المشتري قبل تغيير ميزانية العلف.","farm-cost"],
+  ["تجهيز الأضحية للعيد وحساب تكلفة التغذية","ابدأ بالوزن الحالي والوزن المستهدف وعدد الأيام المتبقية.",
+   "الزيادة اليومية","اقسم فرق الوزن على عدد الأيام. إذا كان الفرق 30 كغ والمدة 60 يوماً فالهدف الحسابي 0.5 كغ يومياً، وقد يختلف النمو الفعلي.",
+   "مكونات العليقة","ميّز بين وزن العلف الطازج ووزن المادة الجافة. أدخل نسب الرطوبة والقيم الغذائية المتاحة لكل مكوّن، وراجع ملاءمة الخطة مع المختص.",
+   "تكلفة الفترة","اضرب الكمية اليومية لكل علف بسعر الكيلوغرام ثم بعدد الأيام. أضف سعر شراء الحيوان وتكاليف الرعاية والنقل.",
+   "زِن الحيوان بانتظام في ظروف متشابهة وعدّل تقدير التكلفة حسب النمو الفعلي.","qurbani-feed"],
+  ["تربية العجول من الرضاعة إلى الفطام","سجّل استهلاك كل عجل من الحليب والعلف البادئ لتقييم استعداده للفطام.",
+   "الحليب","سجّل عمر العجل ووزنه وكمية الحليب التي يشربها فعلياً يومياً. احسب تكلفة الحليب على أساس الكمية المستهلكة وسعر الوحدة.",
+   "البادئ والماء","وفّر ماءً نظيفاً وعلفاً بادئاً طازجاً وقِس المتبقي يومياً. راجع نتائج تحليل البروتين والطاقة والألياف عند المقارنة بين الأعلاف.",
+   "الاستعداد للفطام","راقب ثبات استهلاك البادئ وحالة العجل ونموه مع الطبيب البيطري. لا تعتمد على العمر وحده لتحديد موعد خفض الحليب تدريجياً.",
+   "استخدم سجل كل عجل لمتابعة استهلاكه وتكاليفه خلال الانتقال إلى العلف الصلب.","calf-starter"]
+].map(([title,intro,h1,p1,h2,p2,h3,p3,conclusion,tool],i)=>({
+  ...originalPosts[i],title,intro,description:intro,conclusion,
+  sections:[{heading:h1,paragraphs:[{text:p1}]},{heading:h2,paragraphs:[{text:p2}]},{heading:h3,paragraphs:[{text:p3,link:{label:" افتح الحاسبة",href:"/ar/"+tool}}]}]
+}))];
+
+export function blogPosts(lang: PublicLang) {
+  return lang === "ar" ? arabicPosts : lang === "ur" ? BLOG_POSTS : englishPosts;
 }
 
-export function getBlogPost(slug: string, lang: Lang = "ur") {
+export function getBlogPost(slug: string, lang: PublicLang = "ur") {
   return blogPosts(lang).find((p) => p.slug === slug);
 }

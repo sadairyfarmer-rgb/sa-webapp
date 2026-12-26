@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { whatsappLink, type Lang } from "@/lib/site";
+import { whatsappLink, type PublicLang } from "@/lib/site";
 import { CALF, calfPlan } from "@/lib/young-stock";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { MinusIcon, WhatsAppIcon } from "../Icons";
@@ -23,7 +23,7 @@ const START: State = {
 };
 const nf = (v: number, d = 1) => v.toLocaleString("en-PK", { maximumFractionDigits: d });
 
-export function CalfStarter({ lang }: { lang: Lang }) {
+export function CalfStarter({ lang }: { lang: PublicLang }) {
   const t = CALF_TEXT[lang];
   const wa = useSettings().whatsapp;
   const { feeds } = useCatalog();

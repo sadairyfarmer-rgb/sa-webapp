@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 
 // Installable app (PWA): registers the service worker (public/sw.js) and shows
 // an "Install app" button only where the phone can install the site:
@@ -17,6 +17,12 @@ const TEXT = {
     iosSteps: ["نیچے شیئر کا بٹن دبائیں (چوکور میں تیر)", "\"Add to Home Screen\" چنیں", "\"Add\" دبائیں"],
     close: "ٹھیک ہے",
   },
+  ar: {
+    install: "تثبيت التطبيق",
+    iosTitle: "إضافة التطبيق إلى آيفون",
+    iosSteps: ["اضغط على زر المشاركة (مربع بسهم)", "اختر «إضافة إلى الشاشة الرئيسية»", "اضغط على «إضافة»"],
+    close: "حسنًا",
+  },
   en: {
     install: "Install app",
     iosTitle: "Add the app on iPhone",
@@ -29,7 +35,7 @@ let registered = false;
 
 // labelClassName lets the header hide the words on phones (icon only), where
 // the Urdu label would make the header wider than the screen.
-export function InstallApp({ lang, className = "", labelClassName = "" }: { lang: Lang; className?: string; labelClassName?: string }) {
+export function InstallApp({ lang, className = "", labelClassName = "" }: { lang: PublicLang; className?: string; labelClassName?: string }) {
   const t = TEXT[lang];
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [ios, setIos] = useState(false);

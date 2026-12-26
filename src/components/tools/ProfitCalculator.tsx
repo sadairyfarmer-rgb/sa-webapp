@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { whatsappLink, type Lang } from "@/lib/site";
+import { whatsappLink, type PublicLang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { useCatalog, useSettings } from "../CatalogProvider";
 import { WhatsAppIcon } from "../Icons";
@@ -19,7 +19,7 @@ type State = Record<
 
 const rs = (v: number) => `${v < 0 ? "−" : ""}Rs ${Math.round(Math.abs(v)).toLocaleString("en-PK")}`;
 
-export function ProfitCalculator({ lang }: { lang: Lang }) {
+export function ProfitCalculator({ lang }: { lang: PublicLang }) {
   const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang].profit;
   const c = TOOLS_TEXT[lang].common;
@@ -65,7 +65,7 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
   const feedCost = n * num(s.conc) * (num(s.bag) / 40) * DAYS;
   const fodderCost = n * (num(s.green) * num(s.greenRate) + num(s.straw) * num(s.strawRate)) * DAYS;
   const silageCost = n * num(s.silage) * num(s.silageRate) * DAYS;
-  const silageLabel = lang==="ur"?"سائلج":"Silage";
+  const silageLabel = lang === "ar" ? "سيلاج" : lang==="ur"?"سائلج":"Silage";
   const otherCost = num(s.labour) + num(s.vet) + num(s.power) + num(s.other);
   const total = feedCost + fodderCost + silageCost + otherCost;
   const profit = income - total;
@@ -116,8 +116,8 @@ export function ProfitCalculator({ lang }: { lang: Lang }) {
               <F label={t.greenRate} value={s.greenRate} onChange={set("greenRate")} suffix="Rs" />
               <F label={t.straw} value={s.straw} onChange={set("straw")} suffix="kg" />
               <F label={t.strawRate} value={s.strawRate} onChange={set("strawRate")} suffix="Rs" />
-              <F label={lang==="ur"?"سائلج (کلو)":"Silage (kg)"} value={s.silage} onChange={set("silage")} suffix="kg" />
-              <F label={lang==="ur"?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} onChange={set("silageRate")} suffix="Rs" />
+              <F label={lang === "ar" ? "سيلاج (كجم)" : lang==="ur"?"سائلج (کلو)":"Silage (kg)"} value={s.silage} onChange={set("silage")} suffix="kg" />
+              <F label={lang === "ar" ? "سعر كيلو السيلاج" : lang==="ur"?"سائلج (روپے فی کلو)":"Silage (Rs/kg)"} value={s.silageRate} onChange={set("silageRate")} suffix="Rs" />
             </Group>
             <Group title={t.monthly}>
               <F label={t.labour} value={s.labour} onChange={set("labour")} suffix="Rs" />

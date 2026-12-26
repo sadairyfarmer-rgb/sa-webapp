@@ -10,6 +10,7 @@ import { GoatPlanner } from "@/components/tools/GoatPlanner";
 const path = "/goat-kids";
 const copy = {
   ur: { title: "بکری کے بچوں کی خوراک", lead: "دودھ، سٹارٹر اور دودھ چھڑانے کے بعد روزانہ راشن کا حساب کریں۔" },
+  ar: { title: "تغذية الجداء قبل الفطام وبعده", lead: "احسب كمية الحليب والعلف البادئ وعلف النمو لكل جدي." },
   en: { title: "Kid starter & grower", lead: "Plan milk, starter and post-weaning feed for each kid." },
 };
 type Props = { params: Promise<{ lang: string }> };

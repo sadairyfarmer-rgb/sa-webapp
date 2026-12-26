@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bean, FlaskConical, Grid2X2, Layers, Minus, Package, Plus, Search, ShoppingBasket, Wheat, X } from "lucide-react";
-import { DICT, type Lang } from "@/lib/site";
+import { DICT, type PublicLang } from "@/lib/site";
 import {
   digits, groups, groupIds, matches, money, parseQuantity, RATE_DATE, stock, summarize, unitLabel,
   type Basket, type Group, type ShopItem,
@@ -12,6 +12,12 @@ import Order from "./Order";
 const icons = { grains: Wheat, bran: Layers, feed: Package, meals: Bean, supplements: FlaskConical, mats: Grid2X2 };
 const storageKey = "sa:shop:" + RATE_DATE;
 const labels = {
+  ar: {
+    search: "ابحث عن صنف", all: "جميع الأصناف", quote: "اطلب السعر",
+    add: "أضف", empty: "لا توجد أصناف مطابقة.", reset: "عرض الكل",
+    review: "مراجعة الطلب", correct: "تحقق من الكمية", selected: "الأصناف المختارة",
+    weight: "أدخل وزنًا صحيحًا بالكيلوغرام", whole: "أدخل عددًا صحيحًا",
+  },
   ur: {
     search: "مکئی، چوکر یا کوئی اور چیز تلاش کریں", all: "تمام اشیا", quote: "ریٹ پوچھیں",
     add: "شامل کریں", empty: "اس نام سے کوئی چیز نہیں ملی۔", reset: "سب دکھائیں",
@@ -28,7 +34,7 @@ const labels = {
 
 export type Update = (p: ShopItem, value: string | null) => void;
 
-export default function Shop({ lang }: { lang: Lang }) {
+export default function Shop({ lang }: { lang: PublicLang }) {
   const t = labels[lang];
   const slip = DICT[lang].slip;
   const [filter, setFilter] = useState<Group | "all">("all");
@@ -138,7 +144,7 @@ export default function Shop({ lang }: { lang: Lang }) {
                         <h3 className="font-bold [html[lang=en]_&]:leading-snug">{p[lang]}</h3>
                         <div className="col-start-1 row-start-2 flex flex-wrap items-baseline gap-x-1.5 text-sm sm:col-start-2 sm:row-start-1 sm:block">
                           <span className={`font-bold sm:block sm:text-base ${p.price === null ? "text-[#884508]" : ""}`}>{price}</span>
-                          <span className="text-cc-muted">{ur ? "فی " : "per "}{unitLabel(p, lang)}</span>
+                          <span className="text-cc-muted">{lang === "ar" ? "لكل " : ur ? "فی " : "per "}{unitLabel(p, lang)}</span>
                         </div>
                         <div className="col-start-2 row-span-2 row-start-1 justify-self-end sm:col-start-3 sm:row-span-1">
                           {added ? (

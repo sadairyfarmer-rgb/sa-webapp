@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    ...(post.guide ? { inLanguage: lang, citation: post.guide.sources.map((source) => source.url) } : {}),
+    inLanguage: lang, ...(post.guide ? { citation: post.guide.sources.map((source) => source.url) } : {}),
     description: post.description,
     datePublished: post.publishedAt,
     author: { "@type": "Organization", name: "SA Dairies & Feeds", url: SITE_URL },
@@ -102,7 +102,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           ← {t.back}
         </Link>
 
-        <article dir={urdu ? "rtl" : "ltr"} lang={post.guide ? lang : undefined} className="mt-5 rounded-[1.75rem] border border-cc-line bg-white p-6 sm:p-10">
+        <article dir={urdu || lang==="ar" ? "rtl" : "ltr"} lang={post.guide ? lang : undefined} className="mt-5 rounded-[1.75rem] border border-cc-line bg-white p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-cc-muted">
             <time dateTime={post.publishedAt}>{post.publishedAt}</time>
             <span aria-hidden>·</span>
@@ -118,7 +118,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
           {post.guide && (
             <Link href={`/${lang}/${post.guide.tool}`} className="mt-5 inline-block rounded-full bg-cc-green px-5 py-3 font-bold text-white">
-              {urdu ? "اپنے جانور کا حساب لگائیں" : "Open the calculator"}
+              {lang === "ar" ? "افتح الحاسبة" : urdu ? "اپنے جانور کا حساب لگائیں" : "Open the calculator"}
             </Link>
           )}
           <div className="mt-8 space-y-8">
@@ -158,9 +158,9 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           </p>
           {post.guide && (
             <section className="mt-7 border-t border-cc-line pt-6">
-              <h2 className="text-xl font-bold text-cc-green">{urdu ? "اصل تحقیق اور ماخذ" : "Research and sources"}</h2>
+              <h2 className="text-xl font-bold text-cc-green">{lang === "ar" ? "البحوث والمصادر" : urdu ? "اصل تحقیق اور ماخذ" : "Research and sources"}</h2>
               <p className="my-3 text-sm text-cc-muted" style={{ lineHeight: urdu ? 2.3 : 1.65 }}>
-                {urdu ? "اصل محققین کے نتائج کا اردو خلاصہ ایس اے ڈیریز اینڈ فیڈز نے مرتب کیا ہے۔ حساب کی مثالیں وضاحت کے لیے ہیں۔" : "SA Dairies & Feeds summarised the cited work. The farm calculations are illustrative examples."}
+                {lang === "ar" ? "لخصت إس إيه الدراسات المذكورة. حسابات المزرعة أمثلة توضيحية." : urdu ? "اصل محققین کے نتائج کا اردو خلاصہ ایس اے ڈیریز اینڈ فیڈز نے مرتب کیا ہے۔ حساب کی مثالیں وضاحت کے لیے ہیں۔" : "SA Dairies & Feeds summarised the cited work. The farm calculations are illustrative examples."}
               </p>
               <ul dir="ltr" className="space-y-3 text-sm leading-relaxed">
                 {post.guide.sources.map((source) => (
@@ -170,8 +170,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             </section>
           )}
         </article>
-        {calculators.length>0 && <nav dir={lang==="ur"?"rtl":"ltr"} className="mt-6 grid gap-3 rounded-3xl bg-cc-mint p-6 text-cc-green">
-          <h2 className="text-xl font-bold leading-loose">{lang==="ur"?"اپنے جانور کا حساب لگائیں":"Calculate with your own figures"}</h2>
+        {calculators.length>0 && <nav dir={lang!=="en"?"rtl":"ltr"} className="mt-6 grid gap-3 rounded-3xl bg-cc-mint p-6 text-cc-green">
+          <h2 className="text-xl font-bold leading-loose">{lang === "ar" ? "احسب بأرقام مزرعتك" : lang==="ur"?"اپنے جانور کا حساب لگائیں":"Calculate with your own figures"}</h2>
           {calculators.map(([id])=><Link key={id} href={`/${lang}${route(id)}`} className="font-bold leading-loose underline underline-offset-4">{searchCopy[id][lang].title}</Link>)}
         </nav>}
 

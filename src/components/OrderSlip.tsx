@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { DICT, formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { DICT, formatRs, whatsappLink, type PublicLang } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { MinusIcon, PlusIcon, WhatsAppIcon } from "./Icons";
 import { ProductArt } from "./ProductArt";
@@ -11,7 +11,7 @@ const MAX_QTY = 999;
 
 // Order box for the order page: every product with its photo and a − qty +
 // stepper, the running total, name and area, and the order sent on WhatsApp.
-export function OrderSlip({ lang }: { lang: Lang }) {
+export function OrderSlip({ lang }: { lang: PublicLang }) {
   const wa = useSettings().whatsapp;
   const t = DICT[lang].slip;
   const o = HOME_TEXT[lang].order;

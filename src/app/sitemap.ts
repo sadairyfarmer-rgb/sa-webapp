@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: {
           languages: {
             ur: `${SITE_URL}/ur${route.path}`,
+            ar: `${SITE_URL}/ar${route.path}`,
             en: `${SITE_URL}/en${route.path}`,
           },
         },
@@ -64,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: {
           languages: {
             ur: `${SITE_URL}/ur${path}`,
+            ar: `${SITE_URL}/ar${path}`,
             en: `${SITE_URL}/en${path}`,
           },
         },

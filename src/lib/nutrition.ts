@@ -5,13 +5,13 @@
 // Feed values: dm = % dry matter as fed; cp, tdn, ndf = % of dry matter.
 // price = Rs per kg as fed (the farmer can change it in the tool).
 
-import type { Lang } from "./site";
+import type { PublicLang } from "./site";
 import { buildFeeds } from "./abtrader";
 import { ABT_ITEMS, ABT_REPORTS } from "./abtrader-snapshot";
 
 export type Feed = {
   id: string;
-  name: Record<Lang, string>;
+  name: Record<PublicLang, string>;
   forage?: boolean;
   /** picker group: sa, farm, pala, grains, byproducts, protein, additives */
   cat?: string;

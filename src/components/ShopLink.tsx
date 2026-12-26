@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Store } from "lucide-react";
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 
 const label = {
   ur: ["فیڈ اور خام مال کی دکان", "مکئی، چوکر، کھل اور دیگر اشیا کے ریٹ دیکھیں اور آرڈر دیں"],
@@ -8,7 +8,7 @@ const label = {
   ar: ["متجر الأعلاف ومستلزمات المزرعة", "قارن أسعار الذرة والنخالة والكسب وأرسل طلبك عبر واتساب"],
 };
 
-export function ShopLink({ lang }: { lang: Lang }) {
+export function ShopLink({ lang }: { lang: PublicLang }) {
   const [title, lead] = label[lang];
   return (
     <Link href={`/${lang}/shop`} className="no-print mt-5 flex items-center gap-3 rounded-2xl bg-cc-green p-4 text-white hover:bg-cc-green-2 sm:gap-5 sm:px-6">

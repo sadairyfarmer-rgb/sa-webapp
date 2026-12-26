@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Lang } from "@/lib/site";
+import type { PublicLang } from "@/lib/site";
 import { whatsappLink } from "@/lib/site";
 import { WhatsAppIcon } from "./Icons";
 
@@ -12,6 +12,7 @@ import { WhatsAppIcon } from "./Icons";
 
 const TEXT = {
   ur: { home: "ہوم", balance: "فیڈ بیلنسنگ", farm: "باڑے کا حساب", tools: "ٹولز", order: "آرڈر", wa: "واٹس ایپ کریں", nav: "اہم صفحات" },
+  ar: { home: "الرئيسية", balance: "العليقة", farm: "التكاليف", tools: "الأدوات", order: "اطلب", wa: "راسلنا عبر واتساب", nav: "الصفحات الرئيسية" },
   en: { home: "Home", balance: "Feed balance", farm: "Farm cost", tools: "Tools", order: "Order", wa: "WhatsApp us", nav: "Main pages" },
 };
 
@@ -49,7 +50,7 @@ const ICONS = {
   ),
 };
 
-export function MobileToolbar({ lang, whatsapp }: { lang: Lang; whatsapp: string }) {
+export function MobileToolbar({ lang, whatsapp }: { lang: PublicLang; whatsapp: string }) {
   const t = TEXT[lang];
   const path = usePathname();
   // The product order bar already has WhatsApp; on the feed journey the button would cover the step controls.

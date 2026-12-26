@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PRODUCTS, formatRs, whatsappLink, type Lang } from "@/lib/site";
+import { PRODUCTS, formatRs, whatsappLink, type PublicLang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { WhatsAppIcon } from "../Icons";
 import { EmptyResult, NumberField, ResultRow, ToolFrame, num } from "./ui";
@@ -17,7 +17,7 @@ function plan(length: number, width: number) {
   return a.along * a.across <= b.along * b.across ? a : b;
 }
 
-export function MatCalculator({ lang }: { lang: Lang }) {
+export function MatCalculator({ lang }: { lang: PublicLang }) {
   const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang];
   // The sizes above are the SA Cow Mat's; built-in values if it is hidden or removed on /admin.

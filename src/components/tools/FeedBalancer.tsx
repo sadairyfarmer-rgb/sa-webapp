@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { whatsappLink, type Lang } from "@/lib/site";
+import { whatsappLink, type PublicLang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { analyze, herdRequirement, hfRequirement, leastCost, LIMITS, type Animal, type Requirement, type Row } from "@/lib/nutrition";
 import { FEED_GROUPS } from "@/lib/abtrader";
@@ -71,7 +71,7 @@ const status = (have: number, need: number, kind: "near" | "min" | "max"): Statu
   return kind === "near" ? (r < 0.95 ? "low" : r > 1.08 ? "high" : "ok") : r < 0.97 ? "low" : "ok";
 };
 
-export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lang: Lang; standalone?: boolean; breed?: "desi" | "hf" }) {
+export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lang: PublicLang; standalone?: boolean; breed?: "desi" | "hf" }) {
   const isHf = breed === "hf";
   const wa = useSettings().whatsapp;
   const t = TOOLS_TEXT[lang].balance;
@@ -440,7 +440,7 @@ export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lan
                 return (
                   <li key={r.id} className="rounded-2xl bg-st-low p-3">
                     <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">{f.id==="berseem"?(lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
+                      <span className="min-w-0 flex-1 truncate font-bold text-st-on [html[lang=ur]_&]:leading-[1.9]">{f.id==="berseem"?(lang === "ar" ? "علف أخضر · " : lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang === "ar" ? "علف مركز · " : lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
                       {f.forage && (
                         <span className="rounded-full bg-st-primary-fixed px-2 py-0.5 text-[11px] font-bold text-st-primary">{t.farm}</span>
                       )}
@@ -520,7 +520,7 @@ export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lan
             <ul className="grid gap-2 sm:grid-cols-2">
               {soon.map((f) => (
                 <li key={f.id} className="flex items-center justify-between gap-2 rounded-2xl border border-dashed border-st-outline-v px-3 py-2.5">
-                  <span className="font-bold text-st-on">{f.id==="berseem"?(lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
+                  <span className="font-bold text-st-on">{f.id==="berseem"?(lang === "ar" ? "علف أخضر · " : lang==="ur"?"سبز چارہ · ":"Green fodder · "):f.id==="dairy-feed"?(lang === "ar" ? "علف مركز · " : lang==="ur"?"ونڈا · ":"Wanda · "):""}{f.name[lang]}</span>
                   <span className="rounded-full bg-st-secondary-fixed px-2 py-0.5 text-[11px] font-bold text-st-secondary">{t.soon}</span>
                 </li>
               ))}

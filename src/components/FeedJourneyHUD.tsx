@@ -83,7 +83,7 @@ export function FeedJourneyHUD({
 }: FeedJourneyHUDProps) {
   const activeIdx = timelineToStepIndex(timeline);
   const step = JOURNEY_STEPS[activeIdx];
-  const copy = language === 'ur' ? step.ur : step.en;
+  const copy = step[language];
   const isUr = language === 'ur';
   const activeClimate =
     CLIMATE_MODES.find((c) => c.id === atmosphere) ?? CLIMATE_MODES[0];
@@ -113,12 +113,12 @@ export function FeedJourneyHUD({
 
           {/* Zone 2: 5 concise single-line navigation links */}
           <nav
-            aria-label={isUr ? 'مراحل' : 'Feed journey stages'}
+            aria-label={language === "ar" ? "مراحل تصنيع العلف" : isUr ? 'مراحل' : 'Feed journey stages'}
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[#44403c]"
           >
             {JOURNEY_STEPS.map((item, idx) => {
               const active = !isOverview && activeIdx === idx;
-              const label = isUr ? item.ur.landmark : item.en.landmark;
+              const label = item[language].landmark;
               return (
                 <button
                   key={item.id}
@@ -145,7 +145,7 @@ export function FeedJourneyHUD({
               onClick={onOpenOrder}
               className="px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold text-white bg-[#134e31] hover:bg-[#19643f] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ea580c]"
             >
-              {isUr ? 'آرڈر بک کریں' : 'Order Feed'}
+              {language === "ar" ? "اطلب العلف" : isUr ? 'آرڈر بک کریں' : 'Order Feed'}
             </button>
           </div>
         </div>
@@ -161,7 +161,7 @@ export function FeedJourneyHUD({
         }`}
       >
         <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-        <span className={isUr ? 'font-urdu' : ''}>{isUr ? 'پورا منظر' : 'Drone view'}</span>
+        <span className={isUr ? 'font-urdu' : ''}>{language === "ar" ? "منظر جوي" : isUr ? 'پورا منظر' : 'Drone view'}</span>
       </button>
 
       {/* Unified Collapsible Bottom Dock */}
@@ -169,8 +169,8 @@ export function FeedJourneyHUD({
         {dockCollapsed && (
           /* One tap flies to each place */
           <nav
-            aria-label={isUr ? 'جگہیں' : 'Places'}
-            dir={isUr ? 'rtl' : 'ltr'}
+            aria-label={language === "ar" ? "الأماكن" : isUr ? 'جگہیں' : 'Places'}
+            dir={language !== 'en' ? 'rtl' : 'ltr'}
             className="pointer-events-auto mb-1.5 flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[#faf8f5]/90 border border-[#ddd6c8] p-1 shadow-md [scrollbar-width:none]"
           >
             {JOURNEY_STEPS.map((item, idx) => {
@@ -185,7 +185,7 @@ export function FeedJourneyHUD({
                     isUr ? 'font-urdu' : ''
                   } ${active ? 'bg-[#ea580c] text-white' : 'text-[#44403c] hover:bg-white'}`}
                 >
-                  {isUr ? item.ur.landmark : item.en.landmark}
+                  {item[language].landmark}
                 </button>
               );
             })}
@@ -194,13 +194,13 @@ export function FeedJourneyHUD({
         {dockCollapsed ? (
           /* Hidden controls: a small pill with only play/stop, day/night and "show controls" */
           <div
-            dir={isUr ? 'rtl' : 'ltr'}
+            dir={language !== 'en' ? 'rtl' : 'ltr'}
             className="pointer-events-auto flex items-center gap-1 rounded-full bg-[#faf8f5]/95 border border-[#ddd6c8] p-1 shadow-xl"
           >
             <button
               type="button"
               onClick={onTogglePlay}
-              aria-label={isPlaying ? (isUr ? 'روکیں' : 'Pause journey') : isUr ? 'چلائیں' : 'Play journey'}
+              aria-label={isPlaying ? (language === "ar" ? "إيقاف الرحلة" : isUr ? 'روکیں' : 'Pause journey') : language === "ar" ? "تشغيل الرحلة" : isUr ? 'چلائیں' : 'Play journey'}
               className="w-9 h-9 rounded-full bg-[#ea580c] hover:bg-[#d94d05] text-white flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
             >
               {isPlaying ? <Pause className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4 ml-0.5" aria-hidden="true" />}
@@ -208,21 +208,21 @@ export function FeedJourneyHUD({
             <button
               type="button"
               onClick={() => onSelectAtmosphere(atmosphere === 'night' ? 'noon' : 'night')}
-              aria-label={atmosphere === 'night' ? (isUr ? 'دن' : 'Switch to day') : isUr ? 'رات' : 'Switch to night'}
+              aria-label={atmosphere === 'night' ? (language === "ar" ? "وضع النهار" : isUr ? 'دن' : 'Switch to day') : language === "ar" ? "وضع الليل" : isUr ? 'رات' : 'Switch to night'}
               className={`h-9 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31] ${
                 atmosphere === 'night' ? 'bg-[#1e293b] text-amber-200' : 'bg-[#ede8de] text-[#1c1917]'
               }`}
             >
               {atmosphere === 'night' ? <Moon className="w-3.5 h-3.5" aria-hidden="true" /> : <Sun className="w-3.5 h-3.5" aria-hidden="true" />}
               <span className={isUr ? 'font-urdu' : ''}>
-                {atmosphere === 'night' ? (isUr ? 'رات' : 'Night') : isUr ? 'دن' : 'Day'}
+                {atmosphere === 'night' ? (language === "ar" ? "ليل" : isUr ? 'رات' : 'Night') : language === "ar" ? "نهار" : isUr ? 'دن' : 'Day'}
               </span>
             </button>
             <button
               type="button"
               onClick={onToggleDock}
               aria-expanded={false}
-              aria-label={isUr ? 'کنٹرولز دکھائیں' : 'Show controls'}
+              aria-label={language === "ar" ? "إظهار التحكم" : isUr ? 'کنٹرولز دکھائیں' : 'Show controls'}
               className="w-9 h-9 rounded-full bg-[#ede8de] hover:bg-[#e2dbd0] text-[#1c1917] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
             >
               <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -236,20 +236,20 @@ export function FeedJourneyHUD({
             className="pointer-events-auto mb-1 px-3 py-1 min-h-[30px] rounded-t-lg bg-[#faf8f5]/96 border border-b-0 border-[#ddd6c8] text-xs font-medium text-[#292524] hover:text-[#134e31] flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
           >
             <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{isUr ? 'کنٹرولز چھپائیں' : 'Hide controls'}</span>
+            <span>{language === "ar" ? "إخفاء التحكم" : isUr ? 'کنٹرولز چھپائیں' : 'Hide controls'}</span>
           </button>
         )}
 
         {!dockCollapsed && (
           <section
-            aria-label={isUr ? 'فیڈ سفر کنٹرولز' : 'Feed journey controls'}
-            dir={isUr ? 'rtl' : 'ltr'}
+            aria-label={language === "ar" ? "التحكم بالرحلة" : isUr ? 'فیڈ سفر کنٹرولز' : 'Feed journey controls'}
+            dir={language !== 'en' ? 'rtl' : 'ltr'}
             className="pointer-events-auto w-full bg-[#faf8f5]/96 border border-[#ddd6c8] rounded-xl px-2.5 py-2 sm:px-5 sm:py-4 shadow-2xl text-[#1c1917]"
           >
             {/* Step Progress Tabs */}
             <div
               role="tablist"
-              aria-label={isUr ? 'سفر کے مراحل' : 'Journey steps'}
+              aria-label={language === "ar" ? "مراحل الرحلة" : isUr ? 'سفر کے مراحل' : 'Journey steps'}
               className="grid grid-cols-5 gap-1.5 mb-1.5 sm:mb-3"
             >
               {JOURNEY_STEPS.map((item, idx) => {
@@ -257,7 +257,7 @@ export function FeedJourneyHUD({
                 const passed = activeIdx > idx;
                 const tabTitle = isUr
                   ? `${item.ur.stepLabel}: ${item.ur.title}`
-                  : `${item.en.stepLabel}: ${item.en.title}`;
+                  : `${item[language].stepLabel}: ${item[language].title}`;
                 return (
                   <button
                     key={item.id}
@@ -287,7 +287,7 @@ export function FeedJourneyHUD({
                     ·
                   </span>
                   <span className="text-[#57534e]">
-                    {isUr
+                    {language === "ar" ? "بهينس كولوني، كراتشي" : isUr
                       ? 'پلاٹ 125، روڈ 7، بھینس کالونی کراچی'
                       : 'Bhains Colony, Karachi'}
                   </span>
@@ -341,7 +341,7 @@ export function FeedJourneyHUD({
                 <button
                   type="button"
                   onClick={onPrevStep}
-                  aria-label={isUr ? 'پچھلا مرحلہ' : 'Previous step'}
+                  aria-label={language === "ar" ? "السابق" : isUr ? 'پچھلا مرحلہ' : 'Previous step'}
                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#ede8de] hover:bg-[#e2dbd0] text-[#1c1917] flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -352,10 +352,10 @@ export function FeedJourneyHUD({
                   onClick={onTogglePlay}
                   aria-label={
                     isPlaying
-                      ? isUr
+                      ? language === "ar" ? "إيقاف الرحلة" : isUr
                         ? 'روکیں'
                         : 'Pause journey'
-                      : isUr
+                      : language === "ar" ? "تشغيل الرحلة" : isUr
                         ? 'چلائیں'
                         : 'Play journey'
                   }
@@ -375,7 +375,7 @@ export function FeedJourneyHUD({
                   step={0.005}
                   value={timeline}
                   aria-label={
-                    isUr
+                    language === "ar" ? "شريط الرحلة" : isUr
                       ? 'سفر کی ٹائم لائن یا عمارت پر کلک کریں'
                       : 'Journey timeline scrubber'
                   }
@@ -386,7 +386,7 @@ export function FeedJourneyHUD({
                 <button
                   type="button"
                   onClick={onNextStep}
-                  aria-label={isUr ? 'اگلا مرحلہ' : 'Next step'}
+                  aria-label={language === "ar" ? "التالي" : isUr ? 'اگلا مرحلہ' : 'Next step'}
                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-[#ede8de] hover:bg-[#e2dbd0] text-[#1c1917] flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -406,13 +406,13 @@ export function FeedJourneyHUD({
                   }`}
                 >
                   <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isUr ? 'پورا منظر' : 'Whole journey'}</span>
+                  <span>{language === "ar" ? "الرحلة كاملة" : isUr ? 'پورا منظر' : 'Whole journey'}</span>
                 </button>
 
                 {/* 5-Mode Karachi Real-Life Climate & Night Switcher */}
                 <div
                   role="group"
-                  aria-label={isUr ? 'کراچی موسم اور وقت' : 'Karachi climate and time of day'}
+                  aria-label={language === "ar" ? "مناخ كراتشي والوقت" : isUr ? 'کراچی موسم اور وقت' : 'Karachi climate and time of day'}
                   className="flex items-center bg-[#ede8de] rounded-lg p-0.5 gap-0.5"
                 >
                   {CLIMATE_MODES.map((mode) => {
@@ -449,7 +449,7 @@ export function FeedJourneyHUD({
                   onClick={onToggleLanguage}
                   className="px-2 sm:px-3 py-1.5 sm:py-2 min-h-[32px] sm:min-h-[38px] rounded-lg bg-[#ede8de] hover:bg-[#e2dbd0] text-[#1c1917] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134e31]"
                 >
-                  {isUr ? 'English' : 'اردو'}
+                  {isUr ? 'العربية' : language === 'ar' ? 'English' : 'اردو'}
                 </button>
               </div>
             </div>

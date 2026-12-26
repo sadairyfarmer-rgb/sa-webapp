@@ -1,10 +1,10 @@
-import { DICT, formatRs, type Lang } from "@/lib/site";
+import { DICT, formatRs, type PublicLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 import { Wave } from "./Logo";
 
 // Orange rate board that runs across the page, like the stripe on the SA wall.
 // The message after the rates and the phone number come from /admin settings.
-export async function Ticker({ lang }: { lang: Lang }) {
+export async function Ticker({ lang }: { lang: PublicLang }) {
   const t = DICT[lang];
   const { products, settings: s } = await getCatalog();
   const items = [

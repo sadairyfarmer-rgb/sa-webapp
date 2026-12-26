@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BUSINESS, formatRs, type Product, whatsappLink, type Lang } from "@/lib/site";
+import { BUSINESS, formatRs, type Product, whatsappLink, type PublicLang } from "@/lib/site";
 import { TOOLS_TEXT } from "@/lib/tools-text";
 import { MinusIcon, PlusIcon, PrintIcon, WhatsAppIcon } from "../Icons";
 import { Logo } from "../Logo";
@@ -17,7 +17,7 @@ function newLine(products: Product[], item = products[0]?.id ?? "custom"): Line 
 }
 
 // `bare`: on the Bill page the banner already shows the title, so skip it here.
-export function BillMaker({ lang, bare = false }: { lang: Lang; bare?: boolean }) {
+export function BillMaker({ lang, bare = false }: { lang: PublicLang; bare?: boolean }) {
   const t = TOOLS_TEXT[lang];
   const b = t.bill;
   const { products } = useCatalog();

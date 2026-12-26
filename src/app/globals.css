@@ -520,3 +520,12 @@ input[type="range"].journey-scrubber::-moz-range-thumb {
   border: 2px solid #ffffff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
+
+/* Keep Arabic joining intact, including headings that use tight Latin spacing. */
+html[lang="ar"] body, html[lang="ar"] .stitch, html[lang="ar"] .font-display {
+  font-family: var(--font-arabic), var(--font-poppins), sans-serif;
+  line-height: 1.8;
+}
+html[lang="ar"] :is(h1,h2,h3,h4,p,button,a,label,summary,option) { letter-spacing: normal; }
+html[lang="ar"] :is(h1,h2,h3) { line-height: 1.55; }
+html[lang="ar"] .latin { font-family: var(--font-poppins),var(--font-arabic),sans-serif; }

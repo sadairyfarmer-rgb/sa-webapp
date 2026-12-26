@@ -703,12 +703,12 @@ export function KarachiFeedCanvas({
 
       {/* Projected 3D Building Markers (Accessible Native Buttons) */}
       <div
-        aria-label={language === 'ur' ? 'عمارات کے نشانات' : '3D facility landmarks'}
+        aria-label={language === "ar" ? "مواقع المنشأة" : language === 'ur' ? 'عمارات کے نشانات' : '3D facility landmarks'}
         className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       >
         {JOURNEY_STEPS.map((step, i) => {
           const isActive = !isOverview && activeStepIdx === i;
-          const label = language === 'ur' ? step.ur.landmark : step.en.landmark;
+          const label = step[language].landmark;
           return (
             <button
               key={step.id}

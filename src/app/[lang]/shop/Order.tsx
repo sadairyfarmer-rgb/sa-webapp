@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Clipboard, Pencil, ShoppingBasket, Trash2, X } from "lucide-react";
 import { useSettings } from "@/components/CatalogProvider";
 import { WhatsAppIcon } from "@/components/Icons";
-import { DICT, whatsappLink, type Lang } from "@/lib/site";
+import { DICT, whatsappLink, type PublicLang } from "@/lib/site";
 import { money, rateDate, unitLabel, type summarize, type ShopItem } from "@/lib/feed-shop";
 import type { Update } from "./Shop";
 
@@ -33,7 +33,7 @@ const labels = {
 };
 
 type Props = {
-  lang: Lang;
+  lang: PublicLang;
   order: ReturnType<typeof summarize>;
   update: Update;
   edit: (p: ShopItem) => void;

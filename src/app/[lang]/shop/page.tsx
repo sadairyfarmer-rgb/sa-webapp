@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, ChevronRight, MapPin } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { getSettings } from "@/lib/catalog";
-import { BUSINESS, isLang, type Lang } from "@/lib/site";
+import { BUSINESS, isLang, type PublicLang } from "@/lib/site";
 import { localBusinessJsonLd, pageAlternates, SITE_URL } from "@/lib/seo";
 import { money, rateDate, RATE_DATE, RATE_SOURCE, stock, unitLabel } from "@/lib/feed-shop";
 import Shop from "./Shop";
@@ -13,6 +13,14 @@ import Shop from "./Shop";
 type Props = { params: Promise<{ lang: string }> };
 const photo = "/brand/feed-shop.webp";
 const text = {
+  ar: {
+    home: "الرئيسية", name: "متجر الأعلاف", place: "بهينس كولوني، كراتشي",
+    title: "أسعار أعلاف الماشية في كراتشي والذرة والنخالة والكسب",
+    description: "قارن أسعار الحبوب والنخالة والكسب والعلف المركز وحصائر الأبقار في كراتشي بالروبية الباكستانية. حدّد الكميات واطلب السعر النهائي عبر واتساب.",
+    lead: "اختر الكميات وأرسل طلبك عبر واتساب. نؤكد لك السعر النهائي بالروبية الباكستانية وتكلفة التوصيل.",
+    date: "أسعار نقدية", quote: "اطلب السعر", help: "أسئلة عن الطلب", source: "مصدر الأسعار",
+    related: "معلومات إضافية", rates: "أسعار منتجات إس إيه", tools: "موازنة العليقة", area: "العنوان والاتجاهات",
+  },
   ur: {
     home: "ہوم", name: "فیڈ اور خام مال کی دکان", place: "بھینس کالونی، کراچی",
     title: "کراچی میں مویشیوں کی فیڈ، مکئی، چوکر اور کھل کے ریٹ",
@@ -39,17 +47,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title, description, alternates: pageAlternates(lang, "/shop"),
     openGraph: {
       type: "website", siteName: BUSINESS.name, title, description, url: `/${lang}/shop`,
-      locale: lang === "ur" ? "ur_PK" : "en_PK",
-      alternateLocale: lang === "ur" ? ["en_PK"] : ["ur_PK"],
+      locale: lang === "ar" ? "ar_AR" : lang === "ur" ? "ur_PK" : "en_PK",
+      alternateLocale: lang === "ar" ? ["ur_PK", "en_PK"] : [lang === "ur" ? "en_PK" : "ur_PK", "ar_AR"],
       images: [{ url: photo, width: 1440, height: 810, alt: text[lang].name }],
     },
     twitter: { card: "summary_large_image", title, description, images: [photo] },
   };
 }
 
-function questions(lang: Lang) {
+function questions(lang: PublicLang) {
   const date = rateDate(lang);
-  const missing = stock.filter(p => p.price === null).map(p => p[lang]).join(lang === "ur" ? "، " : ", ");
+  const missing = stock.filter(p => p.price === null).map(p => p[lang]).join(lang === "en" ? ", " : "، ");
+  if (lang === "ar") return [
+    ["متى نُشرت الأسعار؟", `هذه أسعار AB Trader النقدية بتاريخ ${date}. قد تختلف أسعار منتجات إس إيه. نؤكد السعر النهائي والتوفر وأجرة التوصيل عبر واتساب.`],
+    ["ما وزن الكيس؟", "كيس نخالة القمح 34 كجم. أكياس إس إيه بالا وفضلاني وماستر 40 كجم، وأكياس NDF وHDF وPDF تزن 48 كجم. تباع الحصائر بالقطعة وسائر الأصناف بالكيلوغرام."],
+    ["هل يمكنني طلب صنف بلا سعر؟", `نعم. اختر كميته لنؤكد سعره. الأصناف التالية لا تتوفر لها أسعار في القائمة وهي ${missing}. لا يشمل المجموع التقديري أسعار هذه الأصناف أو التوصيل.`],
+  ];
   return lang === "ur" ? [
     ["یہ ریٹ کس تاریخ کے ہیں؟", `یہ اے بی ٹریڈر کی ${date} کی نقد ریٹ لسٹ ہے۔ ایس اے ڈیریز کی اپنی مصنوعات کے ریٹ مختلف ہو سکتے ہیں۔ آرڈر سے پہلے ہم موجودہ قیمت، دستیابی اور آپ کے علاقے کا کرایہ واٹس ایپ پر بتائیں گے۔`],
     ["بوری اور کلو کا حساب کیسے ہوتا ہے؟", "چوکر کی بوری 34 کلو ہے۔ ایس اے پالا، فضلانی آٹی اور ماسٹر فیڈ کی بوری 40 کلو، جبکہ این ڈی ایف، ایچ ڈی ایف اور پی ڈی ایف پالا کی بوری 48 کلو ہے۔ کاؤ میٹ عدد کے حساب سے اور باقی اشیا کلو کے حساب سے چنیں۔"],
@@ -76,7 +89,7 @@ export default async function ShopPage({ params }: Props) {
       business,
       {
         "@type": "CollectionPage", "@id": page, url: page, name: t.name, description: t.description,
-        inLanguage: lang === "ur" ? "ur-PK" : "en-PK", image: SITE_URL + photo,
+        inLanguage: lang === "ar" ? "ar" : lang === "ur" ? "ur-PK" : "en-PK", image: SITE_URL + photo,
         publisher: { "@id": business["@id"] }, citation: RATE_SOURCE,
         breadcrumb: { "@id": page + "#breadcrumb" },
         mainEntity: {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS, DICT, whatsappLink, type Lang } from "@/lib/site";
+import { BUSINESS, DICT, whatsappLink, type PublicLang } from "@/lib/site";
 import { getSettings } from "@/lib/catalog";
 import { ADDRESS, GOOGLE_MAPS } from "@/lib/business";
 import { TOOLS_TEXT } from "@/lib/tools-text";
@@ -7,38 +7,38 @@ import { FARM_TEXT } from "@/lib/farm-cost-text";
 import { HOME_TEXT } from "@/lib/home-text";
 import { PhoneIcon, WhatsAppIcon } from "./Icons";
 import { Logo } from "./Logo";
+import { LanguageMenu } from "./LanguageMenu";
 import { MenuButton } from "./MenuButton";
 import { NavDropdown } from "./NavDropdown";
 import { InstallApp } from "./InstallApp";
 
 // Slim header: logo, language, and either the links (wide screens) or a menu
 // button (phones).
-export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: string }) {
+export async function SiteHeader({ lang, path = "" }: { lang: PublicLang; path?: string }) {
   const t = DICT[lang];
   const s = await getSettings();
   const wa = whatsappLink(undefined, s.whatsapp);
   const h = HOME_TEXT[lang];
-  const other: Lang = lang === "ur" ? "en" : "ur";
   const links = [
     { href: `/${lang}`, label: h.menu.home },
     { href: `/${lang}#products`, label: t.nav.products },
-    { href: `/${lang}/shop`, label: lang === "ur" ? "دکان" : "Shop" },
+    { href: `/${lang}/shop`, label: lang === "ar" ? "المتجر" : lang === "ur" ? "دکان" : "Shop" },
     { href: `/${lang}/order`, label: h.menu.order },
     { href: `/${lang}/rates`, label: t.nav.rates },
-    { href: `/${lang}/livestock-calculators`, label: lang==="ur"?"بڑے جانوروں کے 11 کیلکولیٹر":"11 cattle calculators" },
+    { href: `/${lang}/livestock-calculators`, label: lang === "ar" ? "11 حاسبة للماشية" : lang==="ur"?"بڑے جانوروں کے 11 کیلکولیٹر":"11 cattle calculators" },
     { href: `/${lang}/tools`, label: TOOLS_TEXT[lang].nav },
     { href: `/${lang}/feed-balancing`, label: TOOLS_TEXT[lang].balance.title },
     { href: `/${lang}/hf-feed-balancing`, label: TOOLS_TEXT[lang].balance.hfTitle },
-    { href: `/${lang}/calf-starter`, label: lang === "ur" ? "بچھڑے کا سٹارٹر" : "Calf starter" },
-    { href: `/${lang}/goat-kids`, label: lang === "ur" ? "بکری کے بچے" : "Goat kids" },
-    { href: `/${lang}/goat-feed`, label: lang === "ur" ? "بکرے اور بکریاں" : "Goat feed" },
-    { href: `/${lang}/qurbani-feed`, label: lang === "ur" ? "قربانی کا جانور" : "Qurbani animal" },
+    { href: `/${lang}/calf-starter`, label: lang === "ar" ? "بادئ العجول" : lang === "ur" ? "بچھڑے کا سٹارٹر" : "Calf starter" },
+    { href: `/${lang}/goat-kids`, label: lang === "ar" ? "الجداء" : lang === "ur" ? "بکری کے بچے" : "Goat kids" },
+    { href: `/${lang}/goat-feed`, label: lang === "ar" ? "علف الماعز" : lang === "ur" ? "بکرے اور بکریاں" : "Goat feed" },
+    { href: `/${lang}/qurbani-feed`, label: lang === "ar" ? "الأضاحي" : lang === "ur" ? "قربانی کا جانور" : "Qurbani animal" },
     { href: `/${lang}/farm-cost`, label: FARM_TEXT[lang].title },
     { href: `/${lang}/bill`, label: TOOLS_TEXT[lang].bill.title },
-    { href: `/${lang}/lab-report`, label: lang === "ur" ? "لیب رپورٹ" : "Lab report" },
-    { href: `/${lang}/feed-journey`, label: lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
-    { href: `/${lang}/blog`, label: lang === "ur" ? "بلاگ" : "Blog" },
-    { href: `/${lang}/bhains-colony`, label: lang === "ur" ? "بھینس کالونی" : "Bhains Colony" },
+    { href: `/${lang}/lab-report`, label: lang === "ar" ? "تقرير المختبر" : lang === "ur" ? "لیب رپورٹ" : "Lab report" },
+    { href: `/${lang}/feed-journey`, label: lang === "ar" ? "رحلة العلف" : lang === "ur" ? "فیڈ کا سفر" : "Feed journey" },
+    { href: `/${lang}/blog`, label: lang === "ar" ? "المقالات" : lang === "ur" ? "بلاگ" : "Blog" },
+    { href: `/${lang}/bhains-colony`, label: lang === "ar" ? "بهينس كولوني" : lang === "ur" ? "بھینس کالونی" : "Bhains Colony" },
     { href: `/${lang}#contact`, label: t.nav.contact },
   ];
   // Desktop: a short row (direct links + Tools ▾ / More ▾) so the header never
@@ -46,7 +46,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
   const L = (href: string) => links.find((l) => l.href === `/${lang}${href}`)!;
   const direct = [L("/shop"), L("/rates"), L("/order"), L("/feed-balancing"), L("/farm-cost")];
   const directEnd = [L("/bhains-colony")];
-  const toolsMenu = [L("/livestock-calculators"), L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/goat-kids"), L("/goat-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ur" ? "تمام ٹولز" : "All tools" }];
+  const toolsMenu = [L("/livestock-calculators"), L("/feed-balancing"), L("/hf-feed-balancing"), L("/calf-starter"), L("/qurbani-feed"), L("/goat-kids"), L("/goat-feed"), L("/farm-cost"), L("/bill"), { href: `/${lang}/tools`, label: lang === "ar" ? "كل الأدوات" : lang === "ur" ? "تمام ٹولز" : "All tools" }];
   const moreMenu = [L("#products"), L("/feed-journey"), L("/lab-report"), L("/blog"), L("#contact")];
   const navLink = "whitespace-nowrap rounded-full px-2.5 py-1.5 font-semibold text-cc-green transition-colors hover:bg-cc-mint 2xl:px-3.5";
   return (
@@ -68,20 +68,10 @@ export async function SiteHeader({ lang, path = "" }: { lang: Lang; path?: strin
               {l.label}
             </Link>
           ))}
-          <NavDropdown label={lang === "ur" ? "مزید" : "More"} links={moreMenu} />
+          <NavDropdown label={lang === "ar" ? "المزيد" : lang === "ur" ? "مزید" : "More"} links={moreMenu} />
         </nav>
 
-        <Link
-          href={`/${other}${path}`}
-          hrefLang={other}
-          lang={other}
-          aria-label={t.switchTo}
-          className="ms-auto grid h-10 place-items-center rounded-full border border-cc-line bg-white px-4 text-sm font-semibold text-cc-green hover:border-cc-green max-[359px]:px-3 xl:ms-0"
-        >
-          {/* Very small phones (under 360px) get a short label so the header fits. */}
-          <span className="max-[359px]:hidden">{t.switchTo}</span>
-          <span className="hidden max-[359px]:inline">{other === "en" ? "EN" : "اردو"}</span>
-        </Link>
+        <LanguageMenu lang={lang} path={path} />
         <InstallApp
           lang={lang}
           className="no-print flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-cc-green px-3 text-sm font-semibold text-white hover:bg-cc-green-2"
@@ -122,6 +112,16 @@ const ABOUT = {
     reviewsText: "4.9 ★ · 77 ریویوز",
     readReviews: "ریویوز پڑھیں",
   },
+  ar: {
+    title: "من نحن",
+    text: "تصنع إس إيه للألبان والأعلاف علف الماشية في بهينس كولوني بمنطقة بن قاسم، قلب مزارع الألبان في كراتشي. نقدم علف إس إيه للأبقار والجاموس الحلوب في أكياس 40 كجم، وعلف فيتي فات للتسمين وحصائر مطاطية لراحة الأبقار. نوصّل إلى مزارع كراتشي ونستقبل طلباتكم واستفساراتكم عبر الهاتف وواتساب.",
+    address: ADDRESS.ar,
+    location: "الموقع",
+    directions: "الاتجاهات على خرائط Google",
+    reviews: "تقييم Google",
+    reviewsText: "4.9 ★ · 77 مراجعة",
+    readReviews: "قراءة المراجعات",
+  },
   en: {
     title: "About us",
     text: "S.A Dairies & Feeds makes dairy feed in Bhains Colony (Cattle Colony), Bin Qasim Town, the heart of Karachi's dairy farming. Our 40 kg SA Dairy Feed is made to raise milk yield in cows and buffaloes, Fatty Fat builds weight, and our rubber Cow Mats keep animals comfortable on the barn floor. We deliver to dairy barras across Karachi, and rates, orders and advice are one WhatsApp or call away.",
@@ -134,7 +134,7 @@ const ABOUT = {
   },
 };
 
-export async function SiteFooter({ lang }: { lang: Lang }) {
+export async function SiteFooter({ lang }: { lang: PublicLang }) {
   const t = DICT[lang];
   const a = ABOUT[lang];
   const s = await getSettings();
@@ -202,7 +202,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
           </div>
           {hours && (
             <div>
-              <dt className="text-sm text-white/60">{lang === "ur" ? "اوقات" : "Opening hours"}</dt>
+              <dt className="text-sm text-white/60">{lang === "ar" ? "ساعات العمل" : lang === "ur" ? "اوقات" : "Opening hours"}</dt>
               <dd className="mt-1 whitespace-pre-line text-lg font-semibold">{hours}</dd>
             </div>
           )}
@@ -223,7 +223,7 @@ export async function SiteFooter({ lang }: { lang: Lang }) {
             <span className="font-[family-name:var(--font-urdu)]">{t.footer.rights}</span>
             {" · "}
             <Link href={`/${lang}/terms`} className="[html[lang=ur]_&]:font-[family-name:var(--font-urdu)] underline underline-offset-4 hover:text-orange-hi">
-              {lang === "ur" ? "شرائط و ضوابط" : "Terms & conditions"}
+              {lang === "ar" ? "الشروط والأحكام" : lang === "ur" ? "شرائط و ضوابط" : "Terms & conditions"}
             </Link>
           </p>
         </div>

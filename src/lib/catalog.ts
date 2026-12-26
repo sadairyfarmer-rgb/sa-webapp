@@ -15,12 +15,13 @@ import {
   type ProductSpec,
   type Settings,
 } from "./site";
+import { arabicFeed } from "./feed-shop";
 import { FEEDS, type Feed } from "./nutrition";
 import { buildFeeds, getAbtrader } from "./abtrader";
 
 export type Formula = {
   id: string;
-  name: { ur: string; en: string };
+  name: { ur: string; en: string; ar: string };
   bw: number;
   milk: number;
   fat: number;
@@ -57,11 +58,11 @@ export function toSettings(r: SettingsRow | null | undefined): Settings {
     phoneDisplay: phone ? txt(r.phone) : DEFAULT_SETTINGS.phoneDisplay,
     phoneTel: phone ? `+${phone}` : DEFAULT_SETTINGS.phoneTel,
     whatsapp: wa ?? DEFAULT_SETTINGS.whatsapp,
-    tickerTitle: { ur: txt(r.ticker_title_ur), en: txt(r.ticker_title_en) },
-    tickerText: { ur: txt(r.ticker_text_ur), en: txt(r.ticker_text_en) },
-    address: { ur: txt(r.address_ur), en: txt(r.address_en) },
-    hours: { ur: txt(r.hours_ur), en: txt(r.hours_en) },
-    notice: { on: Boolean(r.notice_on), text: { ur: txt(r.notice_ur), en: txt(r.notice_en) } },
+    tickerTitle: { ar: "", ur: txt(r.ticker_title_ur), en: txt(r.ticker_title_en) },
+    tickerText: { ar: "", ur: txt(r.ticker_text_ur), en: txt(r.ticker_text_en) },
+    address: { ar: "", ur: txt(r.address_ur), en: txt(r.address_en) },
+    hours: { ar: txt(r.hours_en), ur: txt(r.hours_ur), en: txt(r.hours_en) },
+    notice: { on: Boolean(r.notice_on), text: { ar: txt(r.notice_en) || txt(r.notice_ur), ur: txt(r.notice_ur), en: txt(r.notice_en) } },
   };
 }
 
@@ -119,12 +120,16 @@ async function rest<T>(table: string, query: string): Promise<T[] | null> {
 const pick = (value: string | null | undefined, fallback: string) => (value && value.trim() ? value : fallback);
 
 // Only well-formed spec lines from the database: [{ label: { ur, en }, value }].
+const specArabic: Record<string, string> = {
+  weight: "الوزن", size: "الأبعاد", thickness: "السماكة", carries: "الحمولة", "mat weight": "وزن الحصيرة",
+};
+
 function toSpecs(value: unknown): ProductSpec[] | null {
   if (!Array.isArray(value)) return null;
   const specs = value
-    .filter((s): s is { label?: { ur?: unknown; en?: unknown }; value?: unknown } => Boolean(s) && typeof s === "object")
+    .filter((s): s is { label?: { ur?: unknown; en?: unknown; ar?: unknown }; value?: unknown } => Boolean(s) && typeof s === "object")
     .map((s) => ({
-      label: { ur: String(s.label?.ur ?? ""), en: String(s.label?.en ?? "") },
+      label: { ar: String(s.label?.ar || specArabic[String(s.label?.en).trim().toLowerCase()] || s.label?.en || s.label?.ur || ""), ur: String(s.label?.ur ?? ""), en: String(s.label?.en ?? "") },
       value: String(s.value ?? "").trim(),
     }))
     .filter((s) => s.value && (s.label.ur || s.label.en));
@@ -149,10 +154,10 @@ export function mergeProducts(rows: ProductRow[] | null): Product[] {
       return {
         id: r.id,
         price: Number(r.price) > 0 ? Number(r.price) : (base?.price ?? 0),
-        unit: { ur: pick(r.unit_ur, base?.unit.ur ?? "عدد"), en: pick(r.unit_en, base?.unit.en ?? "piece") },
-        name: { ur: nameUr, en: nameEn },
-        purpose: { ur: pick(r.purpose_ur, base?.purpose.ur ?? ""), en: pick(r.purpose_en, base?.purpose.en ?? "") },
-        description: { ur: pick(r.description_ur, base?.description.ur ?? ""), en: pick(r.description_en, base?.description.en ?? "") },
+        unit: { ar: base?.unit.ar ?? (kind === "bag" ? "كيس" : "قطعة"), ur: pick(r.unit_ur, base?.unit.ur ?? "عدد"), en: pick(r.unit_en, base?.unit.en ?? "piece") },
+        name: { ar: base?.name.ar ?? nameEn, ur: nameUr, en: nameEn },
+        purpose: { ar: base?.purpose.ar ?? txt(r.purpose_en), ur: pick(r.purpose_ur, base?.purpose.ur ?? ""), en: pick(r.purpose_en, base?.purpose.en ?? "") },
+        description: { ar: base?.description.ar ?? txt(r.description_en), ur: pick(r.description_ur, base?.description.ur ?? ""), en: pick(r.description_en, base?.description.en ?? "") },
         specs: toSpecs(r.specs) ?? base?.specs ?? [],
         kind,
         kg,
@@ -171,7 +176,7 @@ export function toFeeds(rows: FeedRow[] | null): Feed[] {
       const v = { dm: Number(r.dm) || 0, cp: Number(r.cp) || 0, tdn: Number(r.tdn) || 0, ndf: Number(r.ndf) || 0 };
       return {
         id: r.id,
-        name: { ur: pick(r.name_ur, r.id), en: pick(r.name_en, r.id) },
+        name: { ar: arabicFeed(r.id, r.name_en || r.id), ur: pick(r.name_ur, r.id), en: pick(r.name_en, r.id) },
         forage: r.forage,
         soon: r.soon || !(v.dm > 0 && v.tdn > 0),
         ...v,
@@ -183,7 +188,7 @@ export function toFeeds(rows: FeedRow[] | null): Feed[] {
 export function toFormulas(rows: FormulaRow[] | null): Formula[] {
   return (rows ?? []).map((r) => ({
     id: r.id,
-    name: { ur: pick(r.name_ur, r.name_en), en: pick(r.name_en, r.name_ur) },
+    name: { ar: r.name_en || r.name_ur, ur: pick(r.name_ur, r.name_en), en: pick(r.name_en, r.name_ur) },
     bw: Number(r.bw) || 550,
     milk: Number(r.milk) || 0,
     fat: Number(r.fat) || 4,
