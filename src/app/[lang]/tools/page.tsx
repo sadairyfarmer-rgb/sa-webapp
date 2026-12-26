@@ -48,6 +48,9 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
             </h1>
             <p className="mt-3 max-w-[60ch] text-st-on-primary-c">{t.lead}</p>
             <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`/${lang}/livestock-calculators`} className="rounded-2xl bg-white px-5 py-3 font-bold text-st-primary">
+                {lang === "ur" ? "بڑے جانوروں کے 11 کیلکولیٹر" : "11 cattle calculators"}
+              </a>
               <a href={`/${lang}/goat-kids`} className="rounded-2xl bg-st-secondary-c px-5 py-3 font-bold text-st-on">
                 {lang === "ur" ? "بکری کے بچوں کا سٹارٹر اور گروور" : "Kid starter and grower"}
               </a>

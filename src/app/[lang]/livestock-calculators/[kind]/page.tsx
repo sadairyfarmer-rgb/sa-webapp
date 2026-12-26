@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isLang } from "@/lib/site";
+import { directory, hub, route, isNew } from "@/lib/livestock";
+import { pageAlternates } from "@/lib/seo";
+import { jakarta } from "@/lib/fonts";
+import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
+import { ToolPageHero } from "@/components/tools/ToolPage";
+import { HerdPlanner } from "@/components/tools/HerdPlanner";
+import { ResearchLinks } from "@/components/ResearchLinks";
+
+type Props = { params: Promise<{ lang:string; kind:string }> };
+export const dynamicParams=false;
+export function generateStaticParams(){
+  return directory.filter(([id])=>isNew(id)).map(([kind])=>({kind}));
+}
+async function readPage({params}:Props){
+  const {lang,kind}=await params;
+  const item=directory.find(([id])=>id===kind&&isNew(id));
+  if(!isLang(lang)||!item) notFound();
+  const [id,ur,en,u,e,tool]=item;
+  return {lang,id,tool,path:route(id),title:lang==="ur"?ur:en,lead:lang==="ur"?u:e};
+}
+export async function generateMetadata(props:Props){
+  const {lang,path,title,lead}=await readPage(props);
+  return {title:title+(lang==="ur"?" کیلکولیٹر":" calculator"),description:lead,alternates:pageAlternates(lang,path)};
+}
+export default async function Page(props:Props){
+  const {lang,id,tool,path,title,lead}=await readPage(props);
+  return <div className="bg-cc-cream">
+    <SiteHeader lang={lang} path={path}/>
+    <main>
+      <ToolPageHero title={title} lead={lead}/>
+      <div className={`stitch ${jakarta.variable} relative mx-auto -mt-14 max-w-6xl px-3 pb-10 sm:px-6`}>
+        <div className="rounded-3xl bg-white p-4 shadow-md sm:p-8">
+          <Link className="no-print mb-5 inline-block rounded-full bg-cc-mint px-4 py-2 text-sm font-bold text-cc-green" href={`/${lang}${hub}`}>{lang==="ur"?"تمام 11 کیلکولیٹر":"All 11 calculators"}</Link>
+          <HerdPlanner key={id} kind={id} lang={lang} title={title}/>
+        </div>
+      </div>
+      <ResearchLinks lang={lang} tool={tool}/>
+    </main>
+    <SiteFooter lang={lang}/>
+  </div>;
+}

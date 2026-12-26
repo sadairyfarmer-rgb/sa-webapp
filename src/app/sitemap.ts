@@ -4,12 +4,16 @@ import { SITE_URL } from "@/lib/seo";
 import { LANGS } from "@/lib/site";
 import { BLOG_POSTS } from "@/lib/blog";
 
+import {directory,hub,isNew,route} from "@/lib/livestock";
+
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "", priority: 1.0, changeFrequency: "daily" },
   { path: "/rates", priority: 0.9, changeFrequency: "daily" },
   { path: "/order", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools", priority: 0.9, changeFrequency: "weekly" },
   { path: "/bhains-colony", priority: 0.85, changeFrequency: "weekly" },
+  {path:hub,priority:0.85,changeFrequency:"weekly"},
+  ...directory.filter(([id])=>isNew(id)).map(([id])=>({path:route(id),priority:0.8,changeFrequency:"weekly" as const})),
   { path: "/feed-balancing", priority: 0.8, changeFrequency: "weekly" },
   { path: "/hf-feed-balancing", priority: 0.7, changeFrequency: "weekly" },
   { path: "/calf-starter", priority: 0.7, changeFrequency: "weekly" },
