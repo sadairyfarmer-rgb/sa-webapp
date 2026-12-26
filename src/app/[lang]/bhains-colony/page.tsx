@@ -113,7 +113,7 @@ export default async function BhainsColonyPage({ params }: { params: Promise<{ l
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      localBusinessJsonLd(lang, s, products),
+      localBusinessJsonLd(lang, s),
       faqJsonLd(lang, s, PATH),
       {
         "@type": "BreadcrumbList",

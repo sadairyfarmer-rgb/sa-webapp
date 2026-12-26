@@ -138,7 +138,7 @@ export function localFaq(lang: Lang, settings: Settings): { q: string; a: string
 }
 
 /** The LocalBusiness record, shared by the home page and the Bhains Colony page. */
-export function localBusinessJsonLd(lang: Lang, settings: Settings, products: Product[] = []) {
+export function localBusinessJsonLd(lang: Lang, settings: Settings) {
   return {
     "@type": "LocalBusiness",
     "@id": `${SITE_URL}/#localbusiness`,
@@ -164,22 +164,6 @@ export function localBusinessJsonLd(lang: Lang, settings: Settings, products: Pr
     ],
     knowsAbout: ["Dairy cattle feed", "Buffalo feed", "Wanda", "Feed balancing", "Cow mats"],
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
-    ...(products.length
-      ? {
-          makesOffer: products.map((p) => ({
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Product",
-              name: p.name[lang],
-              description: p.description[lang],
-              url: `${SITE_URL}/${lang}/products/${p.id}`,
-            },
-            price: p.price,
-            priceCurrency: "PKR",
-            availability: "https://schema.org/InStock",
-          })),
-        }
-      : {}),
   };
 }
 
@@ -195,7 +179,7 @@ export function faqJsonLd(lang: Lang, settings: Settings, path = "") {
   };
 }
 
-export function buildOrganizationJsonLd(lang: Lang, settings: Settings, products: Product[]) {
+export function buildOrganizationJsonLd(lang: Lang, settings: Settings) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -219,7 +203,7 @@ export function buildOrganizationJsonLd(lang: Lang, settings: Settings, products
           },
         ],
       },
-      localBusinessJsonLd(lang, settings, products),
+      localBusinessJsonLd(lang, settings),
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,

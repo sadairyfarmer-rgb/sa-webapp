@@ -24,7 +24,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const h = HOME_TEXT[lang];
   const { products, settings: s } = await getCatalog();
   const feed = products[0];
-  const jsonLd = buildOrganizationJsonLd(lang, s, products);
+  const jsonLd = buildOrganizationJsonLd(lang, s);
 
   const clips = [
     { src: "/media/feeding.mp4", poster: "/media/posters/feeding.jpg", title: t.videos.clips[0] },
