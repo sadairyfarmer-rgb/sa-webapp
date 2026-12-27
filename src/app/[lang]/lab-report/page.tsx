@@ -153,6 +153,18 @@ export default async function LabReportPage({ params }: { params: Promise<{ lang
               <p className="py-8 text-center text-cc-muted">{t.none}</p>
             )}
 
+            <p className="mt-4 text-xs text-cc-muted">
+              {lang === "ar" ? "بيانات المختبر وأسعار الخامات عبر " : lang === "ur" ? "لیب ڈیٹا اور خام مال کے تازہ ریٹ: " : "Lab data & live ingredient rates via "}
+              <a
+                href="https://abtrader.pk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="latin font-semibold text-cc-green underline underline-offset-4 hover:text-cc-green-2"
+              >
+                abtrader.pk
+              </a>
+            </p>
+
             <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
               <a
                 href={whatsappLink(t.msg, settings.whatsapp)}

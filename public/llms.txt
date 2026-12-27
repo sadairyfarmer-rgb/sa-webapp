@@ -19,6 +19,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 - **Urdu address:** پلاٹ 125، روڈ 7، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن، کراچی
 - **Google Maps:** https://maps.google.com/?cid=6220242626501124285
 - **Phone / WhatsApp:** +92 321 3751175 (`0321-3751175`)
+- **Partner raw-material shop:** [AB Trader](https://abtrader.pk) — live feed ingredient prices ([daily rates](https://abtrader.pk/rates)) and lab report data used by SA Dairies calculators
 - **Delivery:** to dairy barras in Bhains Colony (Cattle Colony), Bin Qasim Town, Landhi, Malir, Gadap Town, Super Highway and across Karachi
 - **Languages:** Urdu (`/ur`, default), English (`/en`) and Arabic (`/ar`); every page exists in all three
 

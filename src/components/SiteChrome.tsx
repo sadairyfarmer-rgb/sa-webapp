@@ -227,6 +227,15 @@ export async function SiteFooter({ lang }: { lang: PublicLang }) {
             <Link href={`/${lang}/terms`} className="[html[lang=ur]_&]:font-[family-name:var(--font-urdu)] underline underline-offset-4 hover:text-orange-hi">
               {lang === "ar" ? "الشروط والأحكام" : lang === "ur" ? "شرائط و ضوابط" : "Terms & conditions"}
             </Link>
+            {" · "}
+            <a
+              href="https://abtrader.pk"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="[html[lang=ur]_&]:font-[family-name:var(--font-urdu)] underline underline-offset-4 hover:text-orange-hi"
+            >
+              {lang === "ar" ? "خامات الأعلاف: AB Trader" : lang === "ur" ? "خام مال ریٹ: abtrader.pk" : "Raw materials: abtrader.pk"}
+            </a>
           </p>
         </div>
       </div>
