@@ -11,6 +11,55 @@ import { FeedCalculator } from "@/components/tools/FeedCalculator";
 import { MatCalculator } from "@/components/tools/MatCalculator";
 import { BillMaker } from "@/components/tools/BillMaker";
 
+type L3 = { ur: string; en: string; ar: string };
+const TOOL_CARDS: { path: string; title: L3; line: L3 }[] = [
+  {
+    path: "/feed-balancing",
+    title: { ur: "فیڈ بیلنسنگ", en: "Feed balancing", ar: "موازنة العلف" },
+    line: { ur: "گائے اور بھینس کا راشن اور سب سے سستا مکسچر", en: "Cow and buffalo ration, and the cheapest mix", ar: "علائق الأبقار والجاموس وأرخص خلطة" },
+  },
+  {
+    path: "/hf-feed-balancing",
+    title: { ur: "ایچ ایف گائے کا راشن", en: "HF cow feed balancing", ar: "علائق أبقار الهولشتاين" },
+    line: { ur: "ہولسٹین گائے کی خوراک، دودھ کے حساب سے", en: "Holstein Friesian ration by milk yield", ar: "علائق الهولشتاين حسب إنتاج الحليب" },
+  },
+  {
+    path: "/livestock-calculators",
+    title: { ur: "بڑے جانوروں کے 11 کیلکولیٹر", en: "11 cattle calculators", ar: "11 حاسبة للماشية" },
+    line: { ur: "فیٹننگ، ہیفر، کاف، خشک جانور اور ونڈا فارمولیشن", en: "Fattening, heifers, calves, dry cows and wanda mixing", ar: "التسمين والعجلات والعجول والأبقار الجافة وخلط العلف" },
+  },
+  {
+    path: "/calf-starter",
+    title: { ur: "بچھڑے کا سٹارٹر", en: "Calf starter", ar: "بادئ العجول" },
+    line: { ur: "دودھ، سٹارٹر اور دودھ چھڑانے کا وقت", en: "Milk, starter and when to wean", ar: "الحليب والبادئ وموعد الفطام" },
+  },
+  {
+    path: "/qurbani-feed",
+    title: { ur: "قربانی کا جانور", en: "Qurbani animal", ar: "أضحية العيد" },
+    line: { ur: "عید تک وزن بڑھانے کی خوراک اور خرچہ", en: "Feed and cost to reach the Eid weight", ar: "العلف والتكلفة للوصول إلى وزن العيد" },
+  },
+  {
+    path: "/goat-kids",
+    title: { ur: "بکری کے بچے", en: "Goat kids", ar: "الجداء" },
+    line: { ur: "سٹارٹر اور گروور کی روزانہ خوراک", en: "Daily starter and grower feed", ar: "علف البادئ والنامي يوميًا" },
+  },
+  {
+    path: "/goat-feed",
+    title: { ur: "بکرے اور بکریاں", en: "Goat feed", ar: "تغذية الماعز" },
+    line: { ur: "فیٹننگ، دودھ اور گابھن بکری کا راشن", en: "Fattening, milking and pregnant goat rations", ar: "علائق التسمين والحلب والماعز الحوامل" },
+  },
+  {
+    path: "/farm-cost",
+    title: { ur: "باڑے کا حساب", en: "Farm feed & cost", ar: "حساب تكلفة المزرعة" },
+    line: { ur: "فی جانور خرچہ، دودھ کی لاگت اور منافع", en: "Cost per animal, milk cost and profit", ar: "التكلفة لكل رأس وتكلفة الحليب والربح" },
+  },
+  {
+    path: "/bill",
+    title: { ur: "بل بنائیں", en: "Bill maker", ar: "إنشاء فاتورة" },
+    line: { ur: "نقد یا ادھار بل، پرنٹ یا واٹس ایپ", en: "Cash or credit bill, print or WhatsApp", ar: "فاتورة نقدية أو آجلة، طباعة أو واتساب" },
+  },
+];
+
 export async function generateMetadata({
   params,
 }: {
@@ -47,17 +96,20 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
               {t.title}
             </h1>
             <p className="mt-3 max-w-[60ch] text-st-on-primary-c">{t.lead}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href={`/${lang}/livestock-calculators`} className="rounded-2xl bg-white px-5 py-3 font-bold text-st-primary">
-                {lang === "ar" ? "11 حاسبة للماشية" : lang === "ur" ? "بڑے جانوروں کے 11 کیلکولیٹر" : "11 cattle calculators"}
-              </a>
-              <a href={`/${lang}/goat-kids`} className="rounded-2xl bg-st-secondary-c px-5 py-3 font-bold text-st-on">
-                {lang === "ar" ? "تغذية الجداء ونموها" : lang === "ur" ? "بکری کے بچوں کا سٹارٹر اور گروور" : "Kid starter and grower"}
-              </a>
-              <a href={`/${lang}/goat-feed`} className="rounded-2xl bg-st-primary-fixed px-5 py-3 font-bold text-st-primary">
-                {lang === "ar" ? "تغذية الماعز والحليب" : lang === "ur" ? "بکروں اور بکریوں کا راشن" : "Goat feed and milk"}
-              </a>
-            </div>
+            {/* Every tool page, one card each (the pages stay separate). */}
+            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {TOOL_CARDS.map((c) => (
+                <li key={c.path}>
+                  <a
+                    href={`/${lang}${c.path}`}
+                    className="flex h-full flex-col rounded-2xl bg-st-primary-c px-4 py-3 transition-colors hover:bg-st-primary-fixed hover:text-st-primary"
+                  >
+                    <span className="font-bold [html[lang=ur]_&]:leading-[1.9]">{c.title[lang]}</span>
+                    <span className="mt-0.5 text-sm opacity-80 ur-tight">{c.line[lang]}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
             <nav aria-label={t.jump} className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               {jump.map((j, i) => (
                 <a

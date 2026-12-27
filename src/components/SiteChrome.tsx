@@ -53,7 +53,7 @@ export async function SiteHeader({ lang, path = "" }: { lang: PublicLang; path?:
     <header className="no-print sticky top-0 z-30 bg-cc-cream/85 backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 md:h-[4.5rem] xl:max-w-7xl 2xl:max-w-[96rem]">
         <Link href={`/${lang}`} className="shrink-0 rounded-lg" aria-label={BUSINESS.name}>
-          <Logo priority className="h-10 md:h-11" />
+          <Logo priority className="h-10 max-[359px]:h-8 md:h-11" />
         </Link>
 
         <nav className="ms-auto hidden min-w-0 items-center gap-0.5 rounded-full bg-white/70 p-1 text-[14px] xl:flex 2xl:gap-1 2xl:text-[15px]">
@@ -216,7 +216,9 @@ export async function SiteFooter({ lang }: { lang: PublicLang }) {
         SA Dairies
       </p>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
+        {/* Phones: extra room at the bottom (dark, inside the footer) so the floating
+            WhatsApp button never sits on the last line. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-24 pt-6 sm:px-6 lg:pb-6">
           <Logo full dark className="h-14" />
           <p className="latin text-sm text-white/55">
             © {new Date().getFullYear()} {BUSINESS.name} ·{" "}
