@@ -97,15 +97,16 @@ export default async function ToolsPage({ params }: { params: Promise<{ lang: st
             </h1>
             <p className="mt-3 max-w-[60ch] text-st-on-primary-c">{t.lead}</p>
             {/* Every tool page, one card each (the pages stay separate). */}
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-6 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3">
               {TOOL_CARDS.map((c) => (
                 <li key={c.path}>
                   <a
                     href={`/${lang}${c.path}`}
-                    className="flex h-full flex-col rounded-2xl bg-st-primary-c px-4 py-3 transition-colors hover:bg-st-primary-fixed hover:text-st-primary"
+                    className="flex h-full flex-col justify-center rounded-2xl bg-st-primary-c px-3 py-2.5 transition-colors hover:bg-st-primary-fixed hover:text-st-primary sm:px-4 sm:py-3"
                   >
-                    <span className="font-bold [html[lang=ur]_&]:leading-[1.9]">{c.title[lang]}</span>
-                    <span className="mt-0.5 text-sm opacity-80 ur-tight">{c.line[lang]}</span>
+                    <span className="text-[15px] font-bold leading-snug sm:text-base [html[lang=ur]_&]:leading-[1.9]">{c.title[lang]}</span>
+                    {/* Phones: two columns, titles only, so the calculators start within the first screen. */}
+                    <span className="mt-0.5 hidden text-sm opacity-80 ur-tight sm:block">{c.line[lang]}</span>
                   </a>
                 </li>
               ))}
