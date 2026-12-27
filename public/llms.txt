@@ -6,7 +6,10 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 
 ## العربية
 - [الصفحة الرئيسية](https://sadairies.com/ar)
-- [أسعار الأعلاف والطلب](https://sadairies.com/ar/shop)
+- [بهينس كولوني: العنوان والخريطة والتوصيل](https://sadairies.com/ar/bhains-colony)
+- [متجر الأعلاف وأسعار السوق](https://sadairies.com/ar/shop)
+- [أسعار منتجات إس إيه](https://sadairies.com/ar/rates)
+- [طلب العلف](https://sadairies.com/ar/order)
 - [الحاسبات](https://sadairies.com/ar/tools)
 - [المقالات](https://sadairies.com/ar/blog)
 
@@ -16,7 +19,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 - **Urdu address:** پلاٹ 125، روڈ 7، بھینس کالونی (کیٹل کالونی)، بن قاسم ٹاؤن، کراچی
 - **Google Maps:** https://maps.google.com/?cid=6220242626501124285
 - **Phone / WhatsApp:** +92 321 3751175 (`0321-3751175`)
-- **Delivery:** to dairy barras in Bhains Colony (Cattle Colony) and across Karachi
+- **Delivery:** to dairy barras in Bhains Colony (Cattle Colony), Bin Qasim Town, Landhi, Malir, Gadap Town, Super Highway and across Karachi
 - **Languages:** Urdu (`/ur`, default), English (`/en`) and Arabic (`/ar`); every page exists in all three
 
 ## Core Products
@@ -27,7 +30,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.com/ur/rates. Rates can change daily; customers confirm on WhatsApp before ordering.
 
 ## Feed and farm shop
-- [Urdu catalogue](https://sadairies.com/ur/shop) | [English catalogue](https://sadairies.com/en/shop)
+- [Urdu catalogue](https://sadairies.com/ur/shop) | [English catalogue](https://sadairies.com/en/shop) | [Arabic catalogue](https://sadairies.com/ar/shop)
 - Compare 45 items in Bhains Colony, Karachi. Cash rates are dated references from [AB Trader](https://abtrader.pk/rates). Cite the date and sale unit shown on the page. Missing prices require a quote. SA Dairies confirms final prices, stock and delivery via WhatsApp. The shop is separate from the SA product rate list.
 
 ## Free Dairy Farming Tools

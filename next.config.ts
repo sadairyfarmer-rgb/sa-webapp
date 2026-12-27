@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   },
   // Urdu is the default language.
   async redirects() {
-    return [{ source: "/", destination: "/ur", permanent: false }];
+    return [{ source: "/", destination: "/ur", permanent: true }];
   },
 };
 
