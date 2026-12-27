@@ -14,6 +14,69 @@ const absoluteUrl = (src: string) => (/^https?:\/\//i.test(src) ? src : `${SITE_
 
 export const DEFAULT_OG_IMAGE = "/brand/poster-dairy-feed.webp";
 
+/** Share (Open Graph) parts every page has: site name, language, picture. */
+export function ogBase(lang: PublicLang) {
+  return {
+    type: "website" as const,
+    siteName: "SA Dairies & Feeds",
+    locale: lang === "ar" ? "ar_AR" : lang === "ur" ? "ur_PK" : "en_PK",
+    alternateLocale: lang === "ar" ? ["ur_PK", "en_PK"] : [lang === "ur" ? "en_PK" : "ur_PK", "ar_AR"],
+    images: [{ url: DEFAULT_OG_IMAGE, alt: "SA Dairies & Feeds" }],
+  };
+}
+
+/** A page's own share tags: its title, description and address. */
+export function ogFor(lang: PublicLang, path: string, title: string, description: string) {
+  return {
+    openGraph: { ...ogBase(lang), title, description, url: `/${lang}${path}` },
+    twitter: { card: "summary_large_image" as const, title, description, images: [DEFAULT_OG_IMAGE] },
+  };
+}
+
+/** Structured data for a plain page: its type, name, description and breadcrumb. */
+export function pageJsonLd({
+  lang,
+  path,
+  type = "WebPage",
+  name,
+  description,
+  crumb,
+  extra = {},
+}: {
+  lang: PublicLang;
+  path: string;
+  type?: string;
+  name: string;
+  description: string;
+  crumb: string;
+  extra?: Record<string, unknown>;
+}) {
+  const url = `${SITE_URL}/${lang}${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": type,
+        "@id": `${url}#page`,
+        name,
+        description,
+        url,
+        inLanguage: lang === "ur" ? "ur-PK" : lang === "ar" ? "ar" : "en-PK",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        ...extra,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: lang === "ur" ? "ہوم" : lang === "ar" ? "الرئيسية" : "Home", item: `${SITE_URL}/${lang}` },
+          { "@type": "ListItem", position: 2, name: crumb, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 export function pageAlternates(lang: PublicLang, path = ""): Metadata["alternates"] {
   const clean = path ? (path.startsWith("/") ? path : `/${path}`) : "";
   return {

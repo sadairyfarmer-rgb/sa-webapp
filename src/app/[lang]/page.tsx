@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { DICT, isLang, whatsappLink } from "@/lib/site";
 import { HOME_TEXT } from "@/lib/home-text";
 import { getCatalog } from "@/lib/catalog";
-import { buildOrganizationJsonLd } from "@/lib/seo";
+import { buildOrganizationJsonLd, ogFor, SEO_TEXT } from "@/lib/seo";
+import type { Metadata } from "next";
 import { ProductCards } from "@/components/ProductCards";
 import { BoriDrop } from "@/components/BoriDrop";
 import { ArrowRight, Store } from "lucide-react";
@@ -19,6 +20,13 @@ const WHY_ICONS = ["🌾", "💰", "🧮", "🚚"];
 // Home page, 2026 redesign (CowCare / Milko look): a rounded farm hero with
 // the bori dropping in, why-us cards, best-selling feeds, videos, how to
 // order, a help box, and an order bar pinned to the bottom on phones.
+// Home's own share tags (the layout no longer gives every page the home ones).
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  return ogFor(lang, "", SEO_TEXT[lang].homeTitle, SEO_TEXT[lang].homeDesc);
+}
+
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();

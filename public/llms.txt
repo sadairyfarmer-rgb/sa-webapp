@@ -17,7 +17,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 - **Google Maps:** https://maps.google.com/?cid=6220242626501124285
 - **Phone / WhatsApp:** +92 321 3751175 (`0321-3751175`)
 - **Delivery:** to dairy barras in Bhains Colony (Cattle Colony) and across Karachi
-- **Languages:** Urdu (`/ur`, default) and English (`/en`)
+- **Languages:** Urdu (`/ur`, default), English (`/en`) and Arabic (`/ar`); every page exists in all three
 
 ## Core Products
 - **SA Dairy Feed (ایس اے ڈیری فیڈ):** Balanced dairy feed (wanda / pala), 40 kg bag, made to raise milk yield in cows and buffaloes.
@@ -37,6 +37,11 @@ Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.co
 - **Calculators (https://sadairies.com/en/tools):** Profit, feed requirement, cow mat floor calculator and a printable Urdu/English bill maker (https://sadairies.com/en/bill).
 - **Lab report (https://sadairies.com/en/lab-report):** Laboratory nutrient values for SA Dairy Feed.
 - **3D feed journey (https://sadairies.com/en/feed-journey):** Interactive 3D walk through feed making and delivery in Karachi.
+- **11 cattle and buffalo calculators (https://sadairies.com/en/livestock-calculators):** Brahman bull fattening (/brahman), Sahiwal and Sibi Bhagnari bull growth (/desi), heifer growth (/heifer), calf grower after weaning (/calf-grower), dairy cow ration and feed cost (/dairy-cow), buffalo DMI and milk (/buffalo), HF and Jersey cows (/hf-jersey), dry and pregnant cows (/dry-pregnant) and wanda formulation for feed mills (/feed-mill); each path is under /en/livestock-calculators/.
+- **Calf starter (https://sadairies.com/en/calf-starter):** Milk at 10% of body weight to week 8, starter by week (0.1 / 0.3 / 0.6 / 1.0 kg), weaning at 1 kg of starter a day for 3 days, then starter at 2% of body weight; checks a starter mix against CP 18–20%, TDN 75–80%, NDF 15–25%, fat 3–5%.
+- **Qurbani animal feed (https://sadairies.com/en/qurbani-feed):** Desi bulls and cows above 150 kg: daily gain needed to reach the Eid target weight, dry matter 2.5% of body weight, NRC 2000 beef energy (NEm, NEg, ration TDN and ME), protein 14% below 250 kg and 12% above, wanda 1–1.5% of body weight, fodder and total cost; with a 3D animal that grows with the weight.
+- **Goat kids (https://sadairies.com/en/goat-kids):** Daily milk, starter and post-weaning grower feed and cost for each kid.
+- **Goat feed planner (https://sadairies.com/en/goat-feed):** Weight gain for fattening goats, milk income from does and late-pregnancy feeding.
 
 ## Key Pages
 - [Home (Urdu)](https://sadairies.com/ur) | [Home (English)](https://sadairies.com/en)
@@ -47,7 +52,9 @@ Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.co
 - [Feed balancing (Urdu)](https://sadairies.com/ur/feed-balancing) | [Feed balancing (English)](https://sadairies.com/en/feed-balancing)
 - [HF cow feed balancing (Urdu)](https://sadairies.com/ur/hf-feed-balancing) | [HF cow feed balancing (English)](https://sadairies.com/en/hf-feed-balancing)
 - [Farm feed & cost](https://sadairies.com/en/farm-cost) | [Lab report](https://sadairies.com/en/lab-report) | [Bill maker](https://sadairies.com/en/bill)
-- [Dairy tools (Urdu)](https://sadairies.com/ur/tools) | [Dairy tools (English)](https://sadairies.com/en/tools)
+- [Dairy tools (Urdu)](https://sadairies.com/ur/tools) | [Dairy tools (English)](https://sadairies.com/en/tools) | [Arabic](https://sadairies.com/ar/tools)
+- [11 cattle calculators](https://sadairies.com/en/livestock-calculators) | [Calf starter](https://sadairies.com/en/calf-starter) | [Qurbani animal](https://sadairies.com/en/qurbani-feed) | [Goat kids](https://sadairies.com/en/goat-kids) | [Goat feed](https://sadairies.com/en/goat-feed)
+- [Guides and blog](https://sadairies.com/en/blog) (also in Urdu at /ur/blog and Arabic at /ar/blog)
 - [Terms (Urdu)](https://sadairies.com/ur/terms) | [Terms (English)](https://sadairies.com/en/terms)
 
 ## Common Questions
@@ -59,3 +66,16 @@ Current PKR rates are on https://sadairies.com/en/rates and https://sadairies.co
 
 ## Guides
 - [How Karachi Dairy Farmers Can Track Feed Costs Alongside Daily Milk Mandi Rates](https://sadairies.com/en/blog/track-feed-costs-with-daily-milk-mandi-rates): English & Roman Urdu guide on feed cost per animal, daily Karachi milk mandi rates and cow mat value.
+- [How to balance silage and concentrate on a dry matter basis](https://sadairies.com/en/blog/feed-balancing-dry-matter-protein)
+- [Fattening Sahiwal, Bhagnari and Brahman cattle for a target date](https://sadairies.com/en/blog/cattle-fattening-sahiwal-bhagnari-brahman)
+- [Goat fattening costs and daily gain for local and Boer-cross bucks](https://sadairies.com/en/blog/goat-fattening-feed-cost)
+- [Kamori goat milk yield and the milk available for sale](https://sadairies.com/en/blog/kamori-goat-milk-yield)
+- [Kid starter and growth checks for Teddy and Beetal goats](https://sadairies.com/en/blog/goat-kid-starter-teddy-beetal)
+- [How twins change a pregnant goat's energy needs](https://sadairies.com/en/blog/pregnant-goat-twin-nutrition)
+- [Tracking starter intake and growth in Sahiwal calves](https://sadairies.com/en/blog/sahiwal-calf-starter-growth)
+- [Buffalo DMI and 6% fat-corrected milk for Nili-Ravi and Kundi herds](https://sadairies.com/en/blog/buffalo-ration-dmi-6-fcm)
+- [Checking Holstein intake against milk and feed records](https://sadairies.com/en/blog/hf-cow-dmi-milk-feed)
+- [Heifer growth targets and a separate dry-cow budget](https://sadairies.com/en/blog/heifer-growth-dry-cow-budget)
+- [Karachi Milk Mandi Rate Today: How to Check Subah-Shaam Rates and Work Out Your Profit](https://sadairies.com/en/blog/karachi-milk-mandi-rate-daily-guide): links the daily Karachi mandi rate from Gujjar Milk Wholesalers (https://gujjarmilkwholesalers.com/mandi-rate).
+- [How to Prepare a Qurbani Animal for Eid: Feed, Daily Weight Gain and Cost](https://sadairies.com/en/blog/qurbani-janwar-eid-tak-tayar-karein)
+- [Calf Rearing: How Much Milk and Starter, and When to Wean](https://sadairies.com/en/blog/bachhre-ki-parwarish-doodh-starter-weaning)

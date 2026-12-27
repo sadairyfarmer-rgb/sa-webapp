@@ -245,7 +245,7 @@ const originalPosts: BlogPost[] = [
       en: "Desi bulls and cows above 150 kg: daily gain, feed and cost",
     },
     description:
-      "A practical guide to preparing a desi Qurbani animal for Eid: work out the daily weight gain needed, dry matter, energy and protein (NRC 2000 beef), wanda and fodder, and total cost with a free calculator.",
+      "Prepare a desi Qurbani animal for Eid: daily weight gain needed, dry matter, energy and protein (NRC 2000), wanda, fodder and total cost, with a free calculator.",
     intro:
       "Qurbani ke janwar ko Eid tak achhe wazan par lana sirf zyada khilane ka naam nahi. Pehle yeh pata hona chahiye ke aaj janwar ka wazan kitna hai, Eid par kitna chahiye, aur kitne din baqi hain. Inhi teen cheezon se pata chalta hai ke rozana kitna wazan barhna chahiye aur us ke liye kitni aur kaisi khurak chahiye.",
     sections: [
@@ -346,7 +346,28 @@ const originalPosts: BlogPost[] = [
   },
 ];
 
-export const BLOG_POSTS = [...researchPosts("ur"), ...originalPosts];
+// Urdu pages of the original posts: Urdu-script title and description (the
+// body stays Roman Urdu), so the Urdu and English pages are not duplicates.
+const URDU_META: Record<string, { title: string; description: string }> = {
+  "track-feed-costs-with-daily-milk-mandi-rates": {
+    title: "کراچی کے ڈیری فارمر روزانہ منڈی ریٹ کے ساتھ فیڈ کا خرچہ کیسے دیکھیں",
+    description: "فی جانور فیڈ کا خرچہ، صبح اور شام کا کراچی دودھ منڈی ریٹ، ایس اے ڈیری فیڈ (40 کلو) کا درست استعمال اور کاؤ میٹ کا حساب: عملی گائیڈ۔",
+  },
+  "karachi-milk-mandi-rate-daily-guide": {
+    title: "کراچی دودھ منڈی کا آج کا ریٹ: صبح شام ریٹ اور اپنا منافع",
+    description: "روزانہ صبح اور شام کا کراچی دودھ منڈی ریٹ کہاں دیکھیں، فی لیٹر لاگت کیسے نکالیں اور دونوں سے اصل روزانہ منافع کیسے معلوم کریں۔",
+  },
+  "qurbani-janwar-eid-tak-tayar-karein": {
+    title: "قربانی کا جانور عید تک کیسے تیار کریں: خوراک، وزن اور خرچہ",
+    description: "دیسی بیل اور گائے (150 کلو سے اوپر): عید تک ہدف وزن کے لیے روزانہ بڑھوتری، خشک خوراک، توانائی، پروٹین، ونڈا، چارہ اور کل خرچہ۔",
+  },
+  "bachhre-ki-parwarish-doodh-starter-weaning": {
+    title: "بچھڑے کی پرورش: کتنا دودھ، کتنا سٹارٹر اور دودھ کب چھڑائیں",
+    description: "8 ہفتے تک وزن کا 10% دودھ، ہفتہ وار سٹارٹر، 1 کلو سٹارٹر پر دودھ چھڑانا اور اچھا سٹارٹر (CP 18–20%، TDN 75–80%) کیسا ہو۔",
+  },
+};
+
+export const BLOG_POSTS = [...researchPosts("ur"), ...originalPosts.map((p) => ({ ...p, ...(URDU_META[p.slug] ?? {}) }))];
 const englishPosts = [...researchPosts("en"), ...originalPosts];
 
 const arabicPosts: BlogPost[] = [...researchPosts("ar"), ...[

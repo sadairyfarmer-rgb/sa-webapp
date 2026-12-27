@@ -3,24 +3,29 @@ import { notFound } from "next/navigation";
 import { Poppins, Noto_Nastaliq_Urdu, Noto_Sans_Arabic } from "next/font/google";
 import { LANGS, dirOf, isLang } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
-import { DEFAULT_OG_IMAGE, SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, SEO_TEXT, SITE_URL, ogBase, pageAlternates } from "@/lib/seo";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { MobileToolbar } from "@/components/MobileToolbar";
 import { AppNotify } from "@/components/AppNotify";
 import "../globals.css";
 
 // Poppins: the clean geometric sans of the 2026 redesign (CowCare / Milko look).
+// Speed: 4 weights only (500 and 900 fall back to 400 and 800).
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "600", "700", "800"],
   variable: "--font-poppins",
   display: "swap",
 });
 
+// Speed: the Urdu font (about 234 KB) and the Arabic font (about 162 KB) are
+// switched on only for their own language (see the <html> class below) and
+// not preloaded everywhere, so English pages download neither.
 const nastaliq = Noto_Nastaliq_Urdu({
   subsets: ["arabic"],
   variable: "--font-nastaliq",
   display: "swap",
+  preload: false,
 });
 
 const arabic = Noto_Sans_Arabic({
@@ -51,27 +56,17 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: title,
-      template: "%s · SA Dairies & Feeds",
+      // Short suffix keeps most titles under the ~60–70 characters Google shows.
+      template: "%s | SA Dairies",
     },
     description: seo.homeDesc,
     keywords: seo.keywords,
     alternates: pageAlternates(lang),
-    openGraph: {
-      type: "website",
-      siteName: "SA Dairies & Feeds",
-      title,
-      description: seo.homeDesc,
-      url: `/${lang}`,
-      locale: lang === "ar" ? "ar_AR" : lang === "ur" ? "ur_PK" : "en_PK",
-      alternateLocale: lang === "ar" ? ["ur_PK", "en_PK"] : [lang === "ur" ? "en_PK" : "ur_PK", "ar_AR"],
-      images: [{ url: DEFAULT_OG_IMAGE, alt: "SA Dairies & Feeds" }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: seo.homeDesc,
-      images: [DEFAULT_OG_IMAGE],
-    },
+    // Site-wide share tags only. No title / description / url here: pages
+    // inherit these, and a page without its own then shares with its own
+    // <title> and description instead of the home page's (see ogFor in seo.ts).
+    openGraph: ogBase(lang),
+    twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE] },
     robots: {
       index: true,
       follow: true,
@@ -106,7 +101,7 @@ export default async function LangLayout({
     <html
       lang={lang}
       dir={dirOf(lang)}
-      className={`${poppins.variable} ${nastaliq.variable} ${arabic.variable}`}
+      className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""} ${lang === "ar" ? arabic.variable : ""}`}
     >
       <body className="min-h-dvh bg-paper pb-[calc(4.25rem+env(safe-area-inset-bottom))] antialiased lg:pb-0 print:pb-0">
         {catalog.settings.notice.on && catalog.settings.notice.text[lang] && (

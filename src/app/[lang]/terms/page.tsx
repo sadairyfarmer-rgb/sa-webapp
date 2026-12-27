@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang, whatsappLink, type PublicLang } from "@/lib/site";
-import { pageAlternates } from "@/lib/seo";
+import { ogFor, pageAlternates, pageJsonLd } from "@/lib/seo";
 import { getSettings } from "@/lib/catalog";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -186,13 +186,21 @@ const TEXT: Record<PublicLang, { title: string; lead: string; updated: string; a
   },
 };
 
+// Search description (a little fuller than the on-page lead).
+const TERMS_DESC: Record<PublicLang, string> = {
+  ur: "ایس اے ڈیریز اینڈ فیڈز کی ویب سائٹ اور مفت ٹولز (فیڈ بیلنسنگ، باڑے کا حساب، نفع نقصان) کے استعمال کی شرائط، ریٹ اور لیب رپورٹ کی وضاحت۔",
+  en: "Terms for using the SA Dairies & Feeds website and its free tools (feed balancing, farm cost, profit), with notes on rates and lab reports.",
+  ar: "شروط استخدام موقع SA Dairies & Feeds وأدواته المجانية (موازنة العلف وحساب تكلفة المزرعة والربح) مع ملاحظات عن الأسعار وتقارير المختبر.",
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   return {
     title: TEXT[lang].title,
-    description: TEXT[lang].lead,
+    description: TERMS_DESC[lang],
     alternates: pageAlternates(lang, "/terms"),
+    ...ogFor(lang, "/terms", TEXT[lang].title, TERMS_DESC[lang]),
   };
 }
 
@@ -204,6 +212,7 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd({ lang, path: "/terms", name: t.title, description: TERMS_DESC[lang], crumb: t.title })) }} />
       <SiteHeader lang={lang} path="/terms" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">

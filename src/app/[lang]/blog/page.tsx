@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
 import { blogPosts, BLOG_TEXT } from "@/lib/blog";
-import { pageAlternates } from "@/lib/seo";
+import { SITE_URL, ogFor, pageAlternates, pageJsonLd } from "@/lib/seo";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: t.title,
     description: t.lead,
     alternates: pageAlternates(lang, "/blog"),
+    ...ogFor(lang, "/blog", t.title, t.lead),
   };
 }
 
@@ -24,6 +25,7 @@ export default async function BlogIndexPage({ params }: { params: Promise<{ lang
 
   return (
     <div className="bg-cc-cream text-[#16211b]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd({ lang, path: "/blog", type: "Blog", name: t.title, description: t.lead, crumb: t.title, extra: { blogPost: blogPosts(lang).map((p) => ({ "@type": "BlogPosting", headline: p.title, datePublished: p.publishedAt, url: `${SITE_URL}/${lang}/blog/${p.slug}` })) } })) }} />
       <SiteHeader lang={lang} path="/blog" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">

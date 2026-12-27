@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLang } from "@/lib/site";
-import { SEO_TEXT, pageAlternates } from "@/lib/seo";
+import { SEO_TEXT, ogFor, pageAlternates, pageJsonLd } from "@/lib/seo";
 import { HOME_TEXT } from "@/lib/home-text";
 import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: SEO_TEXT[lang].orderTitle,
     description: SEO_TEXT[lang].orderDesc,
     alternates: pageAlternates(lang, "/order"),
+    ...ogFor(lang, "/order", SEO_TEXT[lang].orderTitle, SEO_TEXT[lang].orderDesc),
   };
 }
 
@@ -25,6 +26,7 @@ export default async function OrderPage({ params }: { params: Promise<{ lang: st
 
   return (
     <div className="bg-cc-cream">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd({ lang, path: "/order", name: SEO_TEXT[lang].orderTitle, description: SEO_TEXT[lang].orderDesc, crumb: o.title, extra: { potentialAction: { "@type": "OrderAction" } } })) }} />
       <SiteHeader lang={lang} path="/order" />
       <main>
         <div className="px-3 pt-1.5 sm:px-6">

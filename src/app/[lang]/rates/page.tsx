@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, formatRs, isLang, whatsappLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
-import { SEO_TEXT, SITE_URL, pageAlternates } from "@/lib/seo";
+import { SEO_TEXT, SITE_URL, ogFor, pageAlternates, pageJsonLd } from "@/lib/seo";
 import { ShopLink } from "@/components/ShopLink";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PrintButton } from "@/components/PrintButton";
@@ -21,6 +21,7 @@ export async function generateMetadata({
     title: SEO_TEXT[lang].ratesTitle,
     description: SEO_TEXT[lang].ratesDesc,
     alternates: pageAlternates(lang, "/rates"),
+    ...ogFor(lang, "/rates", SEO_TEXT[lang].ratesTitle, SEO_TEXT[lang].ratesDesc),
   };
 }
 
@@ -39,6 +40,35 @@ export default async function RatesPage({ params }: { params: Promise<{ lang: st
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            pageJsonLd({
+              lang,
+              path: "/rates",
+              name: SEO_TEXT[lang].ratesTitle,
+              description: SEO_TEXT[lang].ratesDesc,
+              crumb: t.rates.title,
+              extra: {
+                mainEntity: {
+                  "@type": "ItemList",
+                  itemListElement: products.map((p, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    item: {
+                      "@type": "Product",
+                      name: p.name[lang],
+                      url: `${SITE_URL}/${lang}/products/${p.id}`,
+                      offers: { "@type": "Offer", price: p.price, priceCurrency: "PKR", availability: "https://schema.org/InStock" },
+                    },
+                  })),
+                },
+              },
+            }),
+          ),
+        }}
+      />
       <SiteHeader lang={lang} path="/rates" />
       <div className="bg-ink text-white">
         <div className="mx-auto max-w-3xl px-4 pb-14 pt-14 sm:px-6 lg:pt-20">
