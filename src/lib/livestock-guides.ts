@@ -464,15 +464,74 @@ export const guides: Guide[] = [
   }
 ];
 
+const MILK_MANDI_SLUGS = new Set(["buffalo-ration-dmi-6-fcm", "hf-cow-dmi-milk-feed", "feed-balancing-dry-matter-protein"]);
+const FEED_RATE_SLUGS = new Set([
+  "feed-balancing-dry-matter-protein",
+  "cattle-fattening-sahiwal-bhagnari-brahman",
+  "goat-fattening-feed-cost",
+  "sahiwal-calf-starter-growth",
+  "goat-kid-starter-teddy-beetal",
+  "buffalo-ration-dmi-6-fcm",
+  "hf-cow-dmi-milk-feed",
+  "heifer-growth-dry-cow-budget",
+]);
+
 export function researchPosts(lang: PublicLang): BlogPost[] {
   return guides.map((g) => {
     const [title, intro, ...parts] = g[lang];
+    const sections: BlogPost["sections"] = [0, 2, 4].map((i) => ({ heading: parts[i], paragraphs: [{ text: parts[i+1] }] }));
+    const extraLinks: NonNullable<BlogPost["sections"][number]["paragraphs"]> = [];
+    if (FEED_RATE_SLUGS.has(g.slug)) {
+      extraLinks.push(
+        lang === "ar"
+          ? {
+              text: "لمراجعة أسعار مكونات العلف اليومية (الذرة والنخالة والكسب) عند حساب التكلفة، اطّلع على ",
+              link: { label: "أسعار AB Trader", href: "https://abtrader.pk/rates", external: true },
+              after: ".",
+            }
+          : lang === "ur"
+            ? {
+                text: "راشن کی تازہ لاگت نکالنے کے لیے مکئی، کھل، چوکر اور خام مال کے موجودہ نرخ ",
+                link: { label: "abtrader.pk", href: "https://abtrader.pk/rates", external: true },
+                after: " پر دیکھیں۔",
+              }
+            : {
+                text: "To price your ration with current Karachi raw-material rates (maize, wheat bran, oil cakes), check ",
+                link: { label: "AB Trader daily feed rates", href: "https://abtrader.pk/rates", external: true },
+                after: ".",
+              }
+      );
+    }
+    if (MILK_MANDI_SLUGS.has(g.slug)) {
+      extraLinks.push(
+        lang === "ar"
+          ? {
+              text: "ولمقارنة تكلفة العلف مع سعر الحليب اليومي في سوق كراتشي، راجع ",
+              link: { label: "سعر مندي الحليب لدى Gujjar Milk Wholesalers", href: "https://gujjarmilkwholesalers.com/mandi-rate", external: true },
+              after: ".",
+            }
+          : lang === "ur"
+            ? {
+                text: "فیڈ کی لاگت کو کراچی کے روزانہ صبح اور شام کے دودھ ریٹ سے ملانے کے لیے ",
+                link: { label: "گجر ملک ہول سیلرز منڈی ریٹ", href: "https://gujjarmilkwholesalers.com/mandi-rate", external: true },
+                after: " چیک کریں۔",
+              }
+            : {
+                text: "To compare your feed cost per litre against today's subah and shaam milk prices in Karachi, check the ",
+                link: { label: "Gujjar Milk Wholesalers mandi rate tracker", href: "https://gujjarmilkwholesalers.com/mandi-rate", external: true },
+                after: ".",
+              }
+      );
+    }
+    if (extraLinks.length) {
+      sections[sections.length - 1].paragraphs?.push(...extraLinks);
+    }
     return {
       title, intro, slug: g.slug, publishedAt: "2026-12-26",
       readingTime: { ur: "2 منٹ", ar: "دقيقتان", en: "1 min read" },
       subtitle: { ur: "تحقیقی رہنمائی اور فارم کی مثال", ar: "دليل بحثي ومثال تطبيقي", en: "Research guide and worked example" },
       description: intro,
-      sections: [0, 2, 4].map((i) => ({ heading: parts[i], paragraphs: [{ text: parts[i+1] }] })),
+      sections,
       conclusion: lang === "ar" ? "استخدم أوزان مزرعتك وأسعارها بدل أرقام المثال. راجع تحليل الأعلاف وحالة الحيوانات مع اختصاصي التغذية المحلي قبل اعتماد العليقة." : lang === "ur"
         ? "مثال کے وزن اور قیمتوں کی جگہ اپنے فارم کا ریکارڈ استعمال کریں۔ مکمل راشن طے کرنے کے لیے چارے کی لیب رپورٹ اور جانور کی حالت مقامی ماہر کو دکھائیں۔"
         : "Replace the example figures with your own records. Review forage analysis and animal condition with your local nutritionist before finalising a ration.",

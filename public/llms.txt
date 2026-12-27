@@ -20,6 +20,7 @@ Main website: https://sadairies.com (bhainscolony.com and cattlecolony.com redir
 - **Google Maps:** https://maps.google.com/?cid=6220242626501124285
 - **Phone / WhatsApp:** +92 321 3751175 (`0321-3751175`)
 - **Partner raw-material shop:** [AB Trader](https://abtrader.pk) — live feed ingredient prices ([daily rates](https://abtrader.pk/rates)) and lab report data used by SA Dairies calculators
+- **Karachi milk mandi rate reference:** [Gujjar Milk Wholesalers](https://gujjarmilkwholesalers.com) — daily subah & shaam milk mandi rates ([mandi rate tracker](https://gujjarmilkwholesalers.com/mandi-rate))
 - **Delivery:** to dairy barras in Bhains Colony (Cattle Colony), Bin Qasim Town, Landhi, Malir, Gadap Town, Super Highway and across Karachi
 - **Languages:** Urdu (`/ur`, default), English (`/en`) and Arabic (`/ar`); every page exists in all three
 
