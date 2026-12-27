@@ -209,6 +209,11 @@ const originalPosts: BlogPost[] = [
             link: { label: "Baare Ka Hisab (Farm Cost)", href: "/ur/farm-cost" },
             after: " kholein: wanda ki boriyan, chara aur baqi kharche likhein, aur aap ko fi janwar kharcha, fi kilo aur fi man doodh ki lagat aur rozana munafa foran mil jayega.",
           },
+          {
+            text: "Khaam maal (makai, khal, chokar aur oil cakes) ke rozana bazaar rates check karne ke liye ",
+            link: { label: "AB Trader ke taza feed rates", href: "https://abtrader.pk/rates", external: true },
+            after: " dekhein, taake aap ka cost calculation hamesha current market price par ho.",
+          },
         ],
       },
       {
@@ -269,6 +274,13 @@ const originalPosts: BlogPost[] = [
           {
             title: "Wanda aur chara:",
             body: "wanda wazan ka 1 se 1.5% (jaise di jaye), baqi khushk khurak sabz chare ya toori se. Wazan barhane ke liye SA ki Fatty Fat bori khas taur par banayi gayi hai.",
+          },
+        ],
+        paragraphs: [
+          {
+            text: "Fattening ration ki asli lagat market rates se badalti rehti hai — khurak ke ajzaa (makai, khal, chokar, rice polish) ke taza rates ",
+            link: { label: "abtrader.pk", href: "https://abtrader.pk", external: true },
+            after: " par check karke apna Eid budget pehle se plan karein.",
           },
         ],
       },
