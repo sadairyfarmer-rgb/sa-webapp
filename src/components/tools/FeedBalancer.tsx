@@ -250,11 +250,29 @@ export function FeedBalancer({ lang, standalone = false, breed = "desi" }: { lan
     setNote({ text: t.aOk, warn: false });
   };
 
-  const checks = [
+  const checks: { label: string; have: number; need: number; unit: string; st: Status; decimals?: number }[] = [
     { label: t.dmi, have: a.dmKg, need: req.dmi, unit: "kg", st: status(a.dmKg, req.dmi, "near") },
     { label: t.nel, have: a.nelS, need: req.nelReq, unit: "Mcal", st: status(a.nelS, req.nelReq, "near") },
     { label: t.cp, have: a.cpPct, need: req.cpPct, unit: "%", st: status(a.cpPct, req.cpPct, "min") },
     { label: t.ndf, have: a.ndfPct, need: LIMITS.ndfMin, unit: "%", st: status(a.ndfPct, LIMITS.ndfMin, "min") },
+    { label: short(t.tdn), have: a.tdnPct, need: req.tdnPct, unit: "%", st: status(a.tdnPct, req.tdnPct, "min") },
+    { label: short(t.me), have: a.meKcal, need: req.meKcal, unit: "kcal/kg", st: status(a.meKcal, req.meKcal, "min"), decimals: 0 },
+    {
+      label: lang === "ar" ? "البروتين (كجم/يوم)" : lang === "ur" ? "پروٹین (کلو/دن)" : "Protein (kg/day)",
+      have: a.cpKg,
+      need: req.cpKg,
+      unit: "kg",
+      st: status(a.cpKg, req.cpKg, "min"),
+      decimals: 2,
+    },
+    {
+      label: lang === "ar" ? "نسبة العلف الخشن (DM)" : lang === "ur" ? "چارے کا حصہ (DM)" : "Forage share (DM)",
+      have: a.forPct,
+      need: 40,
+      unit: "%",
+      st: status(a.forPct, 40, "min"),
+      decimals: 0,
+    },
     ...(adfPct === null ? [] : [{ label: t.adf, have: adfPct, need: LIMITS.adfMin, unit: "%", st: status(adfPct, LIMITS.adfMin, "min") }]),
     ...(fatPct === null ? [] : [{ label: t.fatLim, have: fatPct, need: LIMITS.fatMax, unit: "%", st: status(fatPct, LIMITS.fatMax, "max") }]),
   ];
@@ -696,9 +714,9 @@ function Pie({ title, items, unit, fmt }: { title: string; items: Slice[]; unit:
 }
 
 /** A donut showing how much of a need the ration meets. */
-function Donut({ label, have, need, unit, st, tone, text }: {
+function Donut({ label, have, need, unit, st, tone, text, decimals = 1 }: {
   label: string; have: number; need: number; unit: string; st: Status;
-  tone: string; text: string;
+  tone: string; text: string; decimals?: number;
 }) {
   const pct = need ? (have / need) * 100 : 0;
   const r = 34;
@@ -719,7 +737,7 @@ function Donut({ label, have, need, unit, st, tone, text }: {
       </svg>
       <span className="mt-1 text-xs font-semibold leading-snug text-st-on ur-tight">{label}</span>
       <span className="latin mt-0.5 text-[11px] text-st-variant">
-        {nf(have)} / {nf(need)} {unit}
+        {nf(have, decimals)} / {nf(need, decimals)} {unit}
       </span>
       <span className={`mt-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${st === "ok" ? "bg-st-primary-fixed text-st-primary" : st === "low" ? "bg-[#ffdad6] text-st-error" : "bg-st-secondary-fixed text-st-secondary"}`}>
         {text}

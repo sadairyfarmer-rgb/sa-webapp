@@ -105,12 +105,12 @@ export async function getAbtrader(): Promise<{ items: AbtItem[]; reports: AbtRep
   return { items, reports, live: Boolean(i?.items?.length) };
 }
 
-// Farm forages (not sold in the shop): abtrader.pk's own defaults.
+// Farm forages (not sold in the shop): abtrader.pk's own defaults plus typical textbook ADF/fat %.
 export const FORAGES: Feed[] = [
-  { id: "berseem", cat: "farm", forage: true, name: { ur: "برسیم (ہرا)", ar: "برسيم أخضر", en: "Berseem (green)" }, dm: 15, cp: 20, tdn: 62, ndf: 40, price: 6 },
-  { id: "silage", cat: "farm", forage: true, name: { ur: "مکئی کا سائیلج", ar: "سيلاج الذرة", en: "Maize silage" }, dm: 30, cp: 8, tdn: 68, ndf: 48, price: 9 },
-  { id: "jawar", cat: "farm", forage: true, name: { ur: "ہری مکئی / جوار", ar: "ذرة خضراء أو سورغم", en: "Green maize / jowar" }, dm: 22, cp: 9, tdn: 60, ndf: 55, price: 6 },
-  { id: "toori", cat: "farm", forage: true, name: { ur: "توڑی (بھوسہ)", ar: "تبن القمح", en: "Wheat straw (toori)" }, dm: 90, cp: 3.5, tdn: 42, ndf: 78, price: 30 },
+  { id: "berseem", cat: "farm", forage: true, name: { ur: "برسیم (ہرا)", ar: "برسيم أخضر", en: "Berseem (green)" }, dm: 15, cp: 20, tdn: 62, ndf: 40, adf: 30, fat: 2.5, price: 6 },
+  { id: "silage", cat: "farm", forage: true, name: { ur: "مکئی کا سائیلج", ar: "سيلاج الذرة", en: "Maize silage" }, dm: 30, cp: 8, tdn: 68, ndf: 48, adf: 28, fat: 3.1, price: 9 },
+  { id: "jawar", cat: "farm", forage: true, name: { ur: "ہری مکئی / جوار", ar: "ذرة خضراء أو سورغم", en: "Green maize / jowar" }, dm: 22, cp: 9, tdn: 60, ndf: 55, adf: 33, fat: 2.4, price: 6 },
+  { id: "toori", cat: "farm", forage: true, name: { ur: "توڑی (بھوسہ)", ar: "تبن القمح", en: "Wheat straw (toori)" }, dm: 90, cp: 3.5, tdn: 42, ndf: 78, adf: 50, fat: 1.5, price: 30 },
 ];
 
 // SA products not in the abtrader shop yet: shown, but waiting for a lab report.

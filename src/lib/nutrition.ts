@@ -192,7 +192,7 @@ export function herdRequirement(groups: Group[]) {
 export type Row = { id: string; kg: number; dm: number; cp: number; tdn: number; ndf: number; price: number; forage?: boolean };
 
 export function analyze(rows: Row[], req: Requirement) {
-  let dmKg = 0, cpKg = 0, nelS = 0, ndfKg = 0, forKg = 0, cost = 0, asFed = 0;
+  let dmKg = 0, cpKg = 0, tdnKg = 0, nelS = 0, ndfKg = 0, forKg = 0, cost = 0, asFed = 0;
   for (const r of rows) {
     const kg = r.kg || 0;
     if (!kg) continue;
@@ -200,14 +200,18 @@ export function analyze(rows: Row[], req: Requirement) {
     dmKg += dm;
     asFed += kg;
     cpKg += (dm * (r.cp || 0)) / 100;
+    tdnKg += (dm * (r.tdn || 0)) / 100;
     ndfKg += (dm * (r.ndf || 0)) / 100;
     nelS += dm * nel(r.tdn || 0);
     if (r.forage) forKg += dm;
     cost += kg * (r.price || 0);
   }
+  const tdnPct = dmKg ? (tdnKg / dmKg) * 100 : 0;
   return {
     asFed, dmKg, cpKg, nelS, ndfKg, forKg, cost,
     cpPct: dmKg ? (cpKg / dmKg) * 100 : 0,
+    tdnPct,
+    meKcal: Math.round(meFromTdn(tdnPct)),
     ndfPct: dmKg ? (ndfKg / dmKg) * 100 : 0,
     forPct: dmKg ? (forKg / dmKg) * 100 : 0,
     dmiPct: req.dmi ? (dmKg / req.dmi) * 100 : 0,
