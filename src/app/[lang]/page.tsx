@@ -72,6 +72,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <ArrowRight aria-hidden size={22} className="shrink-0 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </Link>
         </div>
+        <div className="px-3 pb-2 sm:px-6">
+          <Link href={`/${lang}/milk-mandi`} className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 rounded-2xl bg-cc-green px-5 py-3 font-bold leading-loose text-white">
+            {lang==="ur"?"کراچی دودھ منڈی • صبح اور شام کے ریٹ اور بل":lang==="ar"?"سوق حليب كراتشي • الأسعار والفاتورة":"Karachi milk market • Morning & evening rates and bill"}
+            <ArrowRight size={22} className="shrink-0 rtl:rotate-180" aria-hidden/>
+          </Link>
+        </div>
         {featured && (
           <div className="px-3 pb-1 sm:px-6">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 rounded-2xl border border-cc-line bg-cc-mint px-3 py-2 sm:gap-4 sm:px-6">

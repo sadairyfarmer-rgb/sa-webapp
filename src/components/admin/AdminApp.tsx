@@ -5,6 +5,7 @@ import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_SETTINGS, PRODUCTS, PRODUCT_KINDS, phoneDigits, type Lang, type ProductSpec } from "@/lib/site";
 import { supabase } from "@/lib/supabase-browser";
 import { ADMIN_TEXT, type AdminText } from "./admin-text";
+import { MandiEditor } from "./MandiEditor";
 import { AppTab } from "./AppTab";
 
 // Owner's admin page: log in (Supabase Auth), then edit rates and product
@@ -66,7 +67,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"products" | "feeds" | "formulas" | "settings" | "app">("products");
+  const [tab, setTab] = useState<"products" | "feeds" | "formulas" | "settings" | "app" | "mandi">("products");
 
   useEffect(() => {
     if (!sb) return;
@@ -105,6 +106,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
             {(
               [
                 ["products", t.tabProducts],
+                ["mandi", lang === "ur" ? "دودھ منڈی" : "Milk mandi"],
                 ["feeds", t.tabFeeds],
                 ["formulas", t.tabFormulas],
                 ["settings", t.tabSettings],
@@ -127,6 +129,7 @@ export function AdminApp({ lang }: { lang: Lang }) {
           {tab === "feeds" && <Feeds sb={sb} t={t} lang={lang} />}
           {tab === "formulas" && <Formulas sb={sb} t={t} lang={lang} />}
           {tab === "settings" && <SettingsTab sb={sb} t={t} />}
+          {tab === "mandi" && <MandiEditor sb={sb} />}
           {tab === "app" && <AppTab sb={sb} lang={lang} />}
         </>
       )}
