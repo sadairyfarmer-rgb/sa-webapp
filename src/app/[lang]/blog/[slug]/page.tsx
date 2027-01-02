@@ -1,3 +1,4 @@
+import { ArticleShare } from "@/components/ArticleShare";
 import { directory, route } from "@/lib/livestock";
 import { searchCopy } from "@/lib/calculator-search";
 import type { Metadata } from "next";
@@ -114,6 +115,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           <h1 style={urdu ? { lineHeight: 2, letterSpacing: 0 } : undefined} className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-cc-green sm:text-4xl">
             {post.title}
           </h1>
+          <div className="mt-4"><ArticleShare lang={lang} slug={post.slug} title={post.title} /></div>
           <p style={urdu ? {lineHeight: 2.4} : undefined} className="mt-4 text-base leading-relaxed text-[#25332b] sm:text-lg">{post.intro}</p>
 
           {post.guide && (
@@ -169,6 +171,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               </ul>
             </section>
           )}
+          <div className="mt-6 border-t border-cc-line pt-5"><ArticleShare lang={lang} slug={post.slug} title={post.title} /></div>
         </article>
         {calculators.length>0 && <nav dir={lang!=="en"?"rtl":"ltr"} className="mt-6 grid gap-3 rounded-3xl bg-cc-mint p-6 text-cc-green">
           <h2 className="text-xl font-bold leading-loose">{lang === "ar" ? "احسب بأرقام مزرعتك" : lang==="ur"?"اپنے جانور کا حساب لگائیں":"Calculate with your own figures"}</h2>
