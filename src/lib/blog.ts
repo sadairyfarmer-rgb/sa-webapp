@@ -379,10 +379,74 @@ const URDU_META: Record<string, { title: string; description: string }> = {
   },
 };
 
-export const BLOG_POSTS = [...researchPosts("ur"), ...originalPosts.map((p) => ({ ...p, ...(URDU_META[p.slug] ?? {}) }))];
-const englishPosts = [...researchPosts("en"), ...originalPosts];
+function dairyFeeding(lang: PublicLang): BlogPost {
+  const pick = (ur: string, en: string, ar: string) => ({ ur, en, ar })[lang];
+  const section = (heading: string, ...lines: string[]): BlogSection => ({
+    heading, paragraphs: lines.map(text => ({ text })),
+  });
+  const intro = pick(
+    "دو بوریاں 60، 60 کلو کی ہیں اور دونوں کی قیمت بھی ایک ہے۔ پھر ایک بوری سے جانور کو دوسری کے مقابلے میں 6 کلو زیادہ خشک خوراک کیسے مل سکتی ہے؟ فرق سائلج میں موجود پانی کا ہے۔",
+    "Two 60 kg bags of silage cost the same. How can one supply 6 kg more dry matter? The difference is the amount of water in each bag.",
+    "كيسان من السيلاج يزن كل منهما 60 كغ ولهما السعر نفسه. كيف يوفر أحدهما 6 كغ إضافية من المادة الجافة؟ الفرق في كمية الماء."
+  );
+  return {
+    slug: "silage-wheat-straw-dairy-feeding", publishedAt: "2027-01-02",
+    title: pick("گائے اور بھینس کے لیے سائلج اور بھوسہ کیسے چنیں؟", "Choosing silage and wheat straw for cows and buffaloes", "كيف تختار السيلاج وتبن القمح للأبقار والجاموس؟"),
+    subtitle: { ur: "ہفتہ وار ڈیری تحقیق • 1 جنوری 2027", en: "Dairy research • 1 January 2027", ar: "أبحاث الألبان • 1 يناير 2027" },
+    readingTime: { ur: "4 منٹ", en: "2 min read", ar: "دقيقتان" },
+    intro, description: intro,
+    sections: lang === "ur" ? [
+      section("بوری کی قیمت سے اصل خوراک کا حساب کیسے نکالیں؟",
+        "چارہ خشک کرنے کے بعد جو حصہ باقی رہتا ہے اسے خشک مادہ کہتے ہیں۔ لیب کی رپورٹ میں اسے DM لکھتے ہیں۔ اسی حصے میں پروٹین، نشاستہ، ریشہ اور معدنیات ہوتے ہیں۔",
+        "فرض کریں ہر بوری 1,200 روپے کی ہے۔ پہلی بوری میں خشک مادہ 25 فیصد ہے۔ 60 کلو کو 25 سے ضرب دے کر 100 پر تقسیم کریں تو 15 کلو خشک مادہ نکلتا ہے۔ اس طرح ایک کلو خشک مادہ 80 روپے کا پڑا۔",
+        "دوسری بوری میں خشک مادہ 35 فیصد ہے۔ اسی حساب سے 21 کلو خشک مادہ ملا، یعنی تقریباً 57 روپے فی کلو۔ یہ صرف حساب سمجھانے کی مثال ہے۔ خریدنے سے پہلے دونوں کی ہضم پذیری، نشاستہ اور پھپھوندی بھی چیک کریں۔"),
+      section("کیا تھیلی والا سائلج دودھ بڑھاتا ہے؟",
+        "پاکستانی محققین نے مکئی کا سائلج کھائی، بنکر اور بند تھیلی میں محفوظ کر کے جانچا۔ اس تجربے میں تھیلی والے سائلج کے نمونوں کا خشک مادہ لیبارٹری میں 72.4 فیصد ہضم ہوا۔ یہ ہضم ہونے کی شرح ہے۔ بوری میں خشک مادے کی مقدار الگ ٹیسٹ سے معلوم ہوتی ہے۔",
+        "اسی تحقیق میں کراس بریڈ گایوں کو 16 ہفتے تک سائلج کی مختلف مقداریں دی گئیں۔ سب سے بہتر کارکردگی والے گروپ کا دودھ 16ویں ہفتے میں اوسطاً 13.9 لیٹر فی گائے روزانہ تھا۔ یہ اس گروپ کا کل روزانہ دودھ تھا۔ صرف تھیلی بدلنے سے اتنا اضافی دودھ ملنے کا دعویٰ درست نہیں۔"),
+      section("ونڈے میں پروٹین برابر ہو تو بھوسہ الگ رفتار سے کیوں ٹوٹتا ہے؟",
+        "پروٹین کا ایک حصہ پہلے معدے میں موجود باریک جاندار استعمال کرتے ہیں۔ اسے RDP کہتے ہیں۔ دوسرا حصہ پہلے معدے سے آگے نکل جاتا ہے اور اس کا قابلِ ہضم حصہ آنت میں کام آتا ہے۔ اسے RUP کہتے ہیں۔",
+        "بہاولپور میں نیلی راوی کے 4 نر جانوروں کو 16 فیصد پروٹین والے 4 طرح کے راشن دیے گئے۔ پروٹین کی دونوں قسموں کا تناسب بدلا گیا۔ 48 گھنٹوں میں بھوسے کے ریشے کا ٹوٹنے والا حصہ ایک راشن میں 45.4 فیصد اور دوسرے میں 55.8 فیصد تھا۔",
+        "آزمائے گئے راشنوں میں دونوں قسم کی پروٹین برابر رکھنے پر ریشہ سب سے زیادہ ٹوٹا۔ محققین نے دودھ نہیں ناپا۔ اس لیے دودھ دینے والی ہر بھینس کے ونڈے میں یہ تناسب مقرر کرنے سے پہلے مکمل راشن کا تجزیہ کرائیں۔"),
+      section("کیا گائے اور بھینس کو برابر خوراک دیں؟",
+        "2026 میں شائع ہونے والے 58 مطالعات کے جائزے سے ہر بھینس کے لیے خشک خوراک کی ایک مقررہ مقدار ثابت نہیں ہوئی۔ جانور کا وزن، دودھ، دودھ کی چکنائی اور بچہ دیے کتنا وقت گزرا ہے، یہ سب دیکھیں۔",
+        "بھارت میں 18 جانوروں کو 90 دن ایک جیسی خوراک دی گئی۔ بھینسوں کا وزن روزانہ اوسطاً 375 گرام، کراس بریڈ گایوں کا 278 گرام اور دیسی گایوں کا 288 گرام بڑھا۔ شروع میں جانوروں کے وزن مختلف تھے۔ ریشہ ہضم کرنے میں کسی گروپ کی واضح برتری ثابت نہیں ہوئی۔ یہ تجربہ وزن بڑھنے کا تھا۔"),
+      section("یوریا سے تیار کیے گئے بھوسے کی تحقیق کیا بتاتی ہے؟",
+        "بھارت کی 2014 کی ایک چھوٹی تحقیق میں 8 دودھ دینے والی بھینسیں شامل تھیں۔ عام بھوسے والے گروپ میں روزانہ اوسط دودھ 4.47 کلو اور باقاعدہ عمل سے تیار کیے گئے بھوسے والے گروپ میں 5.47 کلو تھا۔ ہر فارم پر ایک کلو اضافی دودھ کی ضمانت نہیں دی جا سکتی۔",
+        "خشک یوریا براہِ راست بھوسے پر ڈال کر نہ کھلائیں۔ غلط استعمال سے جانور کو زہر لگ سکتا ہے۔ اس طریقے کے لیے تربیت یافتہ ماہر سے رہنمائی لیں۔"),
+      section("اپنے باڑے میں آج سے کیا لکھیں؟",
+        "صبح خوراک ڈالنے سے پہلے پچھلی بچی ہوئی خوراک تولیں۔ پھر دن بھر ڈالی گئی خوراک اور صبح شام کا دودھ لکھیں۔ گائے اور بھینس الگ کھاتی ہیں تو دونوں کا الگ حساب رکھیں۔",
+        "اصل کھایا ہوا خشک مادہ معلوم کرنے کے لیے دی گئی خوراک کا خشک مادہ نکالیں اور اس میں سے بچی ہوئی خوراک کا خشک مادہ منہا کریں۔ اگر جانور ونڈا چن کر کھا لیتے ہیں تو بچی ہوئی خوراک میں نمی اور ریشے کی مقدار بدل سکتی ہے۔",
+        "دودھ کی خوراکی لاگت جاننے کے لیے اسی گروپ کی روزانہ خوراک کا خرچ اس کے پورے دن کے دودھ کے کلو پر تقسیم کریں۔ مثلاً 12,000 روپے کی خوراک اور 100 کلو دودھ کا مطلب ہے 120 روپے فی کلو دودھ صرف خوراک پر خرچ ہوئے۔")
+    ] : lang === "en" ? [
+      section("Compare the price per kilogram of dry matter", "Dry matter is what remains after removing water. At Rs 1,200 per 60 kg bag, 25% dry matter gives 15 kg at Rs 80 per kg. At 35%, you get 21 kg at about Rs 57 per kg. These are examples. Compare starch, digestibility and mould as well."),
+      section("What the silage trial measured", "Bagged maize silage reached 72.4% dry matter digestibility in the lab. This is different from the dry matter content printed on a feed analysis. In a 16-week feeding trial, the best performing group of crossbred cows produced 13.9 litres per cow daily in week 16. That was total yield, not extra milk from bagging."),
+      section("Protein and wheat straw", "Four Nili-Ravi bulls received diets with 16% crude protein. Changing the balance between protein broken down in the rumen and protein passing through it changed 48-hour straw fibre breakdown from 45.4% to 55.8% across the extremes. Milk was not measured."),
+      section("Cows and buffaloes", "A review of 58 studies did not establish one intake target for every buffalo. In a 90-day trial with 18 animals, buffaloes gained more weight, but fibre digestibility did not differ significantly. Account for weight, milk fat, yield and lactation stage."),
+      section("Treated straw", "A 2014 study of eight buffaloes reported 4.47 versus 5.47 kg milk per day with untreated and treated straw. Never sprinkle dry urea onto straw for feeding. Improper use can cause poisoning. Seek professional guidance."),
+      section("Measure what animals eat", "Subtract dry matter in leftovers from dry matter offered. Divide daily feed costs by the same group's daily milk weight. Rs 12,000 for 100 kg means Rs 120 in feed per kg of milk.")
+    ] : [
+      section("احسب تكلفة المادة الجافة", "المادة الجافة هي ما يبقى بعد إزالة الماء. إذا كان سعر الكيس 1,200 روبية، فإن نسبة 25% تعطي 15 كغ بتكلفة 80 روبية للكيلوغرام. وعند 35% تحصل على 21 كغ بتكلفة تقارب 57 روبية للكيلوغرام. هذه أمثلة حسابية. افحص النشا وقابلية الهضم والعفن أيضاً."),
+      section("ماذا أظهرت تجربة السيلاج؟", "بلغت قابلية هضم المادة الجافة في سيلاج الأكياس 72.4% في المختبر. وهي تختلف عن نسبة المادة الجافة في الكيس. بلغ إجمالي إنتاج أفضل مجموعة من الأبقار الهجينة 13.9 لتر يومياً للبقرة في الأسبوع 16. هذا الرقم يمثل الإنتاج الكلي."),
+      section("البروتين وتبن القمح", "في تجربة على 4 ذكور من جاموس نيلي رافي احتوت العلائق على 16% بروتين خام. ومع تغيير نسبة البروتين المتحلل في الكرش إلى البروتين العابر له، تراوح تحلل ألياف التبن خلال 48 ساعة بين 45.4% و55.8%. لم تقِس التجربة إنتاج الحليب."),
+      section("الأبقار والجاموس", "لم تحدد مراجعة شملت 58 دراسة كمية واحدة تناسب كل الجاموس. وفي تجربة على 18 حيواناً لمدة 90 يوماً زاد وزن الجاموس أكثر من الأبقار دون فرق معنوي في هضم الألياف. راعِ وزن الحيوان وإنتاج الحليب ودهنه ومرحلة الإدرار."),
+      section("التبن المعالج", "في دراسة عام 2014 على 8 جاموسات بلغ متوسط إنتاج الحليب 4.47 كغ يومياً مع التبن العادي و5.47 كغ مع التبن المعالج. لا ترش اليوريا الجافة مباشرة على التبن لتقديمه للحيوان. الاستخدام الخاطئ قد يسبب التسمم. استعن بمختص."),
+      section("سجل الاستهلاك الفعلي", "اطرح المادة الجافة المتبقية من المادة الجافة المقدمة. اقسم تكلفة العلف اليومية على وزن حليب المجموعة نفسها. إذا بلغت التكلفة 12,000 روبية والإنتاج 100 كغ فتكلفة العلف 120 روبية لكل كيلوغرام حليب.")
+    ],
+    conclusion: pick("اگلی بار سائلج خریدتے وقت پہلے خشک مادے کی رپورٹ مانگیں۔ پھر فی کلو خشک مادے کی قیمت اور چارے کا معیار ساتھ دیکھیں۔ راشن بدلنے کے بعد دودھ، چکنائی اور فی کلو دودھ کی خوراکی لاگت کا پچھلے ریکارڈ سے موازنہ کریں۔", "Ask for a dry matter analysis before buying silage. Compare quality and cost, then track milk yield, fat and feed cost per kg of milk.", "اطلب تحليل المادة الجافة قبل الشراء. قارن الجودة والتكلفة ثم تابع الإنتاج ودهن الحليب وتكلفة العلف لكل كيلوغرام حليب."),
+    guide: { tool: "feed-balancing", sources: [
+      { name: pick("مکئی کا سائلج اور دودھ", "Maize silage and milk", "سيلاج الذرة والحليب") + " · 2026", url: "https://pubmed.ncbi.nlm.nih.gov/41636878/" },
+      { name: pick("نیلی راوی اور بھوسے کا ریشہ", "Straw breakdown in Nili-Ravi bulls", "تحلل التبن في جاموس نيلي رافي") + " · 2026", url: "https://rootspress.org/journals/agrivet/article/view/2034" },
+      { name: pick("بھینس کی غذائی ضروریات", "Buffalo nutrition review", "احتياجات الجاموس الغذائية") + " · 2026", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13545050/" },
+      { name: pick("گائے اور بھینس کی بڑھوتری", "Growth in cattle and buffaloes", "نمو الأبقار والجاموس") + " · 2026", url: "https://epubs.icar.org.in/index.php/IJAnS/article/view/177751" },
+      { name: pick("بھینسوں میں ٹریٹڈ بھوسے کا تجربہ", "Treated straw trial", "تجربة التبن المعالج") + " · 2014", url: "https://www.rmaj.in/rma/article/download/394/365" },
+    ] },
+  };
+}
 
-const arabicPosts: BlogPost[] = [...researchPosts("ar"), ...[
+export const BLOG_POSTS = [dairyFeeding("ur"), ...researchPosts("ur"), ...originalPosts.map((p) => ({ ...p, ...(URDU_META[p.slug] ?? {}) }))];
+const englishPosts = [dairyFeeding("en"), ...researchPosts("en"), ...originalPosts];
+
+const arabicPosts: BlogPost[] = [dairyFeeding("ar"), ...researchPosts("ar"), ...[
   ["تكلفة الأعلاف وسعر الحليب في كراتشي","راقب ما تنفقه على القطيع وما تتقاضاه فعلياً عن كل حلبة.",
    "تكلفة الرأس","اضرب كمية كل مكوّن في سعر وحدته. اجمع التكاليف ثم اقسمها على عدد الحيوانات التي تناولت العليقة. أضف تكلفة النقل والهدر مرة واحدة.",
    "إيراد الحلبتين","احسب إيراد الصباح والمساء كلّاً بسعره، ثم اطرح تكلفة الأعلاف. المبلغ المتبقي يسبق خصم الأجور والإيجار وبقية النفقات.",
