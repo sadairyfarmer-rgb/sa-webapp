@@ -2,13 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DICT, isLang, whatsappLink } from "@/lib/site";
+import { getBlogPost, BLOG_TEXT } from "@/lib/blog";
 import { HOME_TEXT } from "@/lib/home-text";
 import { getCatalog } from "@/lib/catalog";
 import { buildOrganizationJsonLd, ogFor, SEO_TEXT } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ProductCards } from "@/components/ProductCards";
 import { BoriDrop } from "@/components/BoriDrop";
-import { ArrowRight, Store } from "lucide-react";
+import { ArrowRight, BookOpen, Store } from "lucide-react";
 import { stock } from "@/lib/feed-shop";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { PhoneIcon, WhatsAppIcon } from "@/components/Icons";
@@ -32,6 +33,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   if (!isLang(lang)) notFound();
   const t = DICT[lang];
   const h = HOME_TEXT[lang];
+  const featured = getBlogPost("silage-wheat-straw-dairy-feeding", lang);
   const { products, settings: s } = await getCatalog();
   const feed = products[0];
   const jsonLd = buildOrganizationJsonLd(lang, s);
@@ -69,6 +71,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <ArrowRight aria-hidden size={22} className="shrink-0 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </Link>
         </div>
+        {featured && (
+          <div className="px-3 pb-1 sm:px-6">
+            <Link
+              href={`/${lang}/blog/${featured.slug}`}
+              className="group mx-auto flex max-w-6xl items-center gap-3 rounded-2xl border border-cc-line bg-cc-mint px-4 py-3 text-cc-green transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-5 sm:px-6"
+            >
+              <BookOpen aria-hidden size={24} className="hidden shrink-0 sm:block" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-center lg:gap-5">
+                <span className="text-sm leading-loose">{featured.subtitle[lang]}</span>
+                <span className="font-bold leading-loose group-hover:underline sm:text-lg">{featured.title}</span>
+              </span>
+              <span className="hidden font-bold sm:inline">{BLOG_TEXT[lang].readMore}</span>
+              <ArrowRight aria-hidden size={22} className="shrink-0 rtl:rotate-180" />
+            </Link>
+          </div>
+        )}
         {/* HERO */}
         <section className="px-3 pt-1.5 sm:px-6">
           <div className="card-in relative isolate mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] text-white lg:rounded-[2.25rem]">
